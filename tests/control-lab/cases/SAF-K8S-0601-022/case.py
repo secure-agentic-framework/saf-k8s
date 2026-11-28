@@ -1,5 +1,6 @@
 """Test namespace-local image pull Secret delivery and a private fixture pull."""
 import base64
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -11,11 +12,28 @@ import subprocess
 import tempfile
 import time
 import uuid
+from typing import Callable, Optional
 from collections import Counter
 from http.client import HTTPConnection
 from urllib.parse import unquote
 
 from fixtures import container, pod, ready
+
+@dataclass(frozen=True)
+class PrivatePullFixture:
+    """Case-owned handles only; credential values are deliberately absent."""
+    registry_container: str
+    node_container: str
+    registry_alias: str
+    repository: str
+    digest: str
+    image_ref: str
+    host_port: int
+    htpasswd_path: Path
+    secret_name: str
+    external_secret_name: str
+    provider_data_secret: str
+
 
 HERE = Path(__file__).resolve().parent
 ACCOUNT = "fixture-pull-account"
@@ -454,8 +472,8 @@ def _create_pull_secret(lab, name, path):
     return result.returncode == 0 and result.stdout.strip() == f"secret/{name} created"
 
 
-def run_private_pull_checks(lab):
-    """Prove wrong credentials fail and correct Secret credentials pull exact digest."""
+def run_private_pull_checks(lab, *, on_pull_verified: Optional[Callable[[PrivatePullFixture], None]] = None):
+    """Prove private pulls; optionally expose the owned lifecycle before cleanup."""
     registry = f"saf-private-{lab.cluster}"
     node = f"{lab.cluster}-control-plane"
     network = f"{lab.cluster}-pull-net"
@@ -614,6 +632,13 @@ def run_private_pull_checks(lab):
                   {"pod_succeeded": phase == "Succeeded", "command_succeeded": output.returncode == 0
                    and output.stdout.strip() == "private-pull-ok", "manifest_request_authorized": manifest_200,
                    "exact_digest_observed": exact_repo_digest})
+        if good_pull and on_pull_verified is not None:
+            on_pull_verified(PrivatePullFixture(
+                registry_container=registry, node_container=node,
+                registry_alias=alias, repository=repo, digest=digest, image_ref=image,
+                host_port=int(match.group(1)), htpasswd_path=htpasswd,
+                secret_name=good_secret, external_secret_name=ESO_EXTERNAL_SECRET,
+                provider_data_secret=ESO_SOURCE + "-data"))
     except RuntimeError as error:
         lab.block(str(error))
     finally:
@@ -641,6 +666,103 @@ def run_private_pull_checks(lab):
         if cleanup_failed:
             lab.block("Owned private-pull registry or network cleanup did not complete")
 
+
+EMBED_NAMESPACE_LABEL = "saf.example.org/0601-022-literal-auth-fixture"
+EMBED_POLICY = "fixture-literal-registry-auth-deny"
+EMBED_DENIAL = "literal registry-auth marker values are not permitted in Pod environment fields"
+EMBED_MARKER = "PUBLIC_SYNTHETIC_FIXTURE_MARKER_ONLY"
+
+
+def _embedded_auth_pod(name, *, inline_marker):
+    env = ([{"name": "REGISTRY_AUTH", "value": EMBED_MARKER}]
+           if inline_marker else [])
+    request = pod(name, [container("probe", command=["true"], env=env)],
+                  serviceAccountName=ACCOUNT, automountServiceAccountToken=False)
+    request["metadata"].update({
+        "namespace": "saf-test",
+        "labels": {"saf.example.org/case": "0601-022-literal-auth"},
+    })
+    if not inline_marker:
+        request["spec"]["imagePullSecrets"] = [{"name": SECRET}]
+    return request
+
+
+def _literal_auth_vap(lab):
+    expression = (
+        "object.spec.containers.all(c, !has(c.env) || c.env.all(e, "
+        "!(e.name == 'REGISTRY_AUTH' && has(e.value) && e.value != ''))) && "
+        "(!has(object.spec.initContainers) || object.spec.initContainers.all(c, "
+        "!has(c.env) || c.env.all(e, !(e.name == 'REGISTRY_AUTH' && "
+        "has(e.value) && e.value != ''))))"
+    )
+    policy = {
+        "apiVersion": "admissionregistration.k8s.io/v1",
+        "kind": "ValidatingAdmissionPolicy",
+        "metadata": {"name": EMBED_POLICY},
+        "spec": {
+            "failurePolicy": "Fail",
+            "matchConstraints": {
+                "resourceRules": [{"apiGroups": [""], "apiVersions": ["v1"],
+                                   "operations": ["CREATE", "UPDATE"],
+                                   "resources": ["pods"]}],
+            },
+            "validations": [{"expression": expression, "message": EMBED_DENIAL}],
+        },
+    }
+    binding = {
+        "apiVersion": "admissionregistration.k8s.io/v1",
+        "kind": "ValidatingAdmissionPolicyBinding",
+        "metadata": {"name": EMBED_POLICY},
+        "spec": {
+            "policyName": EMBED_POLICY,
+            "validationActions": ["Deny"],
+            "matchResources": {"namespaceSelector": {
+                "matchLabels": {EMBED_NAMESPACE_LABEL: "true"}}},
+        },
+    }
+    lab.create(policy)
+    lab.create(binding)
+
+
+def run_literal_auth_vap(lab):
+    # This is a namespace-local reference case. The marker is public inert text,
+    # never a credential; only server-side dry-run Pods are submitted here.
+    lab.kubectl("label", "namespace", "saf-test",
+                 f"{EMBED_NAMESPACE_LABEL}=true", "--overwrite")
+    inline = _embedded_auth_pod("literal-auth-marker", inline_marker=True)
+    reference = _embedded_auth_pod("name-only-auth-reference", inline_marker=False)
+    baseline_inline = lab.create(inline, dry_run=True, allow_failure=True)
+    baseline_reference = lab.create(reference, dry_run=True, allow_failure=True)
+    baseline_ok = baseline_inline.returncode == 0 and baseline_reference.returncode == 0
+    lab.check("positive", "Before the fixture policy, the marker example and name-only pull reference are accepted",
+              baseline_ok,
+              {"marker_example_accepted": baseline_inline.returncode == 0,
+               "name_only_reference_accepted": baseline_reference.returncode == 0,
+               "scope": "fixed public marker; server-side dry-run only"})
+
+    _literal_auth_vap(lab)
+    deadline = time.monotonic() + 25
+    while True:
+        denied = lab.create(inline, dry_run=True, allow_failure=True)
+        denied_as_expected = denied.returncode != 0 and EMBED_DENIAL in denied.stderr
+        if denied_as_expected or time.monotonic() >= deadline:
+            break
+        time.sleep(0.4)
+    accepted = lab.create(reference, dry_run=True, allow_failure=True)
+    reference_remains_accepted = accepted.returncode == 0
+    persisted = lab.kubectl("get", "pod", inline["metadata"]["name"], reference["metadata"]["name"],
+                            "--ignore-not-found", "-o", "name").stdout.strip()
+    no_dry_run_pods = not persisted
+    lab.check("green", "The scoped VAP rejects the literal registry-auth marker in a Pod env value",
+              denied_as_expected and no_dry_run_pods,
+              {"expected_denial": denied_as_expected,
+               "neither_dry_run_pod_persisted": no_dry_run_pods,
+               "scope": "REGISTRY_AUTH env value; fixture namespace; server-side dry-run"})
+    lab.check("positive", "A name-only imagePullSecrets reference remains admissible under the VAP",
+              reference_remains_accepted and no_dry_run_pods,
+              {"name_only_reference_accepted": reference_remains_accepted,
+               "neither_dry_run_pod_persisted": no_dry_run_pods,
+               "scope": "existing case-owned empty pull Secret name; server-side dry-run"})
 
 def run(lab):
     evaluate_examples(lab)
@@ -672,3 +794,4 @@ def run(lab):
     lab.check("positive", "The live public-image Pod carries only the expected name reference",
               references == expected, {"pull_references": references, "workload_succeeded": True})
     run_private_pull_checks(lab)
+    run_literal_auth_vap(lab)

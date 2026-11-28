@@ -11,15 +11,6 @@ Verification of agent security functions ensures controls operate as intended
 
 ## SAF-K8S Controls
 
-### [SAF-K8S-0703-007 - Fair-share GPU queue management for multi-tenant clusters](../../controls/SAF-K8S-0703-007.md)
-
-- Domain: D07 - Storage, Multi-tenancy, and Resource Governance
-- Knowledge Area: 7.3
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
 ### [SAF-K8S-0703-008 - Idle GPU detection and resource reclamation](../../controls/SAF-K8S-0703-008.md)
 
 - Domain: D07 - Storage, Multi-tenancy, and Resource Governance
@@ -39,15 +30,6 @@ Verification of agent security functions ensures controls operate as intended
 - Strength Reason Code: exact-text-match
 
 ### [SAF-K8S-1007-004 - Continuous security posture management for AI clusters](../../controls/SAF-K8S-1007-004.md)
-
-- Domain: D10 - Observability, Incident Response, and Governance
-- Knowledge Area: 10.7
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
-### [SAF-K8S-1007-005 - Change management for production AI model deployments](../../controls/SAF-K8S-1007-005.md)
 
 - Domain: D10 - Observability, Incident Response, and Governance
 - Knowledge Area: 10.7

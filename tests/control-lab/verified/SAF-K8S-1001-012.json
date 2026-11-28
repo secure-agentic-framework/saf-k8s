@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-1001-012",
-  "catalog_revision": "46094602e317666cb279fc4c2094efe99dc35b32",
-  "catalog_sha256": "447cb12ccdce0e5a4bcc9ea89ab82e06538b99fb9190e6fcd45c22d2f8af8701",
+  "catalog_revision": "8ca957210cb5ed5a74374a1779f0c03a4a7f65c8",
+  "catalog_sha256": "ee384744c842f8d644f583a5aaca5eaaa6b5317fc5eec912d037736ad0661d10",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "dd81a93dbb12ba0176f9bb4b0ad204b0457cb04ec9b1d67ac33349c143c694ef",
-  "scope": "One disposable single-node Kind Kubernetes v1.36.1 cluster. Reads metadata for the exact case-owned tokenless mock Pod, its case-owned ConfigMap, the assigned Node, and namespaced Kubernetes Events; captures the mock Pod's single fixed JSON log line. Exercises six explicitly specified decisions on static synthetic audit-shaped records and fabricated benign counters. No SIEM is connected, no AI/GPU runtime exists, no KServe/API extension is installed, and no live attack or external traffic is used. This validates deterministic rule logic and a bounded Kubernetes metadata read path only.",
-  "cluster": "saf-lab-18d722adcfa4",
+  "control_sha256": "877844a92557858d5437258cbb76a6178c21a2602d3596bee07d6372fb545dbe",
+  "scope": "One disposable single-node Kind Kubernetes v1.36.1 cluster. Reads metadata for two exact case-owned tokenless mock Pods, their case-owned ConfigMap, assigned Node, fixed JSON log lines, and namespaced Kubernetes Events. Exercises six explicitly specified decisions on static synthetic audit-shaped records and fabricated benign counters. No SIEM is connected, no AI/GPU runtime exists, no KServe/API extension is installed, and no live attack or external traffic is used. This validates deterministic rule logic and a bounded local Pod/log/Event UID join only; no independent monitoring product or deployed SIEM is connected.",
+  "cluster": "saf-lab-a84183d87007",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -167,6 +167,64 @@
         "owned_pod_event_observed": true,
         "node_version": "v1.36.1",
         "workload_log_fixture": "SYNTH-SAF-K8S-1001-012-WORKLOAD-001"
+      }
+    },
+    {
+      "phase": "correlation",
+      "claim": "The owned Pod and Event metadata join on UID; an unmatched UID does not correlate",
+      "matched": true,
+      "observed": {
+        "rule": "owned_pod_event_uid_correlation",
+        "pod_source": "Kubernetes Pod metadata read",
+        "event_source": "Kubernetes Events API read",
+        "bound_native_events_observed": true,
+        "unmatched_uid_excluded": true,
+        "out_of_scope_pod_excluded": true,
+        "case_label_scoped": true,
+        "fixture_label_scoped": true
+      }
+    },
+    {
+      "phase": "correlation",
+      "claim": "A second independently created owned Pod produces real near-miss Events that do not join to the primary workload UID",
+      "matched": true,
+      "observed": {
+        "rule": "two_owned_pod_event_uid_correlation",
+        "primary_workload_log_fixture_id": "SYNTH-SAF-K8S-1001-012-WORKLOAD-001",
+        "primary_events_correlated": true,
+        "comparator_workload_log_fixture_id": "SYNTH-SAF-K8S-1001-012-WORKLOAD-001",
+        "comparator_events_correlated_to_comparator_only": true,
+        "comparator_events_excluded_from_primary": true,
+        "uids_distinct": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A bounded synthetic positive is delivered over verified TLS and the receiver independently stores only that exact alert",
+      "matched": true,
+      "observed": {
+        "decision": {
+          "benign_suppressed": true,
+          "credential_or_event_body_emitted": false,
+          "decision_count": 2,
+          "delivery_count": 1,
+          "delivery_statuses": [
+            201
+          ],
+          "positive_triggered": true
+        },
+        "independent_receiver_readback": {
+          "alert_body_emitted": false,
+          "benign_comparator_withheld": true,
+          "exact_positive_present": true,
+          "positive_id_present": true,
+          "read_status": 200,
+          "record_count": 1
+        },
+        "tls_peer_verification": true,
+        "credentials_or_raw_event_values_emitted": false,
+        "external_targets_contacted": false,
+        "siem_connected": false
       }
     }
   ]

@@ -31,10 +31,10 @@ Namespace quotas allocate or cap declared requests, and PriorityClasses express 
 
 - Domain: D07 - Storage, Multi-tenancy, and Resource Governance
 - Knowledge Area: 7.3
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0703-008 - Idle GPU detection and resource reclamation](../../controls/SAF-K8S-0703-008.md)
 
@@ -86,6 +86,15 @@ Namespace quotas allocate or cap declared requests, and PriorityClasses express 
 - Domain: D01 - Control Plane and Cluster Hardening
 - Knowledge Area: 1.1
 - Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
+
+### [SAF-K8S-0902-004 - Multi-model serving isolation and encryption](../../controls/SAF-K8S-0902-004.md)
+
+- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
+- Knowledge Area: 9.2
+- Relation Type: partial
 - Strength: moderate
 - Applicability: conditional
 - Strength Reason Code: partial-control-coverage

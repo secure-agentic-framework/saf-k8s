@@ -2,8 +2,8 @@
 
 - Framework Code: EU-AI-ACT
 - Version: 2024/1689
-- Total Reverse Mappings: 196
-- Distinct Requirements Mapped: 76
+- Total Reverse Mappings: 161
+- Distinct Requirements Mapped: 69
 
 ## Requirements
 
@@ -23,17 +23,14 @@
 - [Annex-IV.6 - Technical documentation referred to in Article 11(1)](annex-iv-6.md)
 - [Annex-IV.9 - Technical documentation referred to in Article 11(1)](annex-iv-9.md)
 - [Annex-VI.3 - Conformity assessment procedure based on internal control](annex-vi-3.md)
-- [Annex-VI.4 - Conformity assessment procedure based on internal control](annex-vi-4.md)
 - [Annex-VII.3.1.c - Conformity based on an assessment of the quality management system and an assessment of the technical documentation](annex-vii-3-1-c.md)
 - [Annex-VII.3.1.d - Conformity based on an assessment of the quality management system and an assessment of the technical documentation](annex-vii-3-1-d.md)
 - [Annex-VII.3.2 - Conformity based on an assessment of the quality management system and an assessment of the technical documentation](annex-vii-3-2.md)
-- [Annex-VII.4.3 - Conformity based on an assessment of the quality management system and an assessment of the technical documentation](annex-vii-4-3.md)
 - [Annex-VII.5.3 - Conformity based on an assessment of the quality management system and an assessment of the technical documentation](annex-vii-5-3.md)
 - [Annex-VIII.A.4 - Information to be submitted upon the registration of high-risk AI systems in accordance with Article 49](annex-viii-a-4.md)
 - [Annex-XI.1.1 - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-1.md)
 - [Annex-XI.1.1.d - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-1-d.md)
 - [Annex-XI.1.1.e - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-1-e.md)
-- [Annex-XI.1.2.b - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-2-b.md)
 - [Annex-XI.1.2.c - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-2-c.md)
 - [Annex-XI.1.2.d - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-1-2-d.md)
 - [Annex-XI.2.1 - Technical documentation referred to in Article 53(1), point (a) — technical documentation for providers of general-purpose AI models](annex-xi-2-1.md)
@@ -41,14 +38,11 @@
 - [Article-10.1 - Data and data governance](article-10-1.md)
 - [Article-10.2 - Data and data governance](article-10-2.md)
 - [Article-10.2.b - Data and data governance](article-10-2-b.md)
-- [Article-10.2.c - Data and data governance](article-10-2-c.md)
 - [Article-11.1 - Technical documentation](article-11-1.md)
 - [Article-12.1 - Record-keeping](article-12-1.md)
 - [Article-12.2 - Record-keeping](article-12-2.md)
 - [Article-12.2.a - Record-keeping](article-12-2-a.md)
-- [Article-12.2.b - Record-keeping](article-12-2-b.md)
 - [Article-12.2.c - Record-keeping](article-12-2-c.md)
-- [Article-13.1 - Transparency and provision of information to deployers](article-13-1.md)
 - [Article-13.3.b.ii - Transparency and provision of information to deployers](article-13-3-b-ii.md)
 - [Article-13.3.b.vi - Transparency and provision of information to deployers](article-13-3-b-vi.md)
 - [Article-13.3.e - Transparency and provision of information to deployers](article-13-3-e.md)
@@ -68,7 +62,6 @@
 - [Article-55.1.d - Obligations of providers of general-purpose AI models with systemic risk](article-55-1-d.md)
 - [Article-6.1.a - Classification rules for high-risk AI systems](article-6-1-a.md)
 - [Article-60.1 - Testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes](article-60-1.md)
-- [Article-60.8 - Testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes](article-60-8.md)
 - [Article-72.1 - Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems](article-72-1.md)
 - [Article-72.2 - Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems](article-72-2.md)
 - [Article-72.3 - Post-market monitoring by providers and post-market monitoring plan for high-risk AI systems](article-72-3.md)

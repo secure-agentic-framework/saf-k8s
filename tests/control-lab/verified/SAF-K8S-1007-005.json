@@ -1,17 +1,11 @@
 {
   "control_id": "SAF-K8S-1007-005",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "ad0300bf3d7c87739d5353117090ab6bf607262f",
+  "catalog_sha256": "ee384744c842f8d644f583a5aaca5eaaa6b5317fc5eec912d037736ad0661d10",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "ecb42fcb34ae670705db479243ab92b766a37729c6c28daa46b2ca8e8c681fca",
-  "scope": "One disposable Kind Kubernetes v1.36.1 cluster and one case-owned, single-replica, inert Python Deployment. A deterministic local gate evaluates a synthetic change against an explicit fixture approval, fixed fake time/deployment window, required synthetic approver roles, a low risk score, an exact approved-change fingerprint, and a digest-pinned mock container image. The case first rejects an altered/unapproved request without changing the API object, then applies the approved metadata-only release change and uses Kubernetes API reads plus rollout status/history to verify rollout and rollback. It creates no Secret objects and records only the case-owned Deployment and ReplicaSet metadata. It does not validate a real approval service, model or image provenance, registry trust, model quality, canary metrics, production deployment windows, organizational policy enforcement, or production workloads.",
-  "review_timing": {
-    "queued_at": "2026-11-22T18:46:51.834638+00:00",
-    "cluster_ready_at": "2026-11-22T18:47:23.105430+00:00",
-    "approval_at": "2026-11-22T18:47:55.765978+00:00",
-    "case_loaded_at": "2026-11-22T18:47:55.825216+00:00"
-  },
-  "cluster": "saf-lab-8f7801ccf11a",
+  "scope": "One disposable Kind cluster and a case-owned, single-replica Python Deployment. A local gate requires an exact synthetic change fingerprint, explicit fixture approval, two approval roles, a fixed window, risk below a configured limit, and a pinned image. The actual Pod serves an inert linear model from an immutable fixture file whose SHA-256 it verifies before readiness. Independent Service reads compare fixed predictions before a rejected change, after the approved rollout, and after Kubernetes rollback. Real release trust, actual organizational approval, risk calibration, serving-model quality, and production rollout traffic require separate evidence.",
+  "cluster": "saf-lab-57b3179e208a",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -41,7 +35,6 @@
       "platform": "linux/arm64"
     }
   },
-  "approved_case_sha256": "adb02297f5a6cf48c0b638bab612b4855dc810498655bf01c558a7d79e953d22",
   "status": "passed",
   "cleanup": "deleted",
   "checks": [
@@ -83,7 +76,7 @@
       "matched": true,
       "observed": {
         "release": "SYNTH-RELEASE-001",
-        "model_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "model_digest": "sha256:75003b935e77c9762a20b7ffc9a8a2f2561380e505c44547ab18494d309d3a62",
         "digest_pinned_mock_image": true,
         "ready_replicas": 1,
         "live_pod_markers_match": true,
@@ -102,6 +95,17 @@
         "ready_replicas": 1,
         "rollback_revision_observed": true,
         "observed_generation_matches": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Independent Service predictions change on approved rollout and restore on model rollback",
+      "matched": true,
+      "observed": {
+        "baseline": true,
+        "after_refusal": true,
+        "after_approved_rollout": true,
+        "after_rollback": true
       }
     }
   ]

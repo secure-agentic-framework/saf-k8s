@@ -1,29 +1,101 @@
-# SAF-K8S-1007-007 — Shared service guardrails under synthetic workload admission
+# SAF-K8S-1007-007 Metrics companion candidate
 
-Run with the lab supervisor's normal two-run verification for the pinned case. The case targets a fresh disposable Kind v1.36.1 cluster using the runner’s pinned node image. The runner provisions and cleans up the cluster.
+The case retains the 11 admission, priority and health checks and adds three checks with a TLS-verified Metrics Server. Run `python3 tests/control-lab/lab.py test SAF-K8S-1007-007 --docker-context desktop-linux` from the framework checkout. This normal test command builds a temporary Kind profile for the owned cluster.
 
-The case records distinct admission observations:
+## Added observations
 
-- **Red:** before a namespace ResourceQuota exists, a server-side dry-run of a 16m CPU / 24Mi synthetic Pod is admitted.
-- **Green:** after setting `requests.cpu: 20m` and `requests.memory: 32Mi`, the same request is refused: the steady fixture uses 5m / 8Mi, so aggregate CPU requests would be 21m against a 20m cap. A separate 15m / 25Mi request is refused by the memory cap.
-- **Positive:** a server-side dry-run request of 15m / 24Mi is admitted at the remaining declared budget. Its Pod readback resolves the training PriorityClass to value 10 with `preemptionPolicy: Never`.
+- Reuse the 1002-005 Metrics Server v0.8.1 manifest digest and image digest. The case creates temporary kubelet and APIService certificates, configures the single owned Kind control-plane kubelet to serve the fixture certificate, and verifies the APIService CA bundle and service identity. TLS verification remains enabled for kubelet and aggregation.
+- Read the actual `metrics.k8s.io/v1beta1` PodMetrics object for `saf-test/saf-1007-007-shared-health` before and after the existing quota probes. Each sample must have CPU and memory usage, be no older than 90 seconds, and be bracketed by Pod API reads with the same UID as the original fixture Pod. Raw metrics responses and resource quantities are not retained.
+- Read at most the last 100 lines from that Pod's `mock-workload` container before and after. The check stores only whether fixed `/healthz` HTTP 200 entries were present and whether their count increased. It does not retain log text.
 
-The case also creates two case-owned PriorityClasses (shared health fixture value 1000; training probe value 10), both non-preempting and not global defaults. It reads back their values and the effective priority fields on each Pod. A tokenless Python HTTP fixture requests 5m CPU / 8Mi memory, stays Ready, and serves the fixed `healthz.txt` marker through a Kubernetes API Service proxy before and after the quota probes. All synthetic objects use `saf-lab.example` labels and the namespace provided by the lab runner.
+The three added checks are one trusted APIService setup check from the reused helper, one grouped before/after native PodMetrics check, and one grouped before/after read-only log check. Total expected count: 14, including the original 11.
 
-Raw command and API output is retained by the existing lab runner in the per-run evidence directory. Inputs and outputs are limited to the fixed synthetic fixture, Kubernetes metadata, quota refusal detail, and health marker; the case creates or reads no credentials, external feed, or real target data.
+## Bounds and limits
 
-## Source claims and limits
+The existing fixture requests 5m CPU and 8Mi memory and continues to serve its fixed marker. No workload load is generated. Metrics Server installation and PodMetrics polling are bounded by the helper's command timeouts and a 100-second deadline for each sample; log reads are capped at 100 lines and 15 seconds. All additional resources are in the case-owned Kind cluster, which the normal runner deletes on completion. The dynamic Kind profile and generated private material are under the runner's temporary directory.
 
-Kubernetes documents that ResourceQuota tracks aggregate namespace requests and rejects requests that exceed a hard limit; PriorityClass maps a name to an integer where a higher value denotes higher priority; `preemptionPolicy: Never` prevents a Pod from preempting lower-priority Pods while still placing it earlier in the scheduling queue. Readiness probes and the Pod status provide the fixture's health readback. The case observes API admission, class resolution, Ready status, and one HTTP fixture response. It does not create pending Pods or resource contention, so it does **not** establish observed scheduler queue order, service protection under load, or that this priority policy is safe for a real cluster. Kubernetes built-in `system-cluster-critical` / `system-node-critical` policy is not changed or asserted.
+This demonstrates a fresh resource-metrics read and native container-log read for one synthetic Pod in this Kind profile. It does not establish production log forwarding, durable collection, monitoring alert behavior, metrics quality under workload, scheduling under contention, or real cluster capacity protection. The existing 11 checks and their claim limits remain unchanged.
 
-A fixed lookup through the Pod’s DNS configuration resolves the exact in-cluster Kubernetes Service before and after the quota probes. The native observations are point checks. Production DNS latency, logging, metrics pipelines, node/network capacity, actual training behavior, and service availability under real workload require independent verification. Resource requests and quotas constrain declared requests; they do not prove runtime consumption or prevent all forms of capacity pressure. In particular, the rationale names network bandwidth exhaustion, while this case and the cited ResourceQuota API exercise CPU and memory requests only; bandwidth protection needs a separately identified and verified mechanism.
+## Dependencies
 
-The control's NIST crosswalk and framework mapping notes are catalog assertions, not evidence produced by this case. Their applicability to this specific quota, priority, and health-monitoring statement remains a separate source review; this case does not infer technical support from the mappings.
+- Existing lab runner's normal `run` path and local Kind v1.36.1 node image.
+- OpenSSL, curl, kubectl, and access to the pinned official Metrics Server v0.8.1 release manifest and digest-pinned image, as in SAF-K8S-1002-005.
+- No new Python package or real credential is introduced.
 
-- [Kubernetes v1.36 ResourceQuota](https://v1-36.docs.kubernetes.io/docs/concepts/policy/resource-quotas/)
-- [Kubernetes v1.36 Pod Priority and Preemption](https://v1-36.docs.kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/)
-- [Kubernetes v1.36 readiness probes](https://v1-36.docs.kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
-- [Kind v1.36.1 release and node image digest](https://github.com/kubernetes-sigs/kind/releases/tag/v0.32.0)
-- [Docker Official Python image](https://hub.docker.com/_/python)
+## Bounded coexistence addition
 
-The case preserves its quota and health readbacks in `quota-health-observations.raw.json`.
+After the original 14 checks, the supplement starts one separate CPU-only HTTP
+fixture Pod in `saf-test` with 5m CPU and 8Mi memory requests. The existing
+shared-health Pod uses the same requests; both remain well below the existing
+20m/32Mi requests quota. A distinct Service selects only the new Pod. The
+case checks both Pods remain Ready, each Service has the exact Pod endpoint and
+returns its own fixed benign marker, then reads two fresh `PodMetrics` samples
+for the companion Pod while confirming the original Pod UID remains present.
+The actual CPU and memory quantity strings and metric timestamps are retained
+in `bounded-coexistence-observations.json`. The companion is deleted afterward
+and the quota must return to the original 5m/8Mi usage. Expected total: 15
+checks.
+
+This is one low-resource coexistence observation in Kind, not a load or
+contention test. It does not demonstrate behavior under large-scale training,
+control-plane exhaustion, production CoreDNS latency, metrics scraping under
+pressure, or production log forwarding.
+
+## Bounds and limits
+
+The existing fixture requests 5m CPU and 8Mi memory and continues to serve its fixed marker. No workload load is generated. Metrics Server installation and PodMetrics polling are bounded by the helper's command timeouts and a 100-second deadline for each sample; log reads are capped at 100 lines and 15 seconds. All additional resources are in the case-owned Kind cluster, which the normal runner deletes on completion. The dynamic Kind profile and generated private material are under the runner's temporary directory.
+
+This demonstrates a fresh resource-metrics read and native container-log read for one synthetic Pod in this Kind profile. It does not establish production log forwarding, durable collection, monitoring alert behavior, metrics quality under workload, scheduling under contention, or real cluster capacity protection. The existing 11 checks and their claim limits remain unchanged.
+
+## Dependencies
+
+- Existing lab runner's normal `run` path and local Kind v1.36.1 node image.
+- OpenSSL, curl, kubectl, and access to the pinned official Metrics Server v0.8.1 release manifest and digest-pinned image, as in SAF-K8S-1002-005.
+- No new Python package or real credential is introduced.
+
+## Additive scheduler contention comparison
+
+The published 15 checks remain in place. The additive fixture creates a case-owned
+Kind worker labelled `saf-lab.example/scheduler-target=owned`. The disposable
+worker is tainted against unrelated workload placement. Its worker-only kubelet
+configuration drop-in derives `systemReserved.cpu` from Docker host CPU count
+to target 1000m allocatable. The case checks the observed Node allocatable value
+before creating workloads and stops as setup failure if the target differs. The
+pinned Metrics Server kubelet certificate covers both node names so existing
+PodMetrics checks retain TLS verification. The fixture Metrics Server tolerates
+the control-plane taint and is placed on that node. The control-plane and worker
+kubelets use only short-lived fixture certificates from the runner's temporary
+directory.
+
+The original health/companion fixtures tolerate the ordinary control-plane taint
+and remain on the control-plane node. The scheduler fixture samples existing
+worker Pod CPU requests, confirms existing worker Pods are not eligible victims,
+then chooses a bounded idle holder request that leaves a fixed margin and adds a 250m service request
+that cannot fit alongside the holder. It uses a separate case-owned namespace
+with a 1500m/128Mi/4-Pod ResourceQuota. Each container only sleeps; CPU and
+memory requests exercise scheduler accounting, not actual load or cgroup
+isolation.
+
+The two policy phases are sequential on the same worker and use the same
+requests. First, a high-priority `preemptionPolicy: Never` Pod must remain
+Pending with the scheduler's `Insufficient cpu` condition while the exact
+low-priority holder UID remains Ready. After the holder is explicitly deleted
+with a UID precondition, that same non-preempting Pod must become Ready. The
+fixture then retires it by UID, recreates the holder, and submits a higher
+priority Pod with `PreemptLowerPriority`. It requires a `Preempted` event from
+the default scheduler on the exact victim UID naming the exact preemptor, the
+victim's disappearance, the preemptor's Ready state, and no other initial worker
+Pod UID retirement. The event, full API objects, worker inventory and dynamic
+UIDs are retained only in `scheduler-contention-raw.json`; check observations
+are normalized booleans. The final check verifies namespace and PriorityClass
+cleanup. Expected total: 22 checks.
+
+This demonstrates bounded scheduler request accounting, non-preemption, and one
+same-node victim/preemptor transition in a disposable Kind cluster. The tested
+preemption victim is a standalone Ready Pod without volumes or a custom Permit
+plugin; this does not cover the v1.36 preemption behavior for Pods still in
+PreBind. It does not
+measure CPU saturation, large-scale training behavior, built-in critical
+component protection, production capacity, service latency, logging pipelines,
+or production availability. Actual deployed cluster sizing and service health
+remain adopter evidence.

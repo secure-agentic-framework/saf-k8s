@@ -1,10 +1,16 @@
 """Observe the owned runner's harmless command and public marker access."""
 from hashlib import sha256
+import hmac
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import secrets
+import threading
 import json
 from pathlib import Path
+import re
 import time
 
-from fixtures import BUSYBOX_IMAGE, container
+from fixtures import container
 
 HERE = Path(__file__).resolve().parent
 CHART = "https://helm.cilium.io/tetragon-1.8.0.tgz"
@@ -21,13 +27,16 @@ NETWORK_POLICY = "saf-owned-network-connect"
 NETWORK_POD = "saf-owned-http-marker"
 NETWORK_SERVICE = "saf-owned-http-marker"
 NETWORK_PORT = 18080
+PYTHON_IMAGE = "docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90"
 MARKER = "/tmp/saf-fixture-public.txt"
 OTHER = "/tmp/saf-fixture-control.txt"
 SCOPE = (
     "A disposable Kind node with pinned Tetragon, namespace-scoped JSON export and a "
     "non-enforcing filename observation rule. Only the fixture runner and its public "
     "harmless markers are observed. Operator audit integration, network and credential "
-    "coverage, event loss and downstream alert delivery require separate evidence."
+    "coverage, event loss and downstream alert delivery require separate evidence. A bounded "
+    "case-owned exporter reads one exact Tetragon Pod log and submits the selected event over "
+    "fixture mTLS to an API-backed receipt in the same disposable cluster."
 )
 
 
@@ -208,6 +217,340 @@ def network_request(lab, namespace, service_ip):
         lab.block("The owned in-cluster HTTP marker response was not exact")
 
 
+def receiver_delivery(lab, accepted_record, unrelated_record, namespace):
+    """Relay exact captured event bytes to an authenticated local fixture receiver."""
+    token = secrets.token_urlsafe(32)
+    alert_id = "SAF-BUILD-OWNED-MARKER-READ"
+    accepted = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, _format, *args):
+            # Never emit request headers or bearer material to stdout/stderr.
+            return
+
+        def _reply(self, status, obj):
+            body = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_POST(self):
+            if not hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()):
+                return self._reply(401, {"accepted": False})
+            if self.path != "/events":
+                return self._reply(404, {"accepted": False})
+            try:
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 262144:
+                    return self._reply(413, {"accepted": False})
+                payload = json.loads(self.rfile.read(size))
+                record = payload["record"]
+                pod = record.get("process", {}).get("pod", {})
+                args = record.get("args", [])
+                path_match = any(arg.get("file_arg", {}).get("path") == MARKER
+                                 for arg in args if isinstance(arg, dict))
+                valid = (payload.get("event_type") == "process_kprobe"
+                         and record.get("function_name") == "security_file_permission"
+                         and record.get("policy_name") == POLICY
+                         and pod.get("namespace") == namespace and pod.get("name") == POD
+                         and path_match)
+                if not valid:
+                    return self._reply(422, {"accepted": False})
+                raw_digest = sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                accepted.append({"alert_id": alert_id, "event_type": payload["event_type"], "policy": POLICY,
+                                 "namespace": namespace, "pod": POD, "marker_match": True,
+                                 "event_sha256": raw_digest})
+                return self._reply(202, {"accepted": True})
+            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+                return self._reply(400, {"accepted": False})
+
+        def do_GET(self):
+            if not hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()):
+                return self._reply(401, {"accepted": False})
+            if self.path != "/state":
+                return self._reply(404, {"accepted": False})
+            return self._reply(200, {"accepted_count": len(accepted), "events": list(accepted)})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    def call(method, route, auth, payload=None):
+        connection = HTTPConnection("127.0.0.1", server.server_address[1], timeout=4)
+        body = json.dumps(payload, sort_keys=True, separators=(",", ":")) if payload is not None else None
+        headers = {"Authorization": "Bearer " + auth,
+                   "Content-Type": "application/json"}
+        try:
+            connection.request(method, route, body=body, headers=headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read(16384))
+        finally:
+            connection.close()
+
+    try:
+        approved_payload = {"event_type": "process_kprobe", "record": accepted_record}
+        denied_payload = {"event_type": "process_exec", "record": unrelated_record}
+        altered = json.loads(json.dumps(approved_payload))
+        for arg in altered["record"]["args"]:
+            if arg.get("file_arg", {}).get("path") == MARKER:
+                arg["file_arg"]["path"] = MARKER + ".different"
+        bad_auth_status, bad_auth_body = call("POST", "/events", "wrong-fixture-token", approved_payload)
+        accept_status, accept_body = call("POST", "/events", token, approved_payload)
+        unrelated_status, unrelated_body = call("POST", "/events", token, denied_payload)
+        wrong_path_status, _ = call("POST", "/events", token, altered)
+        state_status, state = call("GET", "/state", token)
+        denied_read_status, _ = call("GET", "/state", "wrong-fixture-token")
+        expected_digest = sha256(json.dumps(approved_payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        event = (state.get("events", [{}])[0] if state.get("events") else {})
+        matched = (bad_auth_status == 401 and bad_auth_body.get("accepted") is False
+                   and accept_status == 202 and accept_body.get("accepted") is True
+                   and unrelated_status == 422 and unrelated_body.get("accepted") is False
+                   and wrong_path_status == 422
+                   and state_status == 200 and state.get("accepted_count") == 1
+                   and len(state.get("events", [])) == 1 and event.get("event_sha256") == expected_digest
+                   and event.get("marker_match") is True and event.get("alert_id") == alert_id
+                   and denied_read_status == 401)
+        lab.check("green", "The case receiver authenticates and accepts only the selected owned marker event",
+                  matched, {"bad_auth_rejected": bad_auth_status == 401,
+                            "selected_event_accepted": accept_status == 202,
+                            "unselected_marker_rejected": unrelated_status == 422,
+                            "changed_path_rejected": wrong_path_status == 422,
+                            "readback_only_selected_event": state.get("accepted_count") == 1,
+                            "unauthenticated_readback_rejected": denied_read_status == 401,
+                            "exact_event_digest_read_back": event.get("event_sha256") == expected_digest,
+                            "derived_alert_observed": event.get("alert_id") == alert_id,
+                            "receiver_scope": "loopback-only ephemeral fixture; forwarding is case-runner modeled"})
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=3)
+
+
+def read_json(lab, *args):
+    return json.loads(lab.kubectl(*args, "-o", "json").stdout)
+
+
+def tetragon_pod(lab):
+    pods = read_json(lab, "-n", AGENT_NS, "get", "pods")["items"]
+    eligible = []
+    for pod in pods:
+        meta = pod.get("metadata", {})
+        labels = meta.get("labels", {})
+        owners = meta.get("ownerReferences", [])
+        agent = (labels.get("app.kubernetes.io/name") == "tetragon"
+                 or any(owner.get("kind") == "DaemonSet" and owner.get("name") == "tetragon"
+                        for owner in owners))
+        status = pod.get("status", {})
+        ready = (status.get("phase") == "Running" and any(
+            condition.get("type") == "Ready" and condition.get("status") == "True"
+            for condition in status.get("conditions", [])))
+        names = {container.get("name") for container in pod.get("spec", {}).get("containers", [])}
+        if agent and ready and "export-stdout" in names:
+            eligible.append(pod)
+    if len(eligible) != 1:
+        lab.block("Expected exactly one Ready Tetragon JSON exporter Pod on the disposable node")
+    other_ready = [pod for pod in pods if pod["metadata"]["name"] != eligible[0]["metadata"]["name"]
+                   and pod.get("status", {}).get("phase") == "Running"
+                   and any(condition.get("type") == "Ready" and condition.get("status") == "True"
+                           for condition in pod.get("status", {}).get("conditions", []))]
+    if not other_ready:
+        lab.block("Expected a second Ready case-owned Tetragon namespace Pod for the denied log comparator")
+    return eligible[0], other_ready[0]
+
+
+def issue_transport_material(lab, namespace):
+    root = lab.kubeconfig.parent
+    ca_key, ca_cert = root / "export-ca.key", root / "export-ca.crt"
+    server_key, server_csr, server_cert = root / "receiver.key", root / "receiver.csr", root / "receiver.crt"
+    client_key, client_csr, client_cert = root / "client.key", root / "client.csr", root / "client.crt"
+    server_ext, client_ext = root / "server.ext", root / "client.ext"
+    server_dns = f"saf-event-receiver.{namespace}.svc.cluster.local"
+    lab.command("openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                "-subj", "/CN=saf-0606-007-fixture-ca", "-keyout", str(ca_key), "-out", str(ca_cert),
+                "-addext", "basicConstraints=critical,CA:TRUE",
+                "-addext", "keyUsage=critical,keyCertSign,cRLSign",
+                "-addext", "subjectKeyIdentifier=hash", timeout=45)
+    lab.command("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-subj",
+                f"/CN={server_dns}", "-keyout", str(server_key), "-out", str(server_csr), timeout=45)
+    server_ext.write_text(
+        "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
+        "extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n"
+        f"subjectAltName=DNS:saf-event-receiver.{namespace}.svc,DNS:{server_dns}\n")
+    lab.command("openssl", "x509", "-req", "-in", str(server_csr), "-CA", str(ca_cert),
+                "-CAkey", str(ca_key), "-CAcreateserial", "-out", str(server_cert), "-days", "1",
+                "-sha256", "-extfile", str(server_ext), timeout=45)
+    lab.command("openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-subj",
+                "/CN=saf-event-exporter", "-keyout", str(client_key), "-out", str(client_csr), timeout=45)
+    client_ext.write_text(
+        "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\n"
+        "extendedKeyUsage=clientAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n"
+        "subjectAltName=URI:spiffe://saf.example/0606-007/exporter\n")
+    lab.command("openssl", "x509", "-req", "-in", str(client_csr), "-CA", str(ca_cert),
+                "-CAkey", str(ca_key), "-CAcreateserial", "-out", str(client_cert), "-days", "1",
+                "-sha256", "-extfile", str(client_ext), timeout=45)
+    for path in (ca_key, server_key, client_key):
+        path.chmod(0o600)
+    lab.kubectl("-n", namespace, "create", "secret", "generic", "saf-event-receiver-tls",
+                f"--from-file=tls.crt={server_cert}", f"--from-file=tls.key={server_key}",
+                f"--from-file=ca.crt={ca_cert}", "-o", "name")
+    lab.kubectl("-n", namespace, "create", "secret", "generic", "saf-event-exporter-tls",
+                f"--from-file=tls.crt={client_cert}", f"--from-file=tls.key={client_key}",
+                f"--from-file=ca.crt={ca_cert}", "-o", "name")
+def workload_event_export(lab, namespace, expected_event_digest):
+    agent, other = tetragon_pod(lab)
+    agent_name = agent["metadata"]["name"]
+    other_name = other["metadata"]["name"]
+    exporter_sa, receiver_sa = "saf-event-exporter", "saf-event-receiver"
+    issue_transport_material(lab, namespace)
+    for name in (exporter_sa, receiver_sa):
+        scoped(lab, namespace, {"apiVersion": "v1", "kind": "ServiceAccount",
+                    "metadata": {"name": name, "namespace": namespace},
+                    "automountServiceAccountToken": True})
+    scoped(lab, AGENT_NS, {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "Role",
+                "metadata": {"name": "saf-export-selected-tetragon-log", "namespace": AGENT_NS},
+                "rules": [{"apiGroups": [""], "resources": ["pods/log"],
+                           "resourceNames": [agent_name], "verbs": ["get"]}]})
+    scoped(lab, AGENT_NS, {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding",
+                "metadata": {"name": "saf-export-selected-tetragon-log", "namespace": AGENT_NS},
+                "subjects": [{"kind": "ServiceAccount", "name": exporter_sa, "namespace": namespace}],
+                "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role",
+                            "name": "saf-export-selected-tetragon-log"}})
+    scoped(lab, namespace, {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "Role",
+                "metadata": {"name": "saf-write-event-receipt", "namespace": namespace},
+                "rules": [{"apiGroups": [""], "resources": ["configmaps"], "verbs": ["create"]}]})
+    scoped(lab, namespace, {"apiVersion": "rbac.authorization.k8s.io/v1", "kind": "RoleBinding",
+                "metadata": {"name": "saf-write-event-receipt", "namespace": namespace},
+                "subjects": [{"kind": "ServiceAccount", "name": receiver_sa, "namespace": namespace}],
+                "roleRef": {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role",
+                            "name": "saf-write-event-receipt"}})
+    receiver_user = f"system:serviceaccount:{namespace}:{receiver_sa}"
+    policy_expr = (
+        f'request.userInfo.username != "{receiver_user}" || '
+        '(object.metadata.name == "saf-tetragon-event-receipt" && object.immutable == true && '
+        'object.metadata.labels["saf.example/tetragon-receipt"] == "true" && '
+        'object.data["receipt.json"] != "")'
+    )
+    lab.create({"apiVersion": "admissionregistration.k8s.io/v1", "kind": "ValidatingAdmissionPolicy",
+                "metadata": {"name": "saf-tetragon-receipt-writer"},
+                "spec": {"matchConstraints": {"resourceRules": [{"apiGroups": [""],
+                    "apiVersions": ["v1"], "operations": ["CREATE"], "resources": ["configmaps"]}]},
+                    "validations": [{"expression": policy_expr,
+                        "message": "receiver may create only the immutable fixture event receipt"}]}})
+    lab.create({"apiVersion": "admissionregistration.k8s.io/v1", "kind": "ValidatingAdmissionPolicyBinding",
+                "metadata": {"name": "saf-tetragon-receipt-writer"},
+                "spec": {"policyName": "saf-tetragon-receipt-writer", "validationActions": ["Deny"],
+                          "matchResources": {"namespaceSelector": {"matchLabels": {
+                              "kubernetes.io/metadata.name": namespace}}}}})
+    for name, script in (("saf-event-receiver-code", "receiver.py"),
+                         ("saf-event-exporter-code", "exporter.py")):
+        scoped(lab, namespace, {"apiVersion": "v1", "kind": "ConfigMap",
+                    "metadata": {"name": name, "namespace": namespace}, "immutable": True,
+                    "data": {script: (HERE / script).read_text(encoding="utf-8")}})
+    pod_security = {"runAsNonRoot": True, "runAsUser": 10001, "runAsGroup": 10001,
+                    "fsGroup": 10001, "seccompProfile": {"type": "RuntimeDefault"}}
+    container_security = {"allowPrivilegeEscalation": False, "readOnlyRootFilesystem": True,
+                          "capabilities": {"drop": ["ALL"]}}
+    scoped(lab, namespace, {"apiVersion": "v1", "kind": "Pod",
+        "metadata": {"name": "saf-event-receiver", "namespace": namespace,
+                     "labels": {"app": "saf-event-receiver"}},
+        "spec": {"restartPolicy": "Never", "serviceAccountName": receiver_sa,
+            "securityContext": pod_security,
+            "containers": [{"name": "receiver", "image": PYTHON_IMAGE, "imagePullPolicy": "IfNotPresent",
+                "command": ["python", "/fixture/receiver.py"],
+                "env": [{"name": "FIXTURE_NAMESPACE", "value": namespace},
+                        {"name": "FIXTURE_POD", "value": POD}, {"name": "FIXTURE_POLICY", "value": POLICY},
+                        {"name": "FIXTURE_PATH", "value": MARKER}],
+                "ports": [{"name": "https", "containerPort": 8443}],
+                "volumeMounts": [{"name": "code", "mountPath": "/fixture", "readOnly": True},
+                                 {"name": "tls", "mountPath": "/tls", "readOnly": True}],
+                "readinessProbe": {"tcpSocket": {"port": "https"}, "periodSeconds": 2,
+                                    "failureThreshold": 15},
+                "resources": {"requests": {"cpu": "10m", "memory": "32Mi"},
+                              "limits": {"cpu": "100m", "memory": "96Mi"}},
+                "securityContext": container_security}],
+            "volumes": [{"name": "code", "configMap": {"name": "saf-event-receiver-code"}},
+                        {"name": "tls", "secret": {"secretName": "saf-event-receiver-tls",
+                                                       "defaultMode": 288}}]}})
+    lab.kubectl("-n", namespace, "wait", "--for=condition=Ready", "pod/saf-event-receiver",
+                "--timeout=30s", timeout=40)
+    scoped(lab, namespace, {"apiVersion": "v1", "kind": "Service",
+                "metadata": {"name": "saf-event-receiver", "namespace": namespace},
+                "spec": {"type": "ClusterIP", "selector": {"app": "saf-event-receiver"},
+                         "ports": [{"name": "https", "port": 8443, "targetPort": "https",
+                                    "protocol": "TCP"}]}})
+
+    job = {"apiVersion": "batch/v1", "kind": "Job",
+        "metadata": {"name": "saf-event-exporter", "namespace": namespace},
+        "spec": {"backoffLimit": 0, "activeDeadlineSeconds": 60,
+            "template": {"metadata": {"labels": {"app": "saf-event-exporter"}},
+                "spec": {"restartPolicy": "Never", "serviceAccountName": exporter_sa,
+                    "securityContext": pod_security,
+                    "containers": [{"name": "exporter", "image": PYTHON_IMAGE,
+                        "imagePullPolicy": "IfNotPresent", "command": ["python", "/fixture/exporter.py"],
+                        "env": [{"name": "AGENT_NAMESPACE", "value": AGENT_NS},
+                                {"name": "AGENT_POD", "value": agent_name},
+                                {"name": "OTHER_AGENT_POD", "value": other_name},
+                                {"name": "FIXTURE_NAMESPACE", "value": namespace},
+                                {"name": "FIXTURE_POD", "value": POD},
+                                {"name": "FIXTURE_POLICY", "value": POLICY},
+                                {"name": "FIXTURE_PATH", "value": MARKER},
+                                {"name": "EXPECTED_EVENT_DIGEST", "value": expected_event_digest},
+                                {"name": "RECEIVER_URL", "value": f"https://saf-event-receiver.{namespace}.svc.cluster.local:8443"}],
+                        "volumeMounts": [{"name": "code", "mountPath": "/fixture", "readOnly": True},
+                                         {"name": "tls", "mountPath": "/tls", "readOnly": True}],
+                        "resources": {"requests": {"cpu": "10m", "memory": "32Mi"},
+                                      "limits": {"cpu": "100m", "memory": "96Mi"}},
+                        "securityContext": container_security}],
+                    "volumes": [{"name": "code", "configMap": {"name": "saf-event-exporter-code"}},
+                                {"name": "tls", "secret": {"secretName": "saf-event-exporter-tls",
+                                                               "defaultMode": 288}}]}}}}
+    scoped(lab, namespace, job)
+    completed = lab.kubectl("-n", namespace, "wait", "--for=condition=complete", "job/saf-event-exporter",
+                             "--timeout=60s", timeout=70, allow_failure=True)
+    if completed.returncode:
+        lab.kubectl("-n", namespace, "logs", "job/saf-event-exporter", allow_failure=True)
+        lab.block("The exact authenticated Tetragon exporter Job did not succeed")
+    job_pod = read_json(lab, "-n", namespace, "get", "pods", "-l", "job-name=saf-event-exporter")["items"]
+    logs = lab.kubectl("-n", namespace, "logs", "job/saf-event-exporter").stdout.strip().splitlines()
+    result = json.loads(logs[-1]) if logs else {}
+    cm = read_json(lab, "-n", namespace, "get", "configmap", "saf-tetragon-event-receipt")
+    receipt = json.loads(cm.get("data", {}).get("receipt.json", "{}"))
+    receiver_pod = read_json(lab, "-n", namespace, "get", "pod", "saf-event-receiver")
+    process_ok = (len(job_pod) == 1
+                  and job_pod[0].get("spec", {}).get("serviceAccountName") == exporter_sa
+                  and job_pod[0].get("status", {}).get("phase") == "Succeeded")
+    observed = {
+        "named_agent_source_read": result.get("source_read") is True,
+        "unauthorized_log_source_denied": result.get("other_source_denied") is True,
+        "one_correlated_event_exported": result.get("exactly_one_event") is True,
+        "no_client_certificate_refused": result.get("client_certificate_required") is True,
+        "receiver_service_name_verified": result.get("server_name_verified") is True,
+        "mTLS_delivery_succeeded": result.get("authenticated_delivery") is True,
+        "receiver_api_writer_identity_scoped": (
+            receiver_pod.get("spec", {}).get("serviceAccountName") == receiver_sa),
+        "exporter_job_succeeded_as_scoped_identity": process_ok,
+        "receipt_is_immutable": cm.get("immutable") is True,
+        "receipt_writer_label_present": (
+            cm.get("metadata", {}).get("labels", {}).get("saf.example/source") == "case-owned-exporter"),
+        "receipt_digest_matches_export": (
+            bool(re.fullmatch(r"[0-9a-f]{64}", receipt.get("event_sha256", "")))
+            and receipt.get("event_sha256") == result.get("event_sha256") == expected_event_digest),
+        "receipt_is_exact_selected_event": (
+            receipt.get("accepted") is True
+            and receipt.get("event_type") == "process_kprobe"
+            and receipt.get("policy_match") is True
+            and receipt.get("path_match") is True
+            and receipt.get("fixture_process_correlated") is True
+            and receipt.get("fixture_pod_match") is True
+            and receipt.get("authenticated_client") is True
+            and receipt.get("client_identity") == "fixture-exporter"),
+    }
+    lab.check("green", "A case-owned workload exports the selected Tetragon event over mTLS and the independent API read returns its immutable receipt",
+              all(observed.values()), observed)
+
+
 def run(lab):
     namespace = "saf-observed-" + lab.cluster[-9:]
     lab.kubectl("create", "namespace", namespace)
@@ -261,3 +604,10 @@ def run(lab):
         "chart_sha256": CHART_HASH, "before_exec_ids": sorted(old), "matched_exec_ids": sorted(current),
         "observations": observed,
     }, indent=2, sort_keys=True) + "\n")
+    # The receiver gets the exact Tetragon record selected above and the real
+    # process-only comparator event; it does not synthesize either source event.
+    receiver_delivery(lab, observed[0], next((record for kind, record in compared
+                       if kind == "process_exec" and record.get("process", {}).get("arguments") == f"cat {OTHER}"), {}),
+                      namespace)
+    event_bytes = json.dumps(observed[0], sort_keys=True, separators=(",", ":")).encode()
+    workload_event_export(lab, namespace, sha256(event_bytes).hexdigest())

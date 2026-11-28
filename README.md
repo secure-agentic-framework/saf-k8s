@@ -27,7 +27,7 @@ See [`LICENSE`](LICENSE) for the summary.
 - Domains: 10
 - Knowledge areas: 55
 - Controls: 595
-- Crosswalk rows: 2409
+- Crosswalk rows: 1976
 
 ## YAML Files
 
@@ -970,7 +970,7 @@ This knowledge area focuses on: Pod Disruption Budgets for workload availability
 | [SAF-K8S-0703-018](markdown/controls/SAF-K8S-0703-018.md) | GPU cost attribution metering and billing correlation | Practitioner | ai-specific |
 | [SAF-K8S-0703-019](markdown/controls/SAF-K8S-0703-019.md) | GPU chargeback and showback reporting accountability | Practitioner | ai-specific |
 | [SAF-K8S-0703-021](markdown/controls/SAF-K8S-0703-021.md) | GPU admission enforcement against unauthorized access and quota bypass | Practitioner | ai-specific |
-| [SAF-K8S-0703-022](markdown/controls/SAF-K8S-0703-022.md) | GPU abuse pattern monitoring and detection for Kubernetes AI workloads | Practitioner | ai-specific |
+| [SAF-K8S-0703-022](markdown/controls/SAF-K8S-0703-022.md) | Accelerator activity monitoring and policy-context triage | Practitioner | ai-specific |
 | [SAF-K8S-0703-023](markdown/controls/SAF-K8S-0703-023.md) | Investigation and termination of confirmed unauthorized GPU workloads | Practitioner | ai-specific |
 
 <a id="knowledge-area-7-4"></a>
@@ -1277,15 +1277,15 @@ This knowledge area focuses on: AI system lifecycle classification, Automated mo
 
 ### Description
 
-This knowledge area focuses on: Large-scale data integrity verification, Statistical drift, outlier, and input validation for training data poisoning detection, Annotation pipeline integrity and targeted label attack detection, Training data provenance tracking from ingestion through model training, and Integrity verification at each training data transformation stage.
+This knowledge area focuses on: Segmented dataset integrity verification, Statistical drift, outlier, and input validation for training data poisoning detection, Annotation workflow integrity and label-shift review, Training data provenance tracking from ingestion through model training, and Integrity verification at each training data transformation stage.
 
 ### Controls
 
 | Control ID | Title | Maturity | Class |
 | --- | --- | --- | --- |
-| [SAF-K8S-0906-002](markdown/controls/SAF-K8S-0906-002.md) | Large-scale data integrity verification | Practitioner | ai-specific |
+| [SAF-K8S-0906-002](markdown/controls/SAF-K8S-0906-002.md) | Segmented dataset integrity verification | Practitioner | ai-specific |
 | [SAF-K8S-0906-004](markdown/controls/SAF-K8S-0906-004.md) | Statistical drift, outlier, and input validation for training data poisoning detection | Practitioner | ai-specific |
-| [SAF-K8S-0906-005](markdown/controls/SAF-K8S-0906-005.md) | Annotation pipeline integrity and targeted label attack detection | Practitioner | ai-specific |
+| [SAF-K8S-0906-005](markdown/controls/SAF-K8S-0906-005.md) | Annotation workflow integrity and label-shift review | Practitioner | ai-specific |
 | [SAF-K8S-0906-006](markdown/controls/SAF-K8S-0906-006.md) | Training data provenance tracking from ingestion through model training | Practitioner | ai-specific |
 | [SAF-K8S-0906-007](markdown/controls/SAF-K8S-0906-007.md) | Integrity verification at each training data transformation stage | Practitioner | ai-specific |
 
@@ -1404,7 +1404,7 @@ This knowledge area focuses on: Federated learning cross-cluster coordination se
 
 ### Description
 
-This knowledge area focuses on: Audit volume management for AI workloads, Supplemental application-level telemetry for AI workload events, Permitted responses to audit findings, Kubernetes audit level and stage filtering for AI workloads, and SIEM correlation rules for AI-specific attack patterns. Additional controls in the table below extend this coverage.
+This knowledge area focuses on: Audit volume management for AI workloads, Supplemental application-level telemetry for AI workload events, Permitted responses to audit findings, Kubernetes audit level and stage filtering for AI workloads, and SIEM correlation rules for AI-workload anomaly indicators. Additional controls in the table below extend this coverage.
 
 ### Controls
 
@@ -1414,7 +1414,7 @@ This knowledge area focuses on: Audit volume management for AI workloads, Supple
 | [SAF-K8S-1001-007](markdown/controls/SAF-K8S-1001-007.md) | Supplemental application-level telemetry for AI workload events | Practitioner | ai-specific |
 | [SAF-K8S-1001-008](markdown/controls/SAF-K8S-1001-008.md) | Permitted responses to audit findings | Practitioner | baseline |
 | [SAF-K8S-1001-010](markdown/controls/SAF-K8S-1001-010.md) | Kubernetes audit level and stage filtering for AI workloads | Practitioner | ai-specific |
-| [SAF-K8S-1001-012](markdown/controls/SAF-K8S-1001-012.md) | SIEM correlation rules for AI-specific attack patterns | Practitioner | ai-specific |
+| [SAF-K8S-1001-012](markdown/controls/SAF-K8S-1001-012.md) | SIEM correlation rules for AI-workload anomaly indicators | Practitioner | ai-specific |
 | [SAF-K8S-1001-015](markdown/controls/SAF-K8S-1001-015.md) | PII redaction and sensitive payload minimization for inference logs | Practitioner | ai-specific |
 | [SAF-K8S-1001-016](markdown/controls/SAF-K8S-1001-016.md) | Audit policy coverage for AI-specific resource and workflow events | Practitioner | ai-specific |
 | [SAF-K8S-1001-017](markdown/controls/SAF-K8S-1001-017.md) | Audit capture of admission, authorization, and privileged API decisions for AI workloads | Practitioner | ai-specific |

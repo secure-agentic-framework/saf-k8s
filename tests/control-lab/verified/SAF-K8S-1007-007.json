@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-1007-007",
-  "catalog_revision": "52e7d0d2bdfc13b5d0d961b6ab166546ca155832",
-  "catalog_sha256": "4f7af3c2af7e6e8328588332619ab92974ee465d086332fbb234c97049593db9",
+  "catalog_revision": "53d500e17fb8c54ca4f0be31234fc1e21acd4fdc",
+  "catalog_sha256": "65f757846d484079842769b4cec9180fc3a96ab15a5106c821a08ca7293441b6",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "4cd30960a684800bed363d14247e132b2adb54a88f1aca2e3bd035568aaa23c4",
-  "scope": "One disposable Kind v1.36.1 cluster. A small server-side dry-run Pod request is compared before and after a namespace CPU/memory ResourceQuota; a second request at the remaining declared budget is admitted. Two case-owned PriorityClasses are read back and resolved onto dry-run Pods, with preemption disabled. One tokenless, low-resource HTTP fixture Pod is observed Ready and read through the Kubernetes API Service proxy before and after quota checks, and looks up the exact in-cluster Kubernetes Service via CoreDNS. This does not create pressure or simulate training. It does not demonstrate actual scheduler ordering under contention, protection of built-in control-plane components, CoreDNS resolution latency, real metrics scrape success, log forwarding lag, node/network capacity, or production service availability.",
-  "cluster": "saf-lab-a7f4528b466b",
+  "scope": "One disposable Kind v1.36.1 cluster. A small server-side dry-run Pod request is compared before and after a namespace CPU/memory ResourceQuota; a second request at the remaining declared budget is admitted. Two case-owned PriorityClasses are read back and resolved onto dry-run Pods, with preemption disabled. One tokenless, low-resource HTTP fixture Pod is observed Ready and read through the Kubernetes API Service proxy before and after quota checks, and looks up the exact in-cluster Kubernetes Service via CoreDNS. A pinned Metrics Server provides fresh native PodMetrics samples around those probes, and read-only container logs are checked for additional fixed health requests. A further 5m CPU / 8Mi memory Pod shares the namespace within quota, serves through an independent case Service, and has fresh observed PodMetrics during coexistence. This does not create CPU load or simulate training. An additive scheduler fixture uses one case-owned worker with a verified 1-CPU allocatable profile and idle bounded Pods to compare non-preempting queue behavior with a separate higher-priority preemption phase. It does not demonstrate protection of built-in control-plane components, CoreDNS resolution latency, production metrics or log pipelines, log forwarding lag, node/network capacity, or production service availability.",
+  "cluster": "saf-lab-234c591e23fe",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -38,6 +38,16 @@
   "status": "passed",
   "cleanup": "deleted",
   "checks": [
+    {
+      "phase": "positive",
+      "claim": "Pinned Metrics Server is registered through its trusted APIService certificate",
+      "matched": true,
+      "observed": {
+        "api": "v1beta1.metrics.k8s.io",
+        "image": "registry.k8s.io/metrics-server/metrics-server@sha256:b2d2efaf5ac3b366ed0f839d2412a2c4279d4fc2a2a733f12c52133faed36c41",
+        "tls_verified": true
+      }
+    },
     {
       "phase": "positive",
       "claim": "Case-owned priority metadata declares shared service above training, without preemption",
@@ -142,6 +152,140 @@
         "priority_class_matches": true,
         "resolved_priority_matches": true,
         "pod_uid_present": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The exact steady fixture has fresh native CPU and memory PodMetrics before and after quota probes",
+      "matched": true,
+      "observed": {
+        "before": {
+          "api_read_succeeded": true,
+          "exact_podmetrics_identity": true,
+          "cpu_memory_usage_present": true,
+          "sample_fresh_within_90s": true,
+          "same_pod_uid_around_sample": true,
+          "uid_matches_original_fixture": true
+        },
+        "after": {
+          "api_read_succeeded": true,
+          "exact_podmetrics_identity": true,
+          "cpu_memory_usage_present": true,
+          "sample_fresh_within_90s": true,
+          "same_pod_uid_around_sample": true,
+          "uid_matches_original_fixture": true
+        },
+        "same_fixture_uid_across_samples": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Read-only native container logs show additional harmless health probes after quota checks",
+      "matched": true,
+      "observed": {
+        "before_read_succeeded": true,
+        "after_read_succeeded": true,
+        "health_probe_present_before": true,
+        "health_probe_present_after": true,
+        "additional_health_probe_after_quota_probes": true,
+        "same_original_pod_uid_around_both_log_reads": true,
+        "raw_log_text_retained": false
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A second bounded CPU-only workload coexists with independently ready services and fresh measured metrics",
+      "matched": true,
+      "observed": {
+        "coexist_quota_requests": {
+          "cpu": "10m",
+          "memory": "16Mi"
+        },
+        "quota_returned_to_original_fixture": true,
+        "original_service": {
+          "same_uid_after_request": true,
+          "pod_ready": true,
+          "service_endpoint_matches_pod": true,
+          "independent_service_response_matches": true
+        },
+        "companion_service": {
+          "same_uid_after_request": true,
+          "pod_ready": true,
+          "service_endpoint_matches_pod": true,
+          "independent_service_response_matches": true
+        },
+        "new_companion_metrics_sample_observed": true,
+        "both_original_and_companion_pods_remained_ready": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The case-owned worker reports the exact bounded CPU allocatable profile",
+      "matched": true,
+      "observed": {
+        "worker_ready": true,
+        "target_label_matches": true,
+        "one_cpu_allocatable": true,
+        "bounded_baseline_requests": true,
+        "nonfixture_workers_protected": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The case-owned namespace quota and priority policies match the bounded comparison",
+      "matched": true,
+      "observed": {
+        "three_scoped_priority_policies_match": true,
+        "fixture_quota_matches": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The low-priority idle holder occupies only the measured target worker budget",
+      "matched": true,
+      "observed": {
+        "holder_ready_on_target_worker": true,
+        "fixed_low_priority_resolved": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The higher-priority Never Pod remains pending for Insufficient cpu without evicting its holder",
+      "matched": true,
+      "observed": {
+        "scheduler_reports_insufficient_cpu": true,
+        "same_holder_remains_ready": true,
+        "nonpreempting_service_is_pending": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The same non-preempting service schedules on the target after exact holder removal",
+      "matched": true,
+      "observed": {
+        "same_service_ready_on_target_worker": true,
+        "nonpreempting_priority_resolved": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The scheduler attributes preemption to the exact high-priority Pod and retires only its victim",
+      "matched": true,
+      "observed": {
+        "scheduler_preemption_event_exact": true,
+        "victim_uid_retired": true,
+        "preemptor_ready_on_target_worker": true,
+        "no_other_initial_worker_pod_retired": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The bounded namespace and PriorityClasses are removed after the scoped comparison",
+      "matched": true,
+      "observed": {
+        "initial_unrelated_worker_pods_preserved": true,
+        "owned_namespace_deleted": true,
+        "owned_classes_deleted": true
       }
     }
   ]

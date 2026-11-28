@@ -18,7 +18,7 @@ Raw API snapshots and assessment inputs are written to the run evidence director
 
 Demonstrated in this fixture: API-visible posture snapshots; drift detection for one Namespace's Pod Security Admission labels, one NetworkPolicy, and one namespaced Role; desired-state recovery by reapplying owned manifests; digest-pinned mock workload identity; exact synthetic advisory/component matching and a near miss; and exclusion of an out-of-scope fixture neighboring object from the fixture's fingerprint.
 
-Not demonstrated: complete CIS Kubernetes Benchmark coverage or a kube-bench scan; functional packet filtering (Kind's default networking does not establish NetworkPolicy enforcement); image layer/package inspection or vulnerability-scanner integration; real advisory authenticity, freshness, ingestion, or vulnerability exposure; NVIDIA GPU/CUDA bulletin correlation; managed Kubernetes settings; webhook, OPA, or Kyverno configuration monitoring; ClusterRole/Binding and ServiceAccount-token monitoring; continuous scheduling, near-real-time alert delivery, remediation approval, or production dashboard behavior. The fixture provides no evidence for those claims in the pinned control.
+Not demonstrated: complete CIS Kubernetes Benchmark coverage or a kube-bench scan; functional packet filtering (Kind's default networking does not establish NetworkPolicy enforcement); deployed image or scanner coverage; real advisory authenticity, freshness, ingestion, or vulnerability exposure; NVIDIA GPU/CUDA bulletin correlation; managed Kubernetes settings; webhook, OPA, or Kyverno configuration monitoring; ClusterRole/Binding and ServiceAccount-token monitoring; continuous scheduling, near-real-time alert delivery, remediation approval, or production dashboard behavior. The fixture provides no evidence for those claims in the pinned control.
 
 The control's statement about systematic lifecycle monitoring is testable only for this finite synthetic resource scope. A successful case would support the narrow implementation behavior above, not prove organization-wide continuous security posture management.
 
@@ -41,3 +41,53 @@ The control's statement about systematic lifecycle monitoring is testable only f
 6. Review the broad Article 15.5 claim against model/data poisoning, adversarial examples, confidentiality and model flaws; this case establishes only selected Kubernetes configuration controls.
 
 The scratch mapping plan corrects the MEASURE 1.2 row and selected same-source misattributions. It does not purport to disposition every current crosswalk row for this control.
+
+## Exact scanner-to-Pod evidence
+
+The case builds a harmless Python package fixture using the pinned companion
+builder. Pinned OSV-Scanner reads the same image offline using a fictional
+advisory. This offline PyPI fixture disables DPKG extraction. The proof binds
+image configuration, scanner history and every nonempty layer digest to the
+preserved OCI manifest and compares that exact digest with the observed Kind
+Pod image ID. The posture result identifies the fictional finding, with missing
+or mismatched observations classified unknown. Raw evidence preserves the
+scanner output, report digest, OCI subject, and exact runtime identity.
+
+- [OSV-Scanner v2.7.1](https://github.com/google/osv-scanner/releases/tag/v2.7.1)
+
+
+## Native RBAC posture watch
+
+The observer opens an authenticated Role list and watch scoped to the exact
+case-owned Role. The unfiltered watch and watch for a different Role both
+receive 403. After the stream opens, the test applies a metadata-only change,
+widens a rule on the selected Role, and restores the baseline. It also updates
+an excluded Role. The observer classifies the three governed events and matches
+each to the resource version returned by its API write.
+
+The test uses one finite stream and a projected ServiceAccount token. The
+receipt preserves resource identities, rule changes and dispositions. Watch
+reconnect, alert delivery, broader enrolled resources and production coverage
+require separate evidence. [Kubernetes API watch](https://v1-36.docs.kubernetes.io/docs/reference/using-api/api-concepts/#efficient-detection-of-changes)
+
+## Native NetworkPolicy posture watch
+
+The additive check opens one authenticated, name-scoped watch for the existing
+case-owned `owned-default-deny` policy. Its observer can list/watch only that
+named NetworkPolicy; unfiltered and different-name watches must receive 403.
+
+After the first stream closes, the observer holds its last received resource
+version while the case records two more API writes. Those writes widen and
+restore the same fixture policy. An independent GET sees the restored policy
+before the observer resumes. The second stream starts from the saved resource
+version and must report both intervening revisions in order, including the
+transient drift the GET cannot show. The case records both streams, the exact
+API writes and the resume-gate timing. This uses retained watch history and
+does not exercise recovery from expired versions or policy packet enforcement.
+Three independent API writes apply a metadata-only change, a controlled ingress
+widening, and exact spec restoration. The receipt retains each write response,
+UID, resourceVersion, generation, managed-field timestamps where present, and
+watch-event receive timestamps. It compares the ordered events with those exact
+write revisions. The test makes no connectivity probes and establishes no CNI
+packet enforcement, continuous monitoring service, alert delivery, or production
+coverage.

@@ -7,7 +7,9 @@ from pathlib import Path
 import secrets
 import shutil
 import subprocess
+import tempfile
 import time
+import os
 
 HERE = Path(__file__).resolve().parent
 PORT = 8080
@@ -34,15 +36,71 @@ SCOPE = (
     "A disposable Kind cluster runs a case-owned monitor against fixed normalized events and one actual Zot v2.1.23 "
     "native audit event for a case-owned empty OCI marker. It evaluates bounded sensitive-operation and supplied "
     "anomaly rules, rejects wrong source labels, suppresses replay duplicates, and sends alert projections to an "
-    "unauthenticated case-local HTTP receiver. Kubernetes RBAC restricts writing one named analyst disposition. "
+    "authenticated case-local HTTPS receiver using fixture-only Basic authentication. Kubernetes RBAC restricts "
+    "writing one named analyst disposition. "
     "This does not establish authenticated production event forwarding, provider completeness beyond this one Zot "
-    "operation, general anomaly detection, named human notification/response, durable SIEM retention, or other "
+    "operation, general anomaly detection, a human decision, deployed reviewer identity, durable SIEM retention, or other "
     "registry provider behavior."
 )
 
 
 def _create(lab, resource):
     lab.kubectl("create", "-f", "-", payload=json.dumps(resource))
+
+
+def _setup_receiver_security(lab):
+    """Create short-lived TLS/auth material; kubectl receives file paths, never values."""
+    try:
+        with tempfile.TemporaryDirectory(prefix="saf-0905-041-receiver-",
+                                         dir=lab.kubeconfig.parent) as directory:
+            root = Path(directory)
+            os.chmod(root, 0o700)
+            ca_key, ca_csr, ca_cert = root / "ca.key", root / "ca.csr", root / "ca.pem"
+            leaf_key, leaf_csr, leaf_cert = root / "receiver.key", root / "receiver.csr", root / "receiver.crt"
+            ca_ext, leaf_ext = root / "ca.ext", root / "receiver.ext"
+            username, password, wrong = root / "username", root / "password", root / "wrong-password"
+            dns = "audit-alert-receiver.saf-test.svc.cluster.local"
+            ca_ext.write_text("basicConstraints=critical,CA:TRUE,pathlen:0\n"
+                              "keyUsage=critical,keyCertSign,cRLSign\n"
+                              "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always,issuer\n")
+            leaf_ext.write_text("basicConstraints=critical,CA:FALSE\n"
+                                "keyUsage=critical,digitalSignature,keyEncipherment\n"
+                                "extendedKeyUsage=serverAuth\n"
+                                f"subjectAltName=DNS:{dns}\n"
+                                "subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n")
+            username.write_text("fixture-alert-forwarder\n")
+            valid = secrets.token_urlsafe(24)
+            invalid = secrets.token_urlsafe(24)
+            while invalid == valid:
+                invalid = secrets.token_urlsafe(24)
+            password.write_text(valid + "\n")
+            wrong.write_text(invalid + "\n")
+            for path in (username, password, wrong, ca_ext, leaf_ext):
+                os.chmod(path, 0o600)
+            commands = [
+                ["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", str(ca_key),
+                 "-out", str(ca_csr), "-subj", "/CN=SAF-K8S-0905-041 receiver fixture CA"],
+                ["openssl", "x509", "-req", "-in", str(ca_csr), "-signkey", str(ca_key), "-days", "2",
+                 "-extfile", str(ca_ext), "-out", str(ca_cert)],
+                ["openssl", "req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", str(leaf_key),
+                 "-out", str(leaf_csr), "-subj", f"/CN={dns}"],
+                ["openssl", "x509", "-req", "-in", str(leaf_csr), "-CA", str(ca_cert), "-CAkey", str(ca_key),
+                 "-CAcreateserial", "-days", "2", "-extfile", str(leaf_ext), "-out", str(leaf_cert)],
+            ]
+            for command in commands:
+                subprocess.run(command, check=True, stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, timeout=20, env=lab.env)
+            for path in (ca_key, leaf_key):
+                os.chmod(path, 0o600)
+            lab.kubectl("create", "configmap", "receiver-ca", f"--from-file=ca.pem={ca_cert}")
+            lab.kubectl("create", "secret", "tls", "receiver-tls",
+                        f"--cert={leaf_cert}", f"--key={leaf_key}")
+            lab.kubectl("create", "secret", "generic", "receiver-auth",
+                        f"--from-file=username={username}", f"--from-file=password={password}")
+            lab.kubectl("create", "secret", "generic", "receiver-wrong-auth",
+                        f"--from-file=username={username}", f"--from-file=password={wrong}")
+    except Exception:
+        lab.block("Could not prepare temporary receiver TLS/auth material (details suppressed)")
 
 
 def _container(name, *, command, ports=None, mounts):
@@ -93,9 +151,11 @@ def _deployment(name, container, volumes):
 
 
 def _setup(lab):
+    _setup_receiver_security(lab)
     scripts = {name: (HERE / name).read_text() for name in (
         "monitor.py", "receiver.py", "fixture.py", "events.json", "forward.py",
-        "receiver_observe.py", "zot_probe.py")}
+        "receiver_observe.py", "receiver_auth_probe.py", "zot_probe.py")}
+    scripts["projected_review.py"] = (HERE / "projected_review.py").read_text()
     _create(lab, {
         "apiVersion": "v1", "kind": "ConfigMap", "metadata": {"name": "audit-review-code"},
         "immutable": True, "data": scripts,
@@ -105,22 +165,32 @@ def _setup(lab):
 
     receiver_state = {"name": "state", "emptyDir": {"medium": "Memory", "sizeLimit": "4Mi"}}
     receiver = _container("receiver", command=["python", "-B", "/app/receiver.py"],
-                          ports=[{"name": "http", "containerPort": 8090}],
-                          mounts=[code_mount, {"name": "state", "mountPath": "/state"}])
-    receiver["readinessProbe"] = {"httpGet": {"path": "/health", "port": "http"}, "periodSeconds": 1}
-    _create(lab, _deployment("audit-alert-receiver", receiver, [code_volume, receiver_state]))
+                          ports=[{"name": "https", "containerPort": 8443}],
+                          mounts=[code_mount, {"name": "state", "mountPath": "/state"},
+                                  {"name": "receiver-tls", "mountPath": "/receiver-tls", "readOnly": True},
+                                  {"name": "receiver-auth", "mountPath": "/receiver-auth", "readOnly": True}])
+    receiver["readinessProbe"] = {"httpGet": {"path": "/health", "port": "https", "scheme": "HTTPS"}, "periodSeconds": 1}
+    receiver_volumes = [code_volume, receiver_state,
+                        {"name": "receiver-tls", "secret": {"secretName": "receiver-tls"}},
+                        {"name": "receiver-auth", "secret": {"secretName": "receiver-auth"}}]
+    _create(lab, _deployment("audit-alert-receiver", receiver, receiver_volumes))
     _create(lab, {
         "apiVersion": "v1", "kind": "Service", "metadata": {"name": "audit-alert-receiver"},
         "spec": {"selector": {"app": "audit-alert-receiver"},
-                 "ports": [{"name": "http", "port": 8090, "targetPort": 8090}]},
+                 "ports": [{"name": "https", "port": 8443, "targetPort": 8443}]},
     })
 
     state_volume = {"name": "state", "emptyDir": {"medium": "Memory", "sizeLimit": "8Mi"}}
     monitor = _container("monitor", command=["python", "-B", "/app/monitor.py"],
                          ports=[{"name": "http", "containerPort": PORT}],
-                         mounts=[code_mount, {"name": "state", "mountPath": "/state"}])
+                         mounts=[code_mount, {"name": "state", "mountPath": "/state"},
+                                 {"name": "receiver-ca", "mountPath": "/receiver-ca", "readOnly": True},
+                                 {"name": "receiver-auth", "mountPath": "/receiver-auth", "readOnly": True}])
     monitor["readinessProbe"] = {"httpGet": {"path": "/health", "port": "http"}, "periodSeconds": 1}
-    _create(lab, _deployment("audit-monitor", monitor, [code_volume, state_volume]))
+    _create(lab, _deployment("audit-monitor", monitor,
+                             [code_volume, state_volume,
+                              {"name": "receiver-ca", "configMap": {"name": "receiver-ca"}},
+                              {"name": "receiver-auth", "secret": {"secretName": "receiver-auth"}}]))
     _create(lab, {
         "apiVersion": "v1", "kind": "Service", "metadata": {"name": "audit-monitor"},
         "spec": {"selector": {"app": "audit-monitor"},
@@ -129,8 +199,14 @@ def _setup(lab):
     _create(lab, _deployment(
         "audit-fixture",
         _container("fixture", command=["python", "-c", "import time; time.sleep(3600)"],
-                   mounts=[code_mount]),
-        [code_volume],
+                   mounts=[code_mount,
+                           {"name": "receiver-ca", "mountPath": "/receiver-ca", "readOnly": True},
+                           {"name": "receiver-auth", "mountPath": "/receiver-auth", "readOnly": True},
+                           {"name": "receiver-wrong-auth", "mountPath": "/receiver-wrong-auth", "readOnly": True}]),
+        [code_volume,
+         {"name": "receiver-ca", "configMap": {"name": "receiver-ca"}},
+         {"name": "receiver-auth", "secret": {"secretName": "receiver-auth"}},
+         {"name": "receiver-wrong-auth", "secret": {"secretName": "receiver-wrong-auth"}}],
     ))
     for name in ("audit-alert-receiver", "audit-monitor", "audit-fixture"):
         lab.kubectl("rollout", "status", f"deployment/{name}", "--timeout=90s", timeout=100)
@@ -382,7 +458,7 @@ def _native_zot_event(lab):
 
 def _receiver(lab):
     raw = _json_exec(lab, ["python", "-B", "/app/receiver_observe.py",
-                           "http://audit-alert-receiver:8090"])
+                           "https://audit-alert-receiver.saf-test.svc.cluster.local:8443"])
     return raw
 
 
@@ -410,6 +486,14 @@ def verify_zot_alert_route(lab):
     _setup_zot(lab)
     event, source = _native_zot_event(lab)
     before = _receiver(lab)
+    pre_auth_state = before
+    wrong_auth = _json_exec(lab, ["python", "-B", "/app/receiver_auth_probe.py",
+                                 "https://audit-alert-receiver.saf-test.svc.cluster.local:8443"])
+    after_wrong_auth = _receiver(lab)
+    auth_denial_ok = (wrong_auth == {"status": 401, "wrong_credential_rejected": True}
+                      and after_wrong_auth == before
+                      and "auth-probe-denied" not in after_wrong_auth["alert_ids"])
+    before = after_wrong_auth
     forwarded = _json_exec(lab, ["python", "-B", "/app/forward.py",
                                  "http://audit-monitor:8080", json.dumps(event, sort_keys=True)])
     after = _receiver(lab)
@@ -440,6 +524,77 @@ def verify_zot_alert_route(lab):
                          "forwarded_replay": replayed,
                          "ordinary_and_out_of_scope_events_delivered": False,
                          "external_alerts_sent": False})
+    lab.check("green", "Verified TLS receiver rejects wrong credentials without mutation and accepts the authorized Zot-derived alert exactly once",
+              auth_denial_ok and route_ok,
+              {"wrong_credential_status": wrong_auth["status"],
+               "unauthorized_state_unchanged": after_wrong_auth == pre_auth_state,
+               "unauthorized_probe_absent": "auth-probe-denied" not in after_wrong_auth["alert_ids"],
+               "authorized_delivery_status": forwarded["status"],
+               "authorized_zot_alert_present": "alert-" + event["event_id"] in after["alert_ids"],
+               "authorized_tls_verification": True,
+               "authorized_replay_unchanged": after_replay == after,
+               "external_alerts_sent": False})
+    routed = next(row for row in expected_after if row["event_id"] == event["event_id"])
+    return routed
+
+
+def review_routed_zot_alert(lab, alert):
+    """Exercise a real projected analyst identity on the exact received Zot event."""
+    review_name = "zot-alert-review"
+    record = {"alert_id": alert["alert_id"], "event_id": alert["event_id"],
+              "disposition": "unreviewed"}
+    _create(lab, {"apiVersion": "v1", "kind": "ConfigMap",
+                  "metadata": {"name": review_name}, "data": record})
+    group = "rbac.authorization.k8s.io"
+    for name, verbs in (("zot-alert-observer", ["get"]),
+                        ("zot-alert-analyst", ["get", "patch"])):
+        lab.create({"apiVersion": "v1", "kind": "ServiceAccount", "metadata": {"name": name}})
+        lab.create({"apiVersion": f"{group}/v1", "kind": "Role", "metadata": {"name": name},
+                    "rules": [{"apiGroups": [""], "resources": ["configmaps"],
+                               "resourceNames": [review_name], "verbs": verbs}]})
+        lab.create({"apiVersion": f"{group}/v1", "kind": "RoleBinding", "metadata": {"name": name},
+                    "subjects": [{"kind": "ServiceAccount", "name": name, "namespace": "saf-test"}],
+                    "roleRef": {"apiGroup": group, "kind": "Role", "name": name}})
+
+    def run_identity(name, service_account, action):
+        _create(lab, {
+            "apiVersion": "v1", "kind": "Pod", "metadata": {"name": name},
+            "spec": {"restartPolicy": "Never", "serviceAccountName": service_account,
+                     "automountServiceAccountToken": True,
+                     "securityContext": {"runAsNonRoot": True, "runAsUser": 65534},
+                     "containers": [{"name": "review", "image": PYTHON_IMAGE,
+                                     "imagePullPolicy": "IfNotPresent",
+                                     "command": ["python", "-B", "/app/projected_review.py",
+                                                 action, review_name, alert["alert_id"]],
+                                     "resources": {"requests": {"cpu": "10m", "memory": "24Mi"},
+                                                   "limits": {"cpu": "100m", "memory": "64Mi"}},
+                                     "securityContext": {"allowPrivilegeEscalation": False,
+                                                         "readOnlyRootFilesystem": True,
+                                                         "capabilities": {"drop": ["ALL"]}},
+                                     "volumeMounts": [{"name": "code", "mountPath": "/app",
+                                                       "readOnly": True}]}],
+                     "volumes": [{"name": "code", "configMap": {"name": "audit-review-code"}}]},
+        })
+        lab.kubectl("wait", "--for=jsonpath={.status.phase}=Succeeded", f"pod/{name}",
+                    "--timeout=90s", timeout=100)
+        result = json.loads(lab.kubectl("logs", f"pod/{name}").stdout)
+        lab.kubectl("delete", "pod", name, "--wait=true")
+        return result
+
+    denied = run_identity("zot-review-denied", "zot-alert-observer", "deny")
+    approved = run_identity("zot-review-approved", "zot-alert-analyst", "approve")
+    readback = run_identity("zot-review-readback", "zot-alert-observer", "readback")
+    lab.check("positive", "Projected observer is denied disposition writes while the projected scoped analyst acknowledges the exact Zot alert and an independent projected observer reads back its persisted record",
+              denied == {"patch_forbidden": True, "read_ok": True, "unchanged": True,
+                         "alert_id_matches": True}
+              and approved == {"patch_accepted": True}
+              and readback == {"read_ok": True, "exact_alert_id": True,
+                               "exact_event_id": True, "reviewed": True},
+              {"denied_observer": denied, "analyst_write": approved,
+               "independent_readback": readback, "alert_id": alert["alert_id"],
+               "token_or_credential_emitted": False})
+    return {"alert_id": alert["alert_id"], "denied_observer": denied,
+            "analyst_write": approved, "independent_readback": readback}
 
 
 def run(lab):
@@ -447,6 +602,8 @@ def run(lab):
     observations = _json_exec(lab, ["python", "-B", "/app/fixture.py", f"http://audit-monitor:{PORT}"])
     check_events(lab, observations)
     disposition = review_alert(lab, observations["enforced"]["alerts"]["alert-audit-003"])
-    verify_zot_alert_route(lab)
+    zot_alert = verify_zot_alert_route(lab)
+    zot_disposition = review_routed_zot_alert(lab, zot_alert)
     (lab.evidence / "normalized-audit-alert-review.json").write_text(
-        json.dumps({"events": observations, "analyst_review": disposition}, indent=2, sort_keys=True) + "\n")
+        json.dumps({"events": observations, "analyst_review": disposition,
+                    "zot_alert_review": zot_disposition}, indent=2, sort_keys=True) + "\n")

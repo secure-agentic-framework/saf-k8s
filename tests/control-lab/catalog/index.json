@@ -279,7 +279,7 @@
     "SAF-K8S-0104-013": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "ba06f8e40960ef6f77fce4e4fe94c74dc3ab0b8d60493a93b75fea97bf8d282e",
+      "sha256": "9361e0269e14738f9e65069ee6bf4865ade33375607263a81c115447f481392f",
       "title": "Kubernetes upgrade strategy, validation, and rollback planning"
     },
     "SAF-K8S-0104-014": {
@@ -429,7 +429,7 @@
     "SAF-K8S-0202-007": {
       "catalog_status": "draft",
       "domain": "D02",
-      "sha256": "3fe215eadb2d4cb0aa9a1468eedd654004167521d5126b3640782979e70a57aa",
+      "sha256": "b2e3516e3180ebc44f9fd61636abcf69ae0fe7ef9da639591d15dfe611ac6868",
       "title": "Pod user namespace isolation"
     },
     "SAF-K8S-0202-008": {
@@ -813,7 +813,7 @@
     "SAF-K8S-0402-004": {
       "catalog_status": "draft",
       "domain": "D04",
-      "sha256": "2a42ea31a94fd07df74d336b9720384407bcdea42876e120000386d2c17139c9",
+      "sha256": "88b80ea00fc7bf91ecf715014ffdcda5d156e36dbcddef069b12ed6b163f94e6",
       "title": "Workload identity attribute integrity"
     },
     "SAF-K8S-0402-006": {
@@ -1341,7 +1341,7 @@
     "SAF-K8S-0504-005": {
       "catalog_status": "draft",
       "domain": "D05",
-      "sha256": "4a405dcedc758e30b5293081af3f4723edb1d25d0e6db0ab68a0bf78ffe90c7e",
+      "sha256": "676f5098fe610b90ce9c7e6a104da348bc3ff2f62f377683ac141189afefcff9",
       "title": "Service mesh tuning for AI workloads"
     },
     "SAF-K8S-0504-006": {
@@ -1497,7 +1497,7 @@
     "SAF-K8S-0602-001": {
       "catalog_status": "draft",
       "domain": "D06",
-      "sha256": "a04bb85dfdaee2b6a48f14ac0f1400666289fc5691df686a106f924062b4ba03",
+      "sha256": "b183f7931379e730328cf51dc07944d5b092fc6951f3eac3a09a07e2e228df35",
       "title": "Sigstore/cosign keyless signing and Rekor transparency logging"
     },
     "SAF-K8S-0602-004": {
@@ -1629,7 +1629,7 @@
     "SAF-K8S-0604-010": {
       "catalog_status": "draft",
       "domain": "D06",
-      "sha256": "1810fc93399d1d80b8936348f48548c735f848803c2535efcf34ab7344b0223b",
+      "sha256": "f35654c4676cdb308e42ba5421d8162c17c3f4abe7e26f5f5ea59348b1956784",
       "title": "Automated AI workload rebuild and redeployment patch pipelines"
     },
     "SAF-K8S-0604-011": {
@@ -2049,7 +2049,7 @@
     "SAF-K8S-0703-014": {
       "catalog_status": "draft",
       "domain": "D07",
-      "sha256": "2fb7933bcb7686f5829fabc4fe736cb83743ecc3664a2425366eea39610e6eeb",
+      "sha256": "70993f18acde50d697e2024d6975cf69124c176272512711be51e3f403b17c47",
       "title": "EDoS spending guardrails and autoscaling limits for AI resources"
     },
     "SAF-K8S-0703-015": {
@@ -2091,8 +2091,8 @@
     "SAF-K8S-0703-022": {
       "catalog_status": "draft",
       "domain": "D07",
-      "sha256": "12d4290a1596a0c73edcc0f0b4957698524cdbab9a1d01a7b9cc29d9cb77867b",
-      "title": "GPU abuse pattern monitoring and detection for Kubernetes AI workloads"
+      "sha256": "48380c4bf359016da88fccc8aec5c4508d5586331a56173b744dfb02c8ec5bc0",
+      "title": "Accelerator activity monitoring and policy-context triage"
     },
     "SAF-K8S-0703-023": {
       "catalog_status": "draft",
@@ -2397,7 +2397,7 @@
     "SAF-K8S-0901-006": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "0b1d02acd0d623612be51764643d1d762fb5a4c57b2c257968cde0799925db4d",
+      "sha256": "5919b504460cafb2e637e6a06aa30a6cd854b08b615c6868c7643ec642ded918",
       "title": "Gang scheduling security (Volcano, Kueue)"
     },
     "SAF-K8S-0901-007": {
@@ -2445,7 +2445,7 @@
     "SAF-K8S-0902-004": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "0e8fc63bab083af033e7586d20f27c044220a46b8a88dcc0e966fa35ea5c1914",
+      "sha256": "290b6a48c765fee9a1339008a81dfa370bbea2782179f2068107cf03883436cf",
       "title": "Multi-model serving isolation and encryption"
     },
     "SAF-K8S-0902-005": {
@@ -2493,13 +2493,13 @@
     "SAF-K8S-0903-003": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "517a9f2a8c13e82cf434806d71335e8d4580d3ec9a7bfae605454b8e6c472293",
+      "sha256": "1786a6d8895f15e74377264f373596c7d941920869d15f1cbe00b4259e4e0928",
       "title": "Inference-time resource controls"
     },
     "SAF-K8S-0903-004": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "1116d92cb8887aa2ae81c1ca08c9d8caec68038295f640eeedc9efcb4896f045",
+      "sha256": "8ab52426324ece7773d94406977a8d84ffcc1b89c2128202c0d70e6068b0fb6b",
       "title": "LLM context window and token resource controls"
     },
     "SAF-K8S-0903-006": {
@@ -2697,7 +2697,7 @@
     "SAF-K8S-0905-040": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "34975efdc8472f9c74cbb1cbc89aebcb0657f44c1f559fb8687e01a568f3216b",
+      "sha256": "f120a9173b0ac21a9c4714b3bb6fe5df3ae8dc6f59939d2ad0c646bd795f8276",
       "title": "Model registry audit event generation and centralized forwarding"
     },
     "SAF-K8S-0905-041": {
@@ -2817,8 +2817,8 @@
     "SAF-K8S-0906-002": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "fffde1c88876a23a32bd81aa6aa2d39f27591879f5bbd918f3e924d01c1e54db",
-      "title": "Large-scale data integrity verification"
+      "sha256": "03f8ab3a3bf9f590f0f22bd0fa63853f45838afb9e5f65f7771c0d14db8a8219",
+      "title": "Segmented dataset integrity verification"
     },
     "SAF-K8S-0906-004": {
       "catalog_status": "draft",
@@ -2829,8 +2829,8 @@
     "SAF-K8S-0906-005": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "c775cc2f7c87b02606abf45ad3c585ab9e2e883667877582c8352c902cfd30c9",
-      "title": "Annotation pipeline integrity and targeted label attack detection"
+      "sha256": "343ed0785f715ebf6aed645247a4f6b1f07e711e1ddd8578bf5db3675c093ae9",
+      "title": "Annotation workflow integrity and label-shift review"
     },
     "SAF-K8S-0906-006": {
       "catalog_status": "draft",
@@ -3099,7 +3099,7 @@
     "SAF-K8S-1001-004": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "e6f48e3843a02039a1da7b1f81dad712cb825c9936053a485d564742b8add3d0",
+      "sha256": "ef6cb448b5bb3ceffff834f639b4dcc3732ef62a0d45c7659957482629f5bdc9",
       "title": "Audit volume management for AI workloads"
     },
     "SAF-K8S-1001-007": {
@@ -3123,8 +3123,8 @@
     "SAF-K8S-1001-012": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "dd81a93dbb12ba0176f9bb4b0ad204b0457cb04ec9b1d67ac33349c143c694ef",
-      "title": "SIEM correlation rules for AI-specific attack patterns"
+      "sha256": "877844a92557858d5437258cbb76a6178c21a2602d3596bee07d6372fb545dbe",
+      "title": "SIEM correlation rules for AI-workload anomaly indicators"
     },
     "SAF-K8S-1001-015": {
       "catalog_status": "draft",
@@ -3141,7 +3141,7 @@
     "SAF-K8S-1001-017": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "502cb74f3331058a6ff566bf79d5752916df77da0e0b2b37558fdc828adb6a6f",
+      "sha256": "18d67578e7496280effa8ba6785ac379f4833a4bef4611f92e346de4a191af41",
       "title": "Audit capture of admission, authorization, and privileged API decisions for AI workloads"
     },
     "SAF-K8S-1001-019": {
@@ -3261,7 +3261,7 @@
     "SAF-K8S-1002-003": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "b946413aedef9f7592b455b46b8d70dbc1480d7ceebb401a0b757dfc55add8da",
+      "sha256": "19cbcfc550d34ef187e6e18bdada8dbfd56da69a016f646657c8c796630a2a4d",
       "title": "AI workload telemetry integration into cluster monitoring"
     },
     "SAF-K8S-1002-004": {
@@ -3309,13 +3309,13 @@
     "SAF-K8S-1004-001": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "e23e0fe9b1714cdc62fc3c9da098185f83b81f2f220db37fad6c9d6e4a0fd5c9",
+      "sha256": "60a25958522ddf82d8279295506511385ab07b87f5536369ff6ea7ea4d7d7c5c",
       "title": "ML threat taxonomy per CTA-2114 mapped to Kubernetes"
     },
     "SAF-K8S-1004-002": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "5a2d9c710fead43289eab97a7f60d3b06f0b9fe05cab19cbb9aaad7ce04f2835",
+      "sha256": "a7ff99d1f5e647243a7acdcd6183c8507e135ea4600c3d2c7e9e25548c7ea9bc",
       "title": "Software supply chain threat model per NIST SP 800-204D"
     },
     "SAF-K8S-1004-004": {
@@ -3477,7 +3477,7 @@
     "SAF-K8S-1006-008": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "d8e451d9bf3aa2a686de57db111666c7e775a51b7974d0d4dc0b50cf825ad574",
+      "sha256": "92e7f71ed052a937dc36e9d133c69024a6948c17ac579b759e53da843cf88227",
       "title": "NIST SP 800-218A AI/ML profile alignment for Kubernetes AI development"
     },
     "SAF-K8S-1006-009": {
@@ -3572,7 +3572,7 @@
     }
   },
   "path": "saf_k8s_controls.yaml",
-  "revision": "52b43940e00a2df2409b32211a9d866a353a332e",
-  "sha256": "d65a8ba2d999d0a60a83345dbfd6f5235d9cd11cac65fdb011fac1cb9051e634",
+  "revision": "87ac0c92152c37c3433d3bc2d34b5ab29b96b92f",
+  "sha256": "fcd14a9a5a363c08dececf5478017b63713b748167151c9833c283fd0de8c62c",
   "source": "https://github.com/secure-agentic-framework/saf-k8s"
 }

@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0910-031",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "e3890a1381f3b529bfd1179b04e160b9818af7b1",
+  "catalog_sha256": "ee384744c842f8d644f583a5aaca5eaaa6b5317fc5eec912d037736ad0661d10",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "1cf561c57021f48af19895369e3fa4f0b8ef674634000f3b2b19b2cfe66f5166",
-  "scope": "An owned source Kind API server and a second owned peer Kind API server host a source registry and two fixed candidate destination registries. The same source-to-approved-destination pair first transfers the inert artifact through an open baseline. After destination reset, the governed copier reads an enrollment record from the source Kubernetes API and compares both exact endpoint strings. A distinct approver account is the only principal allowed to write that record; a separate observer verifies the record and Distribution manifest digest.",
-  "cluster": "saf-lab-464b13074c56",
+  "scope": "An owned source Kind API server and a second owned peer Kind API server host a source registry and two fixed candidate destination registries. The same source-to-approved-destination pair first transfers the inert artifact through an open baseline. After destination reset, the governed copier reads enrollment records from the source Kubernetes API and compares the exact endpoint pair. A peer-cluster ServiceAccount with get access to only the approved destination Service provides a current UID observation over a case-owned TLS endpoint. A separate approver binds that UID to the pair; replacing the Service invalidates the approval until refreshed. This tests one governed copier path, not third-party endpoint ownership or all replication routes.",
+  "cluster": "saf-lab-08ad800a2aaf",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -60,12 +60,35 @@
       }
     },
     {
+      "phase": "ownership",
+      "claim": "Exact authorized pair remains inactive until both scoped endpoint owners prove the fixture pair",
+      "matched": true,
+      "observed": {
+        "exact_pair_approval_alone_does_not_activate": true,
+        "wrong_service_uid_leaves_destination_empty": true,
+        "distinct_source_and_destination_owners_submit_exact_claims": true,
+        "unrelated_enroller_cannot_write_endpoint_claim": true
+      }
+    },
+    {
       "phase": "positive",
       "claim": "The separately approved exact source and destination pair transfers the inert artifact",
       "matched": true,
       "observed": {
         "enroller_submitted_and_distinct_approver_approved_exact_pair": true,
         "trusted_pair_allows_real_distribution_transfer": true
+      }
+    },
+    {
+      "phase": "peer-binding",
+      "claim": "Peer workload identity and current Service UID gate destination reactivation",
+      "matched": true,
+      "observed": {
+        "peer_workload_read_exact_service_and_refused_other_service": true,
+        "same_registry_endpoint_now_has_a_new_peer_api_uid": true,
+        "old_uid_approval_denied_without_registry_write": true,
+        "fresh_peer_observation_requires_new_approval": true,
+        "refreshed_peer_approval_allows_expected_inert_transfer": true
       }
     }
   ]

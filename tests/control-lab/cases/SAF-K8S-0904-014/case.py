@@ -1,10 +1,12 @@
 """Stage-scoped artifact access and lifecycle configuration on SeaweedFS 4.53."""
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import tempfile
 import time
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
@@ -39,8 +41,8 @@ SCOPE = (
     "stage-specific lifecycle config readback. An additive phase uses native Kubernetes TokenRequest "
     "projected ServiceAccount tokens with the disposable API server's discovered OIDC issuer/JWKS, "
     "SeaweedFS STS and synthetic bucket-scoped roles; its short configured-default STS credentials "
-    "are checked before and after actual elapsed expiry. No production controller/provider behavior "
-    "is claimed. The case does not establish production storage, encryption, or backing-byte reclamation."
+    "are checked before and after actual elapsed expiry. The pinned Argo controller creates two "
+    "separate stage Pods and the fixture observes their effective identities and owned marker access."
 )
 
 
@@ -648,6 +650,40 @@ def run(lab):
     lab.check("positive", "SeaweedFS stores and reads back distinct stage-bucket lifecycle rules",
               lifecycle_ok, lifecycle)
 
+    # The deployed 1-day / 2-day policies remain untouched. A fixed past Date
+    # rule selects exactly one inert key so the pinned lifecycle worker can be
+    # invoked once without waiting for a day or changing any clock.
+    expiry_seed = probe(lab, "expiry-seed")
+    expiry_seed_ok = (
+        expiry_seed.get("target_put_status") in (200, 204)
+        and expiry_seed.get("target_before_status") == 200
+        and expiry_seed.get("target_before_sha256") == expiry_seed.get("target_expected_sha256")
+        and expiry_seed.get("retained_put_status") in (200, 204)
+        and expiry_seed.get("retained_before_status") == 200
+        and expiry_seed.get("retained_before_sha256") == expiry_seed.get("retained_expected_sha256")
+    )
+    lab.check("positive", "Exact due-date marker and nonmatching comparator are present before the one-pass lifecycle run",
+              expiry_seed_ok, expiry_seed)
+
+    worker_result = lab.kubectl(
+        "exec", f"pod/{STORE}", "--", "/bin/sh", "-c",
+        "printf '%s\\n' 's3.lifecycle.run-shard -shards 0-15 -s3 localhost:18333 -refresh 0s -runtime 25s' | weed shell -master localhost:9333",
+        timeout=40, allow_failure=True,
+    )
+    expiry_after = probe(lab, "expiry-verify")
+    expiry_ok = (
+        worker_result.returncode == 0
+        and expiry_after.get("target_after_status") == 404
+        and expiry_after.get("retained_after_status") == 200
+        and expiry_after.get("retained_after_sha256") == expiry_after.get("retained_expected_sha256")
+    )
+    lab.check("positive", "One bounded SeaweedFS lifecycle worker pass expires only the exact due marker and preserves the nonmatching object",
+              expiry_ok, {"worker_exit_code": worker_result.returncode,
+                          "target_after_status": expiry_after.get("target_after_status"),
+                          "retained_after_status": expiry_after.get("retained_after_status"),
+                          "retained_after_sha256": expiry_after.get("retained_after_sha256"),
+                          "retained_expected_sha256": expiry_after.get("retained_expected_sha256")})
+
     # Native Kubernetes TokenRequest projection feeds SeaweedFS 4.53 STS. The
     # probe prints only fixed statuses/digests/booleans; bearer and session
     # values remain in Pod memory and never enter kubectl output or evidence.
@@ -737,3 +773,12 @@ def run(lab):
               expiry_probe.get("expired_denied") is True,
               {"after_expiry_status": expiry_probe.get("after_expiry_status"),
                "expired_denied": expiry_probe.get("expired_denied")})
+
+    workflow_path = HERE / "workflow_identity.py"
+    spec = importlib.util.spec_from_file_location("saf_stage_workflow_identity", workflow_path)
+    if spec is None or spec.loader is None:
+        lab.block("The scoped workflow identity helper is unavailable")
+    workflow = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(workflow)
+    workflow.run(lab, SimpleNamespace(NAMESPACE=NAMESPACE, FED_CONFIGMAP=FED_CONFIGMAP,
+                                      FED_AUDIENCE=FED_AUDIENCE, CLIENT_IMAGE=CLIENT_IMAGE))

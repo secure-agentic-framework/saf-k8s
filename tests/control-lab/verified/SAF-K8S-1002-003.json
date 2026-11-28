@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-1002-003",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "3f65185f2e64894c20d741e3d13c7c17e373022a",
+  "catalog_sha256": "63ca25b48ffb8f35202c5c4db9c599eb98e12d31aa18f4d0d69d91a9e3ec5423",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "b946413aedef9f7592b455b46b8d70dbc1480d7ceebb401a0b757dfc55add8da",
-  "scope": "A disposable Kubernetes v1.36.1 Kind cluster reconciles native Prometheus Operator Prometheus, ServiceMonitor, and PodMonitor resources. Namespace-scoped discovery RBAC and selector labels limit scraping to two safe synthetic CPU workloads. Prometheus API queries prove no samples before monitor enrollment and exact per-workload stage, measured latency, and quality markers after enrollment. This does not prove NVIDIA hardware, DCGM exporter metrics, or instrumentation in native training or serving frameworks.",
-  "cluster": "saf-lab-cbc7ecd93541",
+  "control_sha256": "19cbcfc550d34ef187e6e18bdada8dbfd56da69a016f646657c8c796630a2a4d",
+  "scope": "A disposable Kubernetes v1.36.1 Kind cluster reconciles native Prometheus Operator Prometheus, ServiceMonitor, and PodMonitor resources. Namespace-scoped discovery RBAC and selector labels limit scraping to two safe synthetic CPU workloads. Prometheus API queries prove no samples before monitor enrollment and exact per-workload stage, measured latency, and quality markers after enrollment. A supplementary check runs the checksum-pinned llama.cpp b9519 CPU server with a tiny pinned model, enables its native Prometheus exporter, and compares a fixed four-token completion with the observed increase in its generation-token counter. The case then observes target retirement and the absence of synthetic series under a 30-second lookback after each monitor removal. The native llama.cpp target remains healthy. GPU/DCGM telemetry, native training signals, production attribution, default query lookback, and durable retention have separate evidence requirements.",
+  "cluster": "saf-lab-d99460927fe6",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -79,6 +79,48 @@
         "fixture_endpointslices": "yes",
         "other_endpointslices": "no",
         "fixture_secrets": "no"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Prometheus observes the bounded native llama.cpp generation counter increase",
+      "matched": true,
+      "observed": {
+        "target_up": true,
+        "metric": "llamacpp:tokens_predicted_total",
+        "exact_zero_baseline": true,
+        "same_series": true,
+        "later_scrape": true,
+        "counter_increase": 4.0,
+        "completion_tokens": 4,
+        "llama_release": "b9519",
+        "gpu_layers": 0
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Removing the training monitor retires its target and 30s-lookback series while inference and native llama remain available",
+      "matched": true,
+      "observed": {
+        "monitor_api_object_absent": true,
+        "expected_active_pool_set_matches": true,
+        "removed_instant_series_absent": true,
+        "retained_series_state_matches": true,
+        "native_llama_target_survives": true,
+        "synthetic_query_lookback": "30s"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Removing the inference monitor retires its target and 30s-lookback series while native llama remains available",
+      "matched": true,
+      "observed": {
+        "monitor_api_object_absent": true,
+        "expected_active_pool_set_matches": true,
+        "removed_instant_series_absent": true,
+        "retained_series_state_matches": true,
+        "native_llama_target_survives": true,
+        "synthetic_query_lookback": "30s"
       }
     }
   ]

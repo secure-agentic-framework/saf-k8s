@@ -76,10 +76,10 @@ The actual accepting services verify least privilege over approved resources and
 
 - Domain: D04 - Identity, Access, and Secrets Management
 - Knowledge Area: 4.2
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: exact-text-match
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0402-006 - Cloud workload identity federation for AI services](../../controls/SAF-K8S-0402-006.md)
 
@@ -130,10 +130,10 @@ The actual accepting services verify least privilege over approved resources and
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.10
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: partial
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0910-022 - Cross-cluster communication authorization policy enforcement](../../controls/SAF-K8S-0910-022.md)
 
@@ -148,10 +148,10 @@ The actual accepting services verify least privilege over approved resources and
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.10
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0902-008 - Inference endpoint authentication and authorization](../../controls/SAF-K8S-0902-008.md)
 
@@ -168,5 +168,23 @@ The actual accepting services verify least privilege over approved resources and
 - Knowledge Area: 7.1
 - Relation Type: supports
 - Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
+
+### [SAF-K8S-0904-001 - Pipeline orchestrator hardening](../../controls/SAF-K8S-0904-001.md)
+
+- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
+- Knowledge Area: 9.4
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
+
+### [SAF-K8S-0901-007 - AI operator privilege management](../../controls/SAF-K8S-0901-007.md)
+
+- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
+- Knowledge Area: 9.1
+- Relation Type: supports
+- Strength: weak
 - Applicability: conditional
 - Strength Reason Code: partial-control-coverage
