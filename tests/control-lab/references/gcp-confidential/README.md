@@ -78,3 +78,30 @@ python3 tests/control-lab/references/gcp-confidential/check-reference.py SAF-K8S
 - [Confidential Space attestation assertions](https://docs.cloud.google.com/confidential-computing/confidential-space/docs/reference/attestation-assertions)
 - [Direct access to protected resources](https://docs.cloud.google.com/confidential-computing/confidential-space/docs/create-grant-access-confidential-resources)
 - [IAM policy propagation](https://docs.cloud.google.com/iam/docs/access-change-propagation)
+
+## H100 profile
+
+Build the GPU wrapper from this directory with
+`docker buildx build --platform linux/amd64 -f h100/Dockerfile ... .`
+and the same workload build arguments. Set `RESOURCE_MODE=gcs` and point
+the fixture at an inert, privately held Cloud Storage object. Grant read
+access to the federated principal for the approved image. Give the
+launcher service account no direct read grant to that object.
+
+Deploy one supported `a3-highgpu-1g` Confidential Space VM in Spot mode.
+Use Intel TDX, the production image, and `tee-install-gpu-driver=true`.
+The accepted condition binds the image and fresh challenge and requires
+`GCP_INTEL_TDX`, a single `GCP_NVIDIA_H100`, `cc_feature=SPT`, and
+`cc_mode=ON`. The first live run used `INTEL_TDX` in the condition and
+STS refused the request. The successful run used the value the verifier
+returned. The wrapper runs NVIDIA CUDA vector addition after access to
+the protected fixture succeeds.
+
+Keep automatic VM and boot-disk deletion active. Delete temporary registry,
+storage, network and identity resources at the end, then check that they
+are absent. The H100 reference uses a disposable bucket with soft deletion
+disabled.
+
+- [Reviewed H100 reference receipt](h100-reference.json)
+- [Confidential Space GPU deployment](https://docs.cloud.google.com/confidential-computing/confidential-space/docs/deploy-workloads)
+- [GPU attestation claim scope](https://docs.cloud.google.com/confidential-computing/confidential-space/docs/reference/token-claims#nvidia_gpu_claims)

@@ -39,3 +39,14 @@ no live verifier or vendor service.
 An approved CPU-only workload ran on Google Confidential Space with AMD SEV. Google Cloud Attestation and STS accepted the workload and its fresh challenge, and the workload decrypted the fixture through Cloud KMS. The same policy rejected an unapproved image digest. This reference exercises the CPU profile.
 
 [Shared reproducer and evidence](../../references/gcp-confidential/README.md)
+
+## Live confidential GPU reference
+
+The accelerator case used an Intel TDX VM with one NVIDIA H100. STS
+required a fresh challenge, the workload digest, the observed TDX hardware
+claim, and the H100 claim for single-GPU passthrough with confidential
+driver mode enabled. After the approved workload used its attested
+identity to read the protected marker, its CUDA vector-add check passed.
+
+[Reviewed accelerator receipt](../../references/gcp-confidential/h100-reference.json) ·
+[Reproduction and cleanup instructions](../../references/gcp-confidential/README.md#h100-profile)
