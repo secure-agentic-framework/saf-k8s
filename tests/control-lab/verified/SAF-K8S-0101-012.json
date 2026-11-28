@@ -1,27 +1,31 @@
 {
   "control_id": "SAF-K8S-0101-012",
-  "catalog_revision": "9672d1ef113c4d79b983b4e31cd24cd611d32be9",
-  "catalog_sha256": "72868019de0bb6ca7bef976c0b7187d6362f8a32b662880261487944a493c7ba",
+  "catalog_revision": "5e54878c36e99ef5ca9018616cd3b5945a28f025",
+  "catalog_sha256": "753894c1a84ad8bdfc64620a78e2d8508f564c41dcc11e336958125f42dd024b",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "3e5adeb40e9baa500ce92aae2cf579de9dfd513c5e12007b145ab9decce894ec",
-  "scope": "TLS handshake policy and client certificate-chain validation for case-owned kind kube-apiserver client-facing loopback endpoints. A default Kubernetes profile is compared with a TLS 1.3 minimum-version profile; a separate TLS 1.2 reference profile evaluates a configured cipher allow-list. No application request or non-loopback host is contacted. Outbound kube-apiserver connections, service-specific TLS paths, and managed-provider controls are outside this case. The owned default cluster also verifies the API server kubelet and etcd trust routes and restoration.",
-  "cluster": "saf-lab-7acb818e74d7",
+  "scope": "TLS handshake policy and client certificate-chain validation for case-owned kind kube-apiserver client-facing loopback endpoints. A default Kubernetes profile is compared with a TLS 1.3 minimum-version profile; a separate TLS 1.2 reference profile evaluates a configured cipher allow-list. No application request or non-loopback host is contacted. Outbound kube-apiserver connections, service-specific TLS paths, and managed-provider controls are outside this case. The owned default cluster verifies kubelet and etcd trust, restoration, and enforcement of backend TLS policy.",
+  "cluster": "saf-lab-05b6dc88ca7d",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
-      "minor": "32",
-      "gitVersion": "v1.32.3",
-      "gitCommit": "32cc146f75aad04beaaa245a7157eb35063a9f99",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
       "gitTreeState": "clean",
-      "buildDate": "2025-03-11T19:52:20Z",
-      "goVersion": "go1.24.1",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
       "compiler": "gc",
       "platform": "darwin/arm64"
     },
-    "kustomizeVersion": "v5.5.0",
+    "kustomizeVersion": "v5.8.1",
     "serverVersion": {
       "major": "1",
       "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
       "gitVersion": "v1.36.1",
       "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
       "gitTreeState": "clean",
@@ -51,7 +55,7 @@
       "observed": {
         "ok": false,
         "reason": "TLSV1_ALERT_PROTOCOL_VERSION",
-        "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1082)"
+        "error": "[SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1006)"
       }
     },
     {
@@ -81,7 +85,7 @@
       "observed": {
         "ok": false,
         "reason": "SSLV3_ALERT_HANDSHAKE_FAILURE",
-        "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1082)"
+        "error": "[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] sslv3 alert handshake failure (_ssl.c:1006)"
       }
     },
     {
@@ -102,7 +106,7 @@
         "oracle": "client-side certificate validation only",
         "ok": false,
         "reason": "CERTIFICATE_VERIFY_FAILED",
-        "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1082)"
+        "error": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)"
       }
     },
     {
@@ -132,6 +136,38 @@
     },
     {
       "phase": "positive",
+      "claim": "The original kubelet serving leaf is live on the verified API-server proxy route",
+      "matched": true,
+      "observed": {
+        "live_leaf_matches_expected": true,
+        "chain_and_ip_verified": true,
+        "identity_unchanged": true,
+        "proxy_health_ok": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The kubelet serves the distinct same-CA/SAN successor and proxy health remains ok",
+      "matched": true,
+      "observed": {
+        "live_leaf_matches_successor": true,
+        "chain_and_ip_verified": true,
+        "distinct_from_original": true,
+        "proxy_health_ok": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Cleanup restores the original live kubelet leaf and identical proxy health route",
+      "matched": true,
+      "observed": {
+        "live_leaf_restored": true,
+        "chain_and_ip_verified": true,
+        "proxy_health_ok": true
+      }
+    },
+    {
+      "phase": "positive",
       "claim": "The API server reads the exact ConfigMap with a live authenticated etcd backend",
       "matched": true,
       "observed": {
@@ -154,6 +190,115 @@
       "matched": true,
       "observed": {
         "storage_read_recovered": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The original trusted kubelet listener accepts the TLS 1.2 comparison",
+      "matched": true,
+      "observed": {
+        "protocol": "TLSv1.2",
+        "cipher": "ECDHE-RSA-AES128-GCM-SHA256",
+        "verified": true,
+        "protocol_refusal": false,
+        "handshake_refusal": false
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The kubelet listener accepts verified TLS 1.3 and refuses TLS 1.2 by protocol",
+      "matched": true,
+      "observed": {
+        "approved_protocol": "TLSv1.3",
+        "verified_listener": true,
+        "excluded_protocol_alert": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The real API server proxy reaches the restarted TLS 1.3-only kubelet",
+      "matched": true,
+      "observed": {
+        "trusted_proxy_health": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The original trusted etcd endpoint accepts the comparison TLS 1.2 cipher",
+      "matched": true,
+      "observed": {
+        "protocol": "TLSv1.2",
+        "cipher": "ECDHE-RSA-CHACHA20-POLY1305",
+        "verified": true,
+        "protocol_refusal": false,
+        "handshake_refusal": false
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The replacement etcd accepts only the fixture TLS 1.2 suite and excludes TLS 1.3",
+      "matched": true,
+      "observed": {
+        "etcd_version": "3.6.8",
+        "approved_cipher": "ECDHE-RSA-AES128-GCM-SHA256",
+        "approved_verified": true,
+        "excluded_cipher_alert": true,
+        "tls13_protocol_alert": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A new API write and read succeed through the restricted healthy etcd backend",
+      "matched": true,
+      "observed": {
+        "apiserver_ready": true,
+        "new_write_uid": true,
+        "exact_read": true,
+        "etcd_healthy_after": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The running owned etcd process uses the exact supported TLS 1.2 GCM profile",
+      "matched": true,
+      "observed": {
+        "etcd_version": "3.6.8",
+        "effective_tls_min_version": "TLS1.2",
+        "effective_tls_max_version": "TLS1.2",
+        "effective_cipher_suites": "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The API server is configured for the owned HTTPS etcd endpoint and intended trust/client identity",
+      "matched": true,
+      "observed": {
+        "owned_endpoint": "https://127.0.0.1:2379",
+        "trusted_ca_configured": true,
+        "client_certificate_and_key_paths_configured": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A CA/IP-verified loopback probe negotiates exactly the configured TLS 1.2 suite",
+      "matched": true,
+      "observed": {
+        "verified_endpoint": true,
+        "protocol": "TLSv1.2",
+        "cipher": "ECDHE-RSA-AES128-GCM-SHA256"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Permitted API write/read and readiness succeed through the exact supported etcd profile",
+      "matched": true,
+      "observed": {
+        "kubernetes": "v1.36.1",
+        "api_server_go_version": "go1.26.2",
+        "write_uid_observed": true,
+        "exact_readback": true,
+        "apiserver_ready": true,
+        "etcd_healthy": true
       }
     }
   ]

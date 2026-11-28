@@ -44,12 +44,12 @@
   knowledge_area: '1.1'
   control_seq: '007'
   control_title: API server request rate limiting and API Priority and Fairness
-  control_statement: Production Kubernetes clusters must configure API Priority and Fairness (APF) to classify and throttle API requests, ensuring that control-plane management traffic (leader election, node heartbeats, critical controllers) is prioritized over bulk workload operations. Clusters must define flow schemas that prevent any single tenant, namespace, or controller from monopolizing API server capacity. Review and set --max-requests-inflight and --max-mutating-requests-inflight for each API server. Under APF their sum is the total concurrency budget apportioned among priority levels. Without APF they provide separate limits for non-mutating and mutating requests.
+  control_statement: Production Kubernetes clusters must configure API Priority and Fairness (APF) to classify and throttle API requests, ensuring that control-plane management traffic (leader election, node heartbeats, critical controllers) is prioritized over bulk workload operations. Clusters must define flow schemas and limited priority levels that constrain bulk traffic and use an appropriate flow distinguisher for the intended user or namespace isolation. Verify critical flows and assess fairness using observed workload conditions. Review and set --max-requests-inflight and --max-mutating-requests-inflight for each API server. Under APF their sum is the total concurrency budget apportioned among priority levels. Without APF they provide separate limits for non-mutating and mutating requests.
   objective: Protect API server availability and responsiveness under load by ensuring fair resource allocation across request categories and preventing denial-of-service from runaway controllers or high-volume workloads.
   rationale: AI/ML workloads frequently generate high API server load through large-scale job submissions, frequent status updates from distributed training coordinators, and batch pod creation. Without rate limiting and prioritization, these bursts can starve critical control-plane operations (leader election, node heartbeat processing), leading to cascading failures. API Priority and Fairness classifies requests into priority levels and applies fair queuing or rejection within the configured concurrency budget. Review priority shares, borrowing and queue behavior, including independently verified production capacity.
   scope: Applies to all production Kubernetes clusters, especially those running large-scale AI/ML workloads. Covers APF FlowSchema and PriorityLevelConfiguration resources, as well as legacy rate limit flags. For managed Kubernetes services, verify provider APF defaults and configure customer-accessible flow schemas.
   primary_enforcement_point: API Server Configuration
-  implementation_surface: FlowSchema and PriorityLevelConfiguration custom resources, API server flags (--max-requests-inflight, --max-mutating-requests-inflight, --enable-priority-and-fairness), monitoring dashboards for APF queue depth and rejection rates.
+  implementation_surface: Built-in FlowSchema and PriorityLevelConfiguration resources in the flowcontrol.apiserver.k8s.io API group, API server flags (--max-requests-inflight, --max-mutating-requests-inflight, --enable-priority-and-fairness), monitoring dashboards for APF queue depth and rejection rates.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; AI/ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -106,7 +106,7 @@
   knowledge_area: '1.1'
   control_seq: '013'
   control_title: API server certificate rotation and validation
-  control_statement: Production Kubernetes clusters must implement automated rotation and validation of API server certificates before expiry so that expired, self-signed, or otherwise invalid certificates do not remain in use on any API server communication path.
+  control_statement: Production Kubernetes clusters must implement automated rotation and validation of API server certificates before expiry so that expired, self-signed, or otherwise invalid end-entity certificates do not remain in use on any API server communication path. Validate each end-entity certificate against the approved trust chain.
   objective: Ensure API server certificate lifecycle controls prevent expiry, invalid trust chains, and stale certificates from weakening authenticated TLS protection.
   rationale: Expired or invalid certificates create opportunities for man-in-the-middle attacks, break trust validation, and undermine otherwise-correct TLS configuration. Rotation and validation are a distinct lifecycle obligation from basic TLS enablement.
   scope: 'Applies to all API server communication paths: client to API server (front-end), API server to etcd, API server to kubelet, API server to aggregated API servers, and webhook backends. For managed Kubernetes services, applies to customer-configurable TLS settings and to verification that provider-managed connections meet organizational TLS requirements.'
@@ -211,7 +211,7 @@
   objective: Prevent unauthenticated access attempts from reaching the Kubernetes API server as anonymous requests.
   rationale: >-
     When anonymous authentication is enabled, Kubernetes can assign requests without credentials the system:anonymous identity, which remains subject to authorization. Default or configured authorization rules can permit anonymous access to public endpoints. Disabling anonymous authentication removes this request path and also rejects unauthenticated health probes, which may prevent the API server from becoming or remaining Ready.
-  scope: Applies to all production Kubernetes clusters and to non-production clusters that host sensitive data, shared workloads, or provide a path to production. For managed services, applies to all customer-exposed API server authentication settings and compensating controls when provider-managed settings are fixed.
+  scope: Applies to all production Kubernetes clusters and to non-production clusters that host sensitive data, shared workloads, or provide a path to production. For managed services, verify customer-exposed settings. Where the provider fixes the setting and permits anonymous requests only to documented health paths, record an approved exception and applicable compensating controls. Verify anonymous non-health requests are rejected and record the remaining allowed health paths. Assess deployments against the organization policy for full disablement.
   primary_enforcement_point: API server authentication configuration.
   implementation_surface: API server manifest flags or authentication configuration, authenticated control-plane probes, managed Kubernetes security settings, and tests of unauthenticated rejection and authenticated availability.
   owner_primary: Platform Engineering
@@ -392,7 +392,7 @@
   objective: Prevent storage-related denial of service in etcd by controlling revision-history growth and reclaiming storage headroom safely.
   rationale: Uncompacted revision history and fragmented storage can cause etcd to exceed quota or operate with degraded performance, pushing the cluster toward read-only behavior or instability. Compaction and defragmentation are maintenance controls that preserve safe storage headroom.
   scope: Applies to all production clusters running self-managed etcd and to managed services where provider compaction and defragmentation settings or SLAs are exposed. Covers auto-compaction retention configuration and sequential defragmentation procedures. Excludes health monitoring and alert generation.
-  primary_enforcement_point: Audit / Telemetry
+  primary_enforcement_point: etcd compaction configuration and scheduled per-member defragmentation
   implementation_surface: etcd auto-compaction configuration, scheduled defragmentation automation, and documented operational procedures ensuring members are defragmented sequentially without quorum loss.
   owner_primary: Platform Engineering
   owner_supporting: Site Reliability Engineering; Security Operations
@@ -607,13 +607,13 @@
   domain_name: Control Plane and Cluster Hardening
   knowledge_area: '1.3'
   control_seq: '001'
-  control_title: Controller-manager service account token hardening
+  control_title: Workload service account token issuance and legacy token restrictions
   control_statement: Production Kubernetes clusters must use API-server TokenRequest and kubelet projection for bound, time-limited workload service account tokens. Do not use automatically generated legacy token Secrets. On versions where legacy Secret auto-generation is already absent, separately restrict explicit long-lived token Secrets. Use an admission policy or equivalent enforcement to prohibit unapproved explicit legacy token Secret creation. Document any narrowly scoped legacy exception and verify that it expires. See SAF-K8S-0104-009 for feature gate lifecycle tracking.
-  objective: Reduce the privilege and persistence of service account credentials and limit controller-manager behavior to well-understood, security-reviewed feature sets by enforcing bound tokens, disabling legacy provisioning, and governing feature gates.
+  objective: Use short-lived bound tokens for workload API access and prevent unapproved creation of long-lived service account token Secrets.
   rationale: Secret-backed service account tokens are long-lived credentials. Automatic generation of legacy token Secrets has been disabled by default since v1.24, with the transition completed in v1.27. Kubernetes v1.36.1 starts the legacy Secret-population controller through special handling, and the controller exclusion flag alone does not stop it from populating an explicitly requested legacy token Secret. Projected tokens requested by the kubelet have expiration, intended audience, and Pod binding claims, limiting the scope and lifetime of a leaked workload credential.
   scope: Applies to all production clusters. Covers the API server TokenRequest configuration, kubelet projection, and the policy governing explicit long-lived token Secrets. For managed Kubernetes, verify provider defaults and apply customer-configurable controls to legacy issuance and exceptions.
-  primary_enforcement_point: Controller-Manager Configuration
-  implementation_surface: API server and workload token configuration, legacy Secret admission policy, and managed-service documentation. Verify a new service account has no auto-generated token Secret, an unapproved explicit legacy request is denied, and a projected token continues to have bounded claims.
+  primary_enforcement_point: API server TokenRequest, kubelet token projection, and admission policy
+  implementation_surface: Configure and verify TokenRequest audiences and lifetimes and use kubelet-projected bound tokens for workload access. Verify new service accounts lack automatically generated token Secrets, admission refuses unapproved explicit legacy Secrets, and allowed projected tokens have the expected expiration, audience, and workload binding. Treat legacy controller behavior and provider defaults as version-specific. Record approved exceptions and expiry.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; Application Platform teams
   baseline_or_ai_specific: baseline
@@ -692,7 +692,7 @@
   control_title: Leader election configuration and lease object RBAC
   control_statement: Production Kubernetes clusters must enable leader election for kube-controller-manager, kube-scheduler, and any deployed cloud-controller-manager. Configure lease duration, renew deadline, and retry period for measured API latency. Restrict per-Lease read and update access to authorized component identities and documented operational roles, and verify effective permissions from all applicable bindings.
   objective: Protect leader election from disruption or manipulation by ensuring safe timing parameters and tightly scoped access to Lease objects.
-  rationale: Leader election is both a configuration-safety problem and an authorization problem. Unsuitable timing can delay or destabilize failover. Broad Lease permissions allow unintended access to the leader election record. Component identities can be certificate-authenticated users or service accounts depending on deployment. RBAC can constrain named get and update, while a top-level create grant cannot be scoped by resourceNames. This control isolates those leader-election-specific safeguards from broader HA topology requirements.
+  rationale: Leader election is both a configuration-safety problem and an authorization problem. Unsuitable timing can delay or destabilize failover. Broad Lease permissions allow unintended access to the leader election record. Component identities can be certificate-authenticated users or service accounts depending on deployment. RBAC can constrain named get and update, while a top-level create grant cannot be scoped by resourceNames. In upstream Kubernetes v1.36.1, the built-in kube-system leader-locking Roles for kube-controller-manager and kube-scheduler grant namespace-wide Lease access alongside their named ClusterRole rules. Verify the effective authorization from all bindings. This control isolates those leader-election-specific safeguards from broader HA topology requirements.
   scope: Applies to production clusters running kube-controller-manager, kube-scheduler, and cloud-controller-manager with leader election. Covers leader election configuration, Lease timing, and access to the configured coordination namespace and Lease names. Account for list and watch access separately from named get and update. Review documented administrative or break-glass access.
   primary_enforcement_point: Leader Election / RBAC
   implementation_surface: Component flags or configuration, Lease-specific RBAC roles and bindings, and latency-aware timing evidence. Precreate named Lease objects when compatible with component recovery requirements, or review the necessary create grant separately and use admission if creation must be constrained by name.
@@ -772,7 +772,7 @@
   control_title: Scheduler extender authentication and custom scheduler approval
   control_statement: Require encrypted scheduler extender transport with verified server identity, authenticated scheduler identity and effective caller authorization. Approve custom schedulers and enforce approved Pod scheduler names at the applicable admission and deployment boundaries.
   objective: Keep scheduler extension decisions and custom scheduler use within reviewed and authorized integration boundaries.
-  rationale: Transport trust, caller authorization, Kubernetes API access and organizer approval apply at distinct points. Scheduler extender configuration can supply client and server trust settings while endpoint policy must enforce the actual caller boundary.
+  rationale: Transport trust, caller authorization, Kubernetes API access and organizational approval apply at distinct points. Scheduler extender configuration can supply client and server trust settings while endpoint policy must enforce the actual caller boundary.
   scope: Applies to governed scheduler extender endpoints and alternate schedulers. Inventory endpoints, versioned configuration, identities, applicable controller RBAC, approved scheduler inventory and applicable admission paths.
   primary_enforcement_point: Effective extender caller and server trust, endpoint authorization, least-privilege API roles and enforced scheduler approval.
   implementation_surface: Verify TLS trust and authenticated scheduler calls against owned expected routes, endpoint authorization, and evidence of approved Pod placement. Check rejection of unapproved scheduler references and periodically review deployed ownership and integration.
@@ -1672,7 +1672,7 @@
   control_title: Enforce and audit Linux kernel module loading policy
   control_statement: For governed production Linux pools, select and verify an effective kernel policy for loadable modules. Disable module support if unneeded, freeze loading after the approved boot inventory where lifecycle permits, or require trusted signatures where dynamic loading is required. Keep an independently reviewed module inventory.
   objective: Limit loadable kernel code to the approved operating model and verify the effective preventive boundary.
-  rationale: Modprobe alias suppression and inventories support configuration or audit activities. The kernel can enforce post-boot loading restrictions or trusted signer policy. Signer-based enforcement covers trusted keys and does not establish a per-module name allowlist.
+  rationale: Modprobe alias rules can restrict selected automatic loads, and a supported LSM policy can restrict container-originated autoload requests. Explicit insertion and loaded-module use require their own policy where applicable. Module inventories support audit. The kernel can enforce a post-boot freeze or trusted signatures. A per-module name allowlist requires an independent enforcement mechanism.
   scope: Applies to governed production Linux node images and pools. Record supported kernel and provider features, operationally required modules and extensions, key custody, provider-owned evidence, and applicable exceptions.
   primary_enforcement_point: Effective Linux kernel module policy, approved image and boot lifecycle, and trusted signer configuration where applicable.
   implementation_surface: Verify effective kernel policy and expected stock module behavior in an owned fixture where feasible. Record loaded, built-in and packaged inventories, signer trust and required operations separately. Check reboot and update behavior and gather provider-supported evidence.
@@ -1833,7 +1833,7 @@
   control_statement: Maintain authorized and tested incident evidence collection methods for governed Kubernetes platforms. Define the supported filesystem, process-state and network evidence classes, collection effects, retention, custody, and alternatives for inaccessible evidence.
   objective: Acquire and preserve scoped incident evidence with attributable collection and an explicit impact record.
   rationale: Volatile data can change before and during collection. Managed platforms and runtimes expose different artifact paths and privileges. A runbook needs tested alternatives when a supported method is unavailable, and network flow retention requires a separate storage pipeline.
-  scope: Applies to identified production compute classes and incident response workflows. Exercise collection at least annually. Retain applicable production network flow evidence for at least 72 hours or record an approved provider-specific alternative with limits and ownership. Record supported capture, sensitive data approval, collection impact and storage responsibility.
+  scope: Applies to identified production compute classes and incident response workflows. Exercise collection at least annually. SAF-K8S sets a 72-hour minimum for retention of applicable production network flow evidence. Document an approved provider-specific alternative and its limits and ownership where necessary. Record supported capture, sensitive data approval, collection impact and storage responsibility.
   primary_enforcement_point: Authorized incident response collection paths, tested evidence handling and supported identity and retention controls.
   implementation_surface: Exercise scoped collection from an owned workload, authorization, reliable timestamps and provenance, integrity and safe handoff. Verify capture completeness, platform-specific state methods, deployed flow retention and loss, evidence access, and approved cleanup under their applicable procedures.
   owner_primary: Security Operations (SOC)
@@ -1975,7 +1975,7 @@
   rationale: Host and provider firewall controls govern different traffic paths. The selected interface, routing, address translation and CNI determine their reach and independence from workload policy. Confirm the effective enforcement point for each traffic class.
   scope: Applies to governed production node profiles. Assign ownership for operating-system, infrastructure and provider controls. Identify required control-plane, node and declared workload or Service paths, authorized exceptions and provider limitations.
   primary_enforcement_point: Effective host or infrastructure boundary rules on each approved node traffic path.
-  implementation_surface: Record approved rates and required traffic, effective hooks and additional policy planes. Exercise allowed and denied owned paths, attribute enforcement with counters or equivalent evidence, and confirm required health and rollback behavior.
+  implementation_surface: Record approved firewall rules and required traffic, effective hooks and additional policy planes. Exercise allowed and denied owned paths, attribute enforcement with counters or equivalent evidence, and confirm required health and rollback behavior.
   owner_primary: Network Engineering
   owner_supporting: Platform Engineering; Cloud Infrastructure; Security Engineering
   baseline_or_ai_specific: baseline
@@ -2033,7 +2033,7 @@
   control_statement: Production clusters must configure Pod Security Admission with namespace labels specifying enforcement mode (enforce), audit mode, and warn mode at explicit Kubernetes version pins, and must not rely on unpinned or floating version defaults.
   objective: Guarantee predictable and auditable pod admission behavior by explicitly configuring PSA enforcement modes and pinning them to known Kubernetes API versions, preventing unexpected policy changes during cluster upgrades.
   rationale: PSA enforcement modes without explicit version pinning may silently change behavior when the cluster is upgraded, potentially admitting previously blocked workloads or rejecting legitimate ones. Missing audit and warn modes eliminate visibility into policy violations before enforcement, increasing the risk of service disruptions during policy rollouts.
-  scope: Applies to all namespaces in production and staging clusters. Version pinning is required for enforce and audit modes. Managed Kubernetes services must have PSA labels verified after provider-initiated upgrades.
+  scope: Applies to all namespaces in production and staging clusters. Version pinning is required for enforce, audit and warn modes. Managed Kubernetes services must have PSA labels verified after provider-initiated upgrades.
   primary_enforcement_point: Namespace metadata labels (pod-security.kubernetes.io/enforce, pod-security.kubernetes.io/enforce-version, audit, warn variants) validated by admission control and GitOps pipeline checks.
   implementation_surface: Namespace metadata labels (pod-security.kubernetes.io/enforce-version, audit-version, warn-version), Pod Security Admission controller version-pin configuration, cluster upgrade checklists and automation scripts, GitOps pipeline validation for PSA label presence and version correctness, and PSS profile changelog review tooling.
   owner_primary: Platform Engineering
@@ -2052,7 +2052,7 @@
   control_title: PodSecurityPolicy to PSA migration
   control_statement: Organizations still operating legacy PodSecurityPolicy (PSP) must execute a documented migration plan to Pod Security Admission that includes gap analysis of existing PSP rules, mapping of PSP policies to PSS levels, dry-run validation in audit and warn modes, and phased namespace-by-namespace rollout before PSP removal.
   objective: Eliminate reliance on the deprecated PodSecurityPolicy API while preserving equivalent or stronger workload security controls through a structured, validated migration to Pod Security Admission.
-  rationale: PodSecurityPolicy was removed in Kubernetes 1.25. Clusters that have not migrated to PSA or an equivalent policy engine operate without any pod-level security admission enforcement, leaving all workloads unconstrained. Unplanned migration can introduce gaps where previously enforced policies are silently lost, creating windows of vulnerability.
+  rationale: PodSecurityPolicy was removed in Kubernetes 1.25. Removing PSP can leave previously enforced Pod settings and defaulting behavior uncovered unless PSA, separately configured admission controls or explicit workload templates preserve them. Unplanned migration can introduce gaps where previously enforced policies are silently lost, creating windows of vulnerability.
   scope: Applies to any cluster that previously relied on PodSecurityPolicy or is upgrading from a Kubernetes version that supported PSP. Clusters already running PSA with validated policies are exempt. Migration plans must cover both application and system namespaces.
   primary_enforcement_point: Migration project governance, with validation through PSA audit and warn mode results before switching to enforce mode.
   implementation_surface: PodSecurityPolicy API objects (legacy), Pod Security Admission namespace labels, policy engines (OPA Gatekeeper, Kyverno) for gap coverage of PSP features not present in PSA (per-field granularity, mutation), PSA audit and warn mode logs, migration project governance tooling, and phased namespace-by-namespace rollout automation.
@@ -2075,7 +2075,7 @@
   rationale: A formal register is necessary to track why exceptions exist, who owns them, and which workloads still need them. This documentation obligation is distinct from the enforcement of scoped exemption rules.
   scope: Applies to all workloads requesting privileges beyond their namespace PSS level, including GPU device plugins, CNI agents, CSI drivers, log collectors, and monitoring DaemonSets. Each exemption must specify the exact privileges required and the compensating controls applied.
   primary_enforcement_point: Exemption Governance Process
-  implementation_surface: Policy engines (OPA Gatekeeper, Kyverno) with exemption rules scoped to specific ServiceAccounts and pod labels, PSA namespace-level exemption configuration, formal exemption register in version control, NVIDIA device plugin DaemonSets (nvidia-device-plugin, GPU Operator, DCGM exporter, MIG manager), CNI agent DaemonSets (Cilium, Calico, Multus), CSI driver pods, network policies for compensating isolation, and resource- and verb-scoped auditing of exception records and exempt workload changes. Reserve RequestResponse for approved resources and actions with a documented evidence need. Use Metadata for Secrets and other credential-bearing resources.
+  implementation_surface: Maintain a version-controlled register linked to effective native PSA exemptions by namespace, RuntimeClass or authenticated API username. Native PSA exemptions skip enforce, audit and warn. Record separately applied workload-scoped admission controls, such as Gatekeeper or Kyverno rules that constrain ServiceAccount, labels and requested Pod fields. Verify compensating isolation for exempt workloads such as GPU device plugin, CNI, CSI and monitoring components. Audit exception records and exempt workload changes using scoped resources and verbs. Reserve RequestResponse for approved resources and actions with a documented evidence need. Use Metadata for Secrets and other credential-bearing resources.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; AI/ML Platform team; Infrastructure team
   baseline_or_ai_specific: ai-specific
@@ -2094,8 +2094,8 @@
   objective: Allow required infrastructure workloads to operate with narrowly scoped exemptions while preventing privilege expansion to unrelated workloads.
   rationale: Scoped enforcement and compensating controls are the technical enforcement half of PSA exception management. They are distinct from documenting and reviewing the exemptions themselves.
   scope: Applies to all workloads requesting privileges beyond their namespace PSS level, including GPU device plugins, CNI agents, CSI drivers, log collectors, and monitoring DaemonSets. Each exemption must specify the exact privileges required and the compensating controls applied.
-  primary_enforcement_point: Policy engine (OPA Gatekeeper, Kyverno) exemption rules scoped to specific service accounts or pod labels, with PSA namespace-level exemption configuration for system workloads.
-  implementation_surface: Policy engines (OPA Gatekeeper, Kyverno) with exemption rules scoped to specific ServiceAccounts and pod labels, PSA namespace-level exemption configuration, formal exemption register in version control, NVIDIA device plugin DaemonSets (nvidia-device-plugin, GPU Operator, DCGM exporter, MIG manager), CNI agent DaemonSets (Cilium, Calico, Multus), CSI driver pods, network policies for compensating isolation, and resource- and verb-scoped audit of approved exempt workload changes. Reserve RequestResponse for an explicitly approved evidence need and use Metadata for Secrets and credential-bearing resources. A native PSA username exemption matches the authenticated API requester. Use compensating policy to constrain workload labels, serviceAccountName and other allowed Pod fields.
+  primary_enforcement_point: Native PSA exemption configuration and a separate admission policy that restricts eligible requesters, workload identities and the approved Pod security fields.
+  implementation_surface: Use built-in ValidatingAdmissionPolicy, Gatekeeper, Kyverno or an equivalent mechanism to enforce a reviewed workload policy separately from native PSA exemptions. Match the approved namespace, requester and workload attributes as appropriate. Verify the exact approved Pod security fields, constrain access to change controls, and verify compensating network isolation where required. Retain approved exception records and resource- and verb-scoped audit of exempt GPU, CNI, CSI, monitoring or other infrastructure workload changes. Reserve RequestResponse for an explicitly approved evidence need and use Metadata for Secrets and credential-bearing resources. A native PSA username exemption matches the authenticated API requester. Use compensating policy to constrain workload labels, serviceAccountName and other allowed Pod fields.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; AI/ML Platform team; Infrastructure team
   baseline_or_ai_specific: ai-specific
@@ -2130,15 +2130,15 @@
   knowledge_area: '3.2'
   control_seq: '002'
   control_title: Linux capability drop-all and least-privilege add-back
-  control_statement: All Linux containers must drop ALL capabilities and add back only the specific capabilities required for the workload to function, with GPU workloads documenting which elevated capabilities (e.g., SYS_ADMIN, SYS_RAWIO) are required for device access and whether least-privilege alternatives (device plugins, CDI) can replace them.
-  objective: Minimize the kernel-level privileges available to containers by enforcing a drop-all-then-add-back capability model, preventing unnecessary access to dangerous kernel interfaces including those commonly over-provisioned for GPU workloads.
-  rationale: Linux capabilities grant fine-grained kernel privileges that attackers can use for container escape, network manipulation, or host filesystem access. GPU workloads are frequently granted SYS_ADMIN or SYS_RAWIO for device access, but these capabilities also enable mount namespace manipulation and raw I/O to any device. Without a drop-all baseline, containers inherit a default capability set that includes NET_RAW, enabling network-level attacks within the cluster.
-  scope: Applies to Linux containers in production clusters. GPU and accelerator workloads must document required Linux capabilities and demonstrate that device-plugin or CDI-based alternatives have been evaluated before elevated capabilities are approved.
+  control_statement: Require every Linux container to drop ALL capabilities and request only workload-approved additions. For accelerator workloads, verify the minimum effective capability set, successful device use and available least-privilege alternatives before approving an exception.
+  objective: Constrain the privileges available to workload processes while preserving their approved operations.
+  rationale: Linux capabilities are process credentials. Defaults and effective capabilities vary with the runtime, process identity and executable. Admission approves the requested configuration. Verify the effective capabilities and required operations at runtime. A device plugin or CDI supplies device configuration and does not by itself establish the capabilities the workload needs.
+  scope: Applies to Linux regular, init and ephemeral containers. Accelerator validation applies where the workload uses a device or RDMA path.
   primary_enforcement_point: Pod Security Admission at the Restricted level requires Linux containers to drop ALL and permits adding only NET_BIND_SERVICE. Use an approved workload-class policy for any Linux capability exception outside Restricted enforcement.
-  implementation_surface: 'Container securityContext.capabilities (drop: ALL, add: specific capabilities), Pod Security Admission (Restricted level), policy engine allowlists for per-workload-class capability grants. For NVIDIA CDI device allocation, use a strategy supported by the pinned device plugin, such as --device-list-strategy=cdi-annotations, with a compatible driver, CDI-enabled runtime and verified device specifications. Verify actual device access and minimum required Linux capabilities for each accelerator workload, including RDMA only where used.'
+  implementation_surface: Set container securityContext.capabilities with drop containing ALL and only approved additions. Verify admission coverage and measure the bounding and effective sets from the actual workload process. Record the device path tested and the approved retained capabilities. For NVIDIA CDI, verify the strategy supported by the pinned plugin, such as --device-list-strategy=cdi-annotations, and the actual driver, CDI-enabled runtime, device specification and workload operations.
   owner_primary: Application Development teams
   owner_supporting: Platform Engineering; AI/ML Platform team; Security Engineering
-  baseline_or_ai_specific: ai-specific
+  baseline_or_ai_specific: baseline
   maturity: Foundational
   status: draft
   superseded_by_control_id: null
@@ -2171,11 +2171,11 @@
   control_seq: '005'
   control_title: AI workload security context hardening profiles
   control_statement: AI workloads must enforce non-root execution, read-only container root filesystems with explicit writable mounts as needed, and approved workload-specific seccomp or AppArmor profiles. Validate profiles against the actual workload, including GPU and RDMA interfaces only where used.
-  objective: Harden AI and ML workloads with security context configurations and mandatory access control profiles specifically tuned to the syscall patterns of GPU-accelerated workloads, closing attack surface without breaking GPU functionality.
-  rationale: AI workloads running inference servers or training jobs are frequently deployed with overly permissive security contexts because teams assume GPU access requires unrestricted privileges. In practice, GPU workloads use a well-defined set of syscalls (ioctl for GPU device interaction, shmget/mmap for shared memory, RDMA verbs for high-performance networking) that can be profiled and enforced. Unconfined profiles allow attackers who compromise an ML container to execute arbitrary syscalls including those needed for container escape.
-  scope: Applies to all AI/ML workloads in production clusters, including inference servers, training jobs, feature engineering pipelines, and model serving containers that use GPU or accelerator resources. Profiles must be validated against actual workload syscall behavior before enforcement.
-  primary_enforcement_point: Use securityContext.seccompProfile or securityContext.appArmorProfile and verify the selected profile is available on eligible nodes. Pod Security Admission provides a baseline. Use workload-specific admission to require readOnlyRootFilesystem and the approved profile type and name.
-  implementation_surface: Pod and container security context fields, node-local profile distribution, and admission checking the exact profile and effective container settings. Validate permitted workload behavior and a blocked operation. Use explicit emptyDir or PVC mounts for approved writable paths. Where accelerators are required, verify driver, device plugin or CDI integration and the profile against the actual workload.
+  objective: Reduce the privileges, writable paths and operations available to AI workloads while preserving the behavior required by each approved workload.
+  rationale: Non-root execution, a read-only root filesystem and a workload-specific profile constrain different parts of the container's behavior. Seccomp restricts system calls. AppArmor applies access rules to confined processes. Profile requirements depend on the workload, kernel, runtime and any accelerator or network driver in use.
+  scope: Applies to regular, init and ephemeral containers in AI and ML workloads on Linux nodes. Validate the profile against the actual supported workload and node configurations, including GPU or RDMA where used.
+  primary_enforcement_point: Use Pod Security Admission as a baseline and apply workload-specific admission for the effective non-root, read-only root and approved profile settings. Verify that each eligible node can use the selected seccomp or AppArmor profile.
+  implementation_surface: Check effective security context fields for regular, init and ephemeral containers on the relevant admission paths. Require an explicit read-only root per container and approved writable mounts. For a Localhost profile, verify the expected seccomp file or loaded AppArmor profile and record its version on eligible nodes. Exercise required workload operations and a harmless operation denied by the selected profile. For accelerator workloads, preserve the driver, plugin or CDI configuration and workload results.
   owner_primary: AI/ML Platform team
   owner_supporting: Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -2374,8 +2374,8 @@
   objective: Provide predictable CPU and memory allocation for critical workloads and account for eviction and CPU throttling in their availability design.
   rationale: 'The kubelet ranks node-pressure evictions according to the resource signal. For memory pressure it considers whether usage exceeds requests, Pod Priority, and usage relative to requests. Guaranteed Pods can still be evicted under some conditions. CPU quotas remain enforceable through throttling, so size requests and limits for the workload and monitor the observed effect.'
   scope: Applies to all workloads in production clusters. Security-critical and stateful workloads must use Guaranteed QoS. Other application workloads may use Burstable QoS with documented acceptance of eviction risk. BestEffort QoS is prohibited for any workload handling sensitive data or performing security functions.
-  primary_enforcement_point: Admission and CI policy validate effective CPU and memory inputs for designated workloads. Workload checks verify the assigned QoS class.
-  implementation_surface: Validate CPU and memory requests and limits in the applicable container or Pod resource fields and confirm the admitted Pod status.qosClass. Test required policy and approved exceptions. Review kubelet pressure thresholds and resource-specific eviction metrics, Pod Priority, and CPU throttling telemetry separately.
+  primary_enforcement_point: 'Use controlled workload designations and validate the effective CPU and memory resources of designated Pods at admission. Check the QoS class assigned by the Kubernetes API.'
+  implementation_surface: 'Validate equal, positive CPU and memory requests and limits for each regular and init container or use equivalent supported Pod-level values. Verify the assigned status.qosClass. Review applicable admission and approved exception scope, resource-specific kubelet pressure and eviction behavior, Pod Priority and CPU throttling separately.'
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; Application Development teams
   baseline_or_ai_specific: baseline
@@ -2390,12 +2390,12 @@
   knowledge_area: '3.4'
   control_seq: '004'
   control_title: Ephemeral container security context enforcement
-  control_statement: Ephemeral debug containers must be subject to the same security context restrictions as regular containers, and clusters must enforce this through RBAC restrictions on the pods/ephemeralcontainers subresource and policy engine rules that deny ephemeral containers violating the namespace's Pod Security Standards level.
-  objective: Prevent ephemeral debug containers from bypassing the security context restrictions applied to regular containers, closing a privilege escalation path through the kubectl debug side door.
+  control_statement: 'Restrict ephemeral debug changes to approved identities and required pods/ephemeralcontainers verbs. Apply the namespace Pod Security Standard and any additional workload-specific restrictions to ephemeral container updates. Retain audit decisions for permitted and denied requests.'
+  objective: 'Apply the workload security boundary to authorized ephemeral debugging.'
   rationale: Ephemeral containers are added after Pod creation through the pods/ephemeralcontainers subresource. They are independently subject to admission on that update. RBAC limits who can add them, and policy must cover the subresource so the workload's configured security restrictions continue to apply during debugging.
   scope: Applies to all pods in production clusters whenever kubectl debug or equivalent tooling is used to inject ephemeral containers. Init containers remain a distinct Pod field. The ephemeral-container subresource adds debug entries without converting init containers.
-  primary_enforcement_point: RBAC rules restricting access to the pods/ephemeralcontainers subresource, Pod Security Admission enforcing PSS levels on ephemeral containers, and policy engine rules denying ephemeral containers with privileged settings or capabilities beyond the pod's PSS level.
-  implementation_surface: RBAC rules for pods/ephemeralcontainers subresource restricted to authorized debugging roles, Pod Security Admission and policy engine rules enforcing security contexts on ephemeral containers (privileged, allowPrivilegeEscalation, capabilities, runAsNonRoot, seccomp, AppArmor), and audit logging for ephemeral container creation events at high severity.
+  primary_enforcement_point: 'Use RBAC for the pods/ephemeralcontainers subresource and enforce applicable Pod Security Admission or equivalent policy on the authorized update or patch requests.'
+  implementation_surface: 'Verify requested subresource verbs and approvals for the intended identities. Explicitly match pods/ephemeralcontainers in any supplementary workload policies. Collect audit metadata for the actor, verb, namespace, resource, subresource and response. Set alert severity and delivery in the audit consumer.'
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering
   baseline_or_ai_specific: baseline
@@ -2411,11 +2411,11 @@
   control_seq: '006'
   control_title: Host volume mount restriction
   control_statement: Host volume mounts (hostPath) must be denied by default through admission control, with exemptions only for documented infrastructure workloads (log collectors, monitoring agents) that have compensating controls and are tracked in the exemption register.
-  objective: Prevent containers from accessing the host node's filesystem through hostPath volume mounts, blocking a direct path to node compromise and cross-workload data access.
-  rationale: HostPath volumes mount arbitrary host directories into containers, enabling read/write access to node filesystems including /etc/shadow, kubelet credentials, and container runtime sockets. An attacker with write access to a hostPath mount can modify host binaries, cron jobs, or systemd units to achieve node-level persistence. HostPath also exposes data from other containers on the same node through shared filesystem paths.
+  objective: 'Restrict direct node-filesystem access from Pods to approved infrastructure workloads.'
+  rationale: 'A hostPath volume exposes a node filesystem path to a workload under the effective mount settings. This changes the filesystem trust boundary. Deny it by default and constrain any approved exception by workload, identity, path and access mode.'
   scope: Applies to all pods in production clusters. Infrastructure workloads that legitimately require host filesystem access (log collectors, node monitoring agents) must be isolated in dedicated namespaces with formal exemptions and compensating controls documented in the exemption register (SAF-K8S-0301-005).
-  primary_enforcement_point: Policy engine rules (OPA Gatekeeper, Kyverno) denying hostPath volume mounts, with scoped exemptions for infrastructure workloads in dedicated namespaces.
-  implementation_surface: Policy engine rules (OPA Gatekeeper, Kyverno) denying hostPath volume mounts with scoped exemptions for infrastructure workloads, exemption register for hostPath exceptions (log collectors, monitoring agents), and audit logging for any pod admitted with hostPath volumes.
+  primary_enforcement_point: 'Use Pod Security Admission Baseline or Restricted, or equivalent admission policy, for default denial. Use separate narrowly scoped admission controls where an infrastructure exception is approved.'
+  implementation_surface: 'Record the exact approved requester, workload, namespace, path, mount mode, owner and expiry. Check the effective exception gate, compensating controls and audit evidence, and remove expired approvals through the approved governance mechanism. Keep permitted path testing confined to an authorized representative fixture.'
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering
   baseline_or_ai_specific: baseline
@@ -2455,7 +2455,7 @@
   rationale: Temporary checkpoints can contain sensitive model state and training data derivatives, and they influence future training outcomes. Without encryption, scoped access control, and integrity verification, checkpoints can be read, altered, or replayed to introduce model backdoors or leak sensitive information.
   scope: Applies to temporary or intermediate checkpoint storage used during AI training workflows, whether stored on ephemeral local disks, attached temporary volumes, or short-lived persistent storage prior to promotion or deletion. Long-term persistent volume encryption remains governed by storage security controls.
   primary_enforcement_point: Checkpoint storage configuration and integrity validation processes for temporary training checkpoints.
-  implementation_surface: Temporary checkpoint storage encryption settings, service account or workload identity-based access controls on checkpoint locations, checksum or signature verification before checkpoint resume, and operational controls governing checkpoint lifecycle and cleanup.
+  implementation_surface: Configure temporary storage encryption and scope read and write access to the approved workload identities. Before resume, reuse, or promotion, verify the checkpoint with authenticated encryption, a signature, a MAC, or a digest obtained from an authenticated source. Bind verification to the expected run and step and validate the applicable freshness and rollback policy against trusted state. Manage the lifetime and deletion of the checkpoint and its keys.
   owner_primary: AI/ML Platform team
   owner_supporting: Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -2470,12 +2470,12 @@
   knowledge_area: '3.4'
   control_seq: '010'
   control_title: Pod resource requests and limits specification
-  control_statement: All pods must define explicit CPU, memory, and ephemeral-storage resource requests and limits for each regular and init container so the scheduler can place workloads accurately and the kubelet can enforce per-container resource boundaries.
-  objective: Prevent individual workloads from consuming unbounded node resources by requiring explicit per-container resource declarations.
-  rationale: Without explicit resource requests and limits, a single compromised or misconfigured workload can starve co-located pods, trigger evictions, or destabilize nodes through CPU, memory, or disk exhaustion. Pod-level resource specifications are the first enforcement point for bounding each workload's impact.
-  scope: Applies to all regular workload pods and init containers in production clusters. GPU resource requests must be included where applicable, but GPU quota governance is handled separately.
-  primary_enforcement_point: Policy engine rules, CI/CD manifest validation, and admission checks that require per-container resource requests and limits.
-  implementation_surface: Pod spec resources.requests and resources.limits fields for CPU, memory, ephemeral-storage, and GPU extended resources where applicable.
+  control_statement: 'Require explicit CPU, memory and local ephemeral-storage requests and limits for regular and init containers in in-scope workload Pods.'
+  objective: 'Supply explicit resource inputs for scheduling and applicable runtime enforcement.'
+  rationale: 'Requests inform scheduling. Linux CPU limits constrain execution through throttling and memory limits can trigger OOM termination. Local ephemeral-storage limits depend on kubelet accounting and can result in eviction. Individual declarations are one input alongside aggregate quota, node capacity and usage monitoring.'
+  scope: 'Applies to regular and init containers in workload Pods. Where accelerators are required, declare the allocation mechanism appropriate to the platform, such as a vendor extended resource. Address aggregate accelerator quotas separately.'
+  primary_enforcement_point: 'Validate authored rendered Pod templates before API defaulting. Use admission to enforce the effective resource fields.'
+  implementation_surface: 'Validate the applicable resources.requests and resources.limits entries in regular and init containers in rendered templates and admitted Pods. Verify defaulting, scheduling and runtime behavior for approved budgets. For device-plugin resources, confirm the expected resource key and actual allocation. Preserve the scope of local storage accounting or eviction.'
   owner_primary: Platform Engineering
   owner_supporting: Application Development teams; AI/ML Platform team (for GPU resource requests)
   baseline_or_ai_specific: baseline
@@ -2630,12 +2630,12 @@
   knowledge_area: '4.1'
   control_seq: '006'
   control_title: Organizational role separation for ML, platform, and security functions
-  control_statement: Organizations must enforce separation of duties between ML engineers responsible for model deployment and training, platform engineers responsible for cluster configuration and infrastructure, and security teams responsible for policy enforcement, audit, and approval functions through distinct RBAC roles and independently governed bindings.
-  objective: Prevent any single role from spanning model deployment, infrastructure change, and security oversight responsibilities, reducing the risk of unauthorized or unreviewed changes to AI infrastructure and operations.
-  rationale: When the same individual or group can deploy models, modify infrastructure, and approve or bypass security policy, review becomes ineffective and high-impact changes can occur without independent challenge. Clear role boundaries ensure that ML delivery, platform administration, and security oversight remain separately authorized and auditable.
-  scope: Applies to all clusters running AI and ML workloads. Covers RBAC for core Kubernetes resources, AI operator CRDs, and organizational role mappings between identity provider groups and Kubernetes roles. Exceptions require documented risk acceptance.
-  primary_enforcement_point: Distinct RBAC Roles and ClusterRoles per organizational function, enforced through RoleBindings mapped to identity provider groups with independent role ownership and review.
-  implementation_surface: Distinct RBAC roles and ClusterRoles for ML engineers, platform engineers, and security engineers; RoleBindings mapped to identity provider groups; approval workflows for cross-functional privilege changes; and access review processes confirming no single subject holds conflicting cross-functional permissions.
+  control_statement: Organizations must separate routine ML deployment and training, platform configuration and infrastructure, and security policy, audit, and approval duties through distinct functional Kubernetes roles and independently governed assignments. Because Kubernetes RBAC combines permissions from all applicable bindings, distinct role definitions alone do not ensure separation. Organizations must review effective permissions for each subject across identity-provider memberships and applicable RoleBindings and ClusterRoleBindings, including AI operator resources, and prevent or detect conflicting functional grants. Cross-functional assignments require independent approval; exceptions require documented risk acceptance.
+  objective: Prevent any subject from holding conflicting model deployment, infrastructure change, and security oversight permissions without independent review, reducing the risk of unauthorized or unreviewed changes to AI infrastructure and operations.
+  rationale: Kubernetes RBAC grants are additive across applicable bindings, so separate ML, platform, and security Role definitions do not prevent one identity from accumulating their combined permissions through multiple bindings or group memberships. Effective-identity review and independent approval are needed to preserve separation while allowing routine, separately scoped functional access. Exceptions remain documented and governed as accepted risk.
+  scope: Applies to all clusters running AI and ML workloads. Covers core Kubernetes resources, AI operator CRDs, identity-provider group membership and nesting, and effective access through namespace RoleBindings and cluster-wide ClusterRoleBindings. Review assignments before approval and periodically; exceptions require documented risk acceptance and review.
+  primary_enforcement_point: Independently governed identity and group assignments plus review of each subject's effective Kubernetes permissions across applicable RoleBindings and ClusterRoleBindings; distinct Roles and ClusterRoles provide scoped routine grants but do not by themselves prevent additive cross-functional access.
+  implementation_surface: Maintain separately owned, least-privilege Roles and ClusterRoles for ML, platform, and security functions; map approved identity-provider groups through independently reviewed bindings; evaluate effective subject permissions across group memberships, RoleBindings, ClusterRoleBindings, and AI operator resources before cross-functional changes and periodically; block detected conflicts unless an exception has documented risk acceptance and independent approval; and record its risk owner, rationale, compensating controls, expiry, and re-review date.
   owner_primary: Identity and Access Management
   owner_supporting: Platform Engineering; ML Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -6766,12 +6766,12 @@
   knowledge_area: '7.3'
   control_seq: 009
   control_title: GPU spending limits and budget enforcement
-  control_statement: Organizations must configure GPU spending limits and budget alerts with automatic enforcement actions (job suspension, scale-down triggers) to prevent uncontrolled GPU expenditure at the namespace or team level.
-  objective: Prevent GPU budget overruns by establishing spending boundaries with automated enforcement that halts or reduces consumption when limits are approached or exceeded.
-  rationale: Without spending limits and automatic enforcement, a single misconfigured job or runaway training loop can exhaust an organization's entire GPU budget before manual intervention occurs. Budget alerts without enforcement actions provide awareness but cannot prevent overruns during off-hours or when responsible parties are unavailable. Automatic enforcement actions (job suspension, scale-down) provide a safety net.
-  scope: Applies to all Kubernetes clusters with GPU resources. Spending limits and automatic enforcement must be configured at the namespace or team level. Enforcement actions must include job suspension and scale-down triggers. Budget alerts must notify relevant stakeholders before limits are reached. Integration with FinOps platforms is required for accurate cost tracking.
-  primary_enforcement_point: Budget alert integrations and automated enforcement controllers that suspend jobs or scale down deployments upon budget threshold breach.
-  implementation_surface: Cloud budget alerts (AWS Budgets, GCP Budget API, Azure Cost Management) with automatic enforcement actions, namespace-level spending limits enforced by custom controllers, job suspension and scale-down triggers on budget threshold breach, and alert notification pipelines.
+  control_statement: Establish an approved GPU spending budget for each applicable team or namespace. Use attributable metering, timely alerts and a reviewed workload response where the platform supports it.
+  objective: Limit the risk and duration of GPU spending overruns and verify that authorized cost responses are scoped, timely and effective.
+  rationale: Kubernetes quotas can bound declared requests and provider notifications can report estimated spending. Billing data and notification delays can permit further consumption before action. Financial spend limits and workload control require separate evidence.
+  scope: Applies to managed or self-operated GPU environments covered by the budget policy. Document accountable teams, currency, window, usage and billing sources, confidence and lag, approved notifications and workload response, exceptions and continuity needs.
+  primary_enforcement_point: Verified capacity or rate policy for declared requests, attributable actual cost monitoring, and an approved provider integration or scoped Kubernetes workload controller for actions.
+  implementation_surface: Reconcile workload and device usage to actual or estimated charges by budget scope and period. Verify alert delivery, delayed or unavailable input handling and the approved response. Where authorized, exercise scoped suspension or scale-down and preserve unaffected workloads. Verify the exact scope and limitations of any supported provider spend cap.
   owner_primary: FinOps
   owner_supporting: Platform Engineering; ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -6779,7 +6779,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-06'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-25'
 - control_id: SAF-K8S-0703-010
   domain_code: D07
   domain_name: Storage, Multi-tenancy, and Resource Governance

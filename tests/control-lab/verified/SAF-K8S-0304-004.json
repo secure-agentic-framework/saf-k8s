@@ -1,17 +1,11 @@
 {
   "control_id": "SAF-K8S-0304-004",
-  "catalog_revision": "456e71d02285cd34320d6492624b4840b5cca23e",
-  "catalog_sha256": "64d0066a6bfd998e0225765d321c3dd45a8d2b177bcd4dad0aa6403bd50c1aa6",
+  "catalog_revision": "41ac628af6a2e3f35da70c2b05c2d1553a46d81a",
+  "catalog_sha256": "2f8d96e8df0f8ff7831185fb88404ac8eaf4871fa9c5c5a043dc553a1b4dfd58",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "dd831f9f78d6d6ab881f40e52e13238b5d70ba2ca7c8b81d861ea189e1bc28bc",
-  "scope": "Fresh harness-owned Kind cluster; namespace saf-test; native Pod Security Admission restricted v1.36; RBAC for one case-owned pod's ephemeralcontainers subresource.",
-  "review_timing": {
-    "queued_at": "2026-11-23T03:56:26.103289+00:00",
-    "cluster_ready_at": "2026-11-23T03:56:58.368608+00:00",
-    "approval_at": "2026-11-23T03:58:26.367764+00:00",
-    "case_loaded_at": "2026-11-23T03:58:26.499337+00:00"
-  },
-  "cluster": "saf-lab-ca0389a5ed99",
+  "control_sha256": "5fae430de4aa9274ba513148cd1ae0a87d703fcce30cd78450669b9dd6b546a9",
+  "scope": "Fresh harness-owned Kind cluster; namespace saf-test; native Pod Security Admission restricted v1.36, scoped RBAC and additional read-only-root admission for one owned Pod, and metadata-only API audit evidence.",
+  "cluster": "saf-lab-e16904548f66",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -41,7 +35,6 @@
       "platform": "linux/arm64"
     }
   },
-  "approved_case_sha256": "a258a60096b93050b3969129142cce67b5da692a600b132f76e472614c26f5aa",
   "status": "passed",
   "cleanup": "deleted",
   "checks": [
@@ -78,6 +71,17 @@
     },
     {
       "phase": "green",
+      "claim": "Unauthorized identity cannot patch the ephemeralcontainers subresource",
+      "matched": true,
+      "observed": {
+        "denied_by_rbac": true,
+        "verb": "patch",
+        "target_subresource": "ephemeralcontainers",
+        "server_dry_run": true
+      }
+    },
+    {
+      "phase": "green",
       "claim": "Restricted PSA rejects the authorized identity's noncompliant ephemeral update",
       "matched": true,
       "observed": {
@@ -100,6 +104,22 @@
       "observed": {
         "ordinary_update_denied": true,
         "target_unmodified": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "Restricted PSA permits the compliant marker without read-only root",
+      "matched": true,
+      "observed": {
+        "server_dry_run_admitted": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The additional workload policy denies an ephemeral request without read-only root",
+      "matched": true,
+      "observed": {
+        "denied_by_additional_policy": true
       }
     },
     {
@@ -131,6 +151,16 @@
       "observed": {
         "marker_exit_zero": true,
         "non_root_filtered_process_observed": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Native Metadata audit captures the exact permitted and denied ephemeral actions",
+      "matched": true,
+      "observed": {
+        "exact_metadata_only_records": true,
+        "matched_action_count": 7,
+        "expected_count": 7
       }
     }
   ]

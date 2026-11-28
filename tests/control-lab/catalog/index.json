@@ -15,7 +15,7 @@
     "SAF-K8S-0101-007": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "9e91a4a4da90aab976daf650908e4480fe967688bf2e5c70b7a495b4fc83836f",
+      "sha256": "2187b3769368b00caad76883dce5420ce087fc39e888eef21726f2cec1ac6c69",
       "title": "API server request rate limiting and API Priority and Fairness"
     },
     "SAF-K8S-0101-008": {
@@ -33,7 +33,7 @@
     "SAF-K8S-0101-013": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "e10579cb85037b2ec3b86a7a00c50670c0cfe7d6c6ef230d69c815c12d28b760",
+      "sha256": "b6f8d16374ce3830ebabc1beb64a7d59dfef5d769d5795d07ad3be818d245960",
       "title": "API server certificate rotation and validation"
     },
     "SAF-K8S-0101-014": {
@@ -63,7 +63,7 @@
     "SAF-K8S-0101-018": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "cd481bc49f01fd1fa918d1f60861f7f73c8232486fa98235de29712bf033712f",
+      "sha256": "58bcd41ec5f05e784227b21237b3813df5726d15ad0b712121cbe884f717023c",
       "title": "API server anonymous authentication disablement"
     },
     "SAF-K8S-0101-019": {
@@ -117,7 +117,7 @@
     "SAF-K8S-0102-013": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "aafa570f4a87f5fdb9d353e4ee2ca123f3cdd771c35d787bb787480673e7fb4a",
+      "sha256": "96eb03c049d09f6d56cf1c5c2491193e1d91242fb9aae8da50ed480082160f14",
       "title": "etcd compaction and periodic defragmentation"
     },
     "SAF-K8S-0102-014": {
@@ -183,8 +183,8 @@
     "SAF-K8S-0103-001": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "1dd40c5b1b9ef0e9b4936119f383608006504cdfce9c2700c3ec911defbc8375",
-      "title": "Controller-manager service account token hardening"
+      "sha256": "7c42501b68cddf70eae0811fef5ad9b5780adddfa2f2fb42b0f6b2412bcd7e55",
+      "title": "Workload service account token issuance and legacy token restrictions"
     },
     "SAF-K8S-0103-005": {
       "catalog_status": "draft",
@@ -207,7 +207,7 @@
     "SAF-K8S-0103-010": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "f2fea64a263d1f7fb1f58387e99482328d3221ae8df9e727b48877c49628b887",
+      "sha256": "31e4f5b532733cd624fea69c82f3549dde86f65bb9333bf3580e1a555c416718",
       "title": "Leader election configuration and lease object RBAC"
     },
     "SAF-K8S-0103-012": {
@@ -231,7 +231,7 @@
     "SAF-K8S-0103-015": {
       "catalog_status": "draft",
       "domain": "D01",
-      "sha256": "f23fda03850ece555a15653caed3710200c0109be096d898eb9d0a64060e3c71",
+      "sha256": "ff697d7349b45f0e10cde7994669f75103eacf4664a2dc11be4a79bff9832ff7",
       "title": "Scheduler extender authentication and custom scheduler approval"
     },
     "SAF-K8S-0103-016": {
@@ -501,7 +501,7 @@
     "SAF-K8S-0203-012": {
       "catalog_status": "draft",
       "domain": "D02",
-      "sha256": "0087ce4091b18273007439f69bdffd7dc66f0d2dd33f9c486b1fd2652c8346fc",
+      "sha256": "c2d63efbabbcdf6265fccb795cfa2dd76e747469bf1d2969694b8096ee63167a",
       "title": "Enforce and audit Linux kernel module loading policy"
     },
     "SAF-K8S-0203-013": {
@@ -549,7 +549,7 @@
     "SAF-K8S-0204-004": {
       "catalog_status": "draft",
       "domain": "D02",
-      "sha256": "be914f5c7943133bb2cd697d069187a9fc55a7873dc543f4b22b4b604217a22f",
+      "sha256": "359b9f85c5024e3c6efdd6db23f8b093533a0637b16c0ef060732f7f87d1adf9",
       "title": "Forensic capture capabilities for container incident investigation"
     },
     "SAF-K8S-0205-002": {
@@ -591,7 +591,7 @@
     "SAF-K8S-0205-010": {
       "catalog_status": "draft",
       "domain": "D02",
-      "sha256": "42e53ce971f1c38cf6ed646605d90cfadb66da6e9ab1f08894b2a9745618c818",
+      "sha256": "c5525a70ad8bfd5d466c40f51feda335380fab07189f51e5376369e4c8eae879",
       "title": "Node-level firewall rule restriction for cluster communication"
     },
     "SAF-K8S-0205-011": {
@@ -609,25 +609,25 @@
     "SAF-K8S-0301-002": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "cb2182819d0df02b2795af527692b6934bfbeada40f03774c105131657f8652d",
+      "sha256": "b28907a465927e4343de90b99146f4da0ada34e783f6a73ecd7dd38db8fc2525",
       "title": "Pod Security Admission configuration and version pinning"
     },
     "SAF-K8S-0301-003": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "f42e8963bfa1ef8713611511e0d1f0fba5180d943ba3795a98cee97c3b319ed1",
+      "sha256": "313e264faba9b51e81fdf0ad7eea01655e0fd5d50cf0cdf85a18d34acbb2be03",
       "title": "PodSecurityPolicy to PSA migration"
     },
     "SAF-K8S-0301-005": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "6a0fab69a8cda93483efaf4b0ddbc81c35c6335cad4390fd8ff99261361f89d7",
+      "sha256": "c130269a0d65c92a922aec84ac6efa3966988d07960c2484dd56522a7b3b5c2b",
       "title": "PSA exemption register and justification tracking"
     },
     "SAF-K8S-0301-006": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "a815f4e34d58d02ab8ea4805e4a0e8d8843a540c161d544d8f0ef288e0d22db7",
+      "sha256": "326d5c637d7a65c4ee1fe9b1f55435c0800da6f38b240c134d1784afa72a7696",
       "title": "Scoped PSA exception enforcement and compensating controls"
     },
     "SAF-K8S-0302-001": {
@@ -639,7 +639,7 @@
     "SAF-K8S-0302-002": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "12bb6aad7d0bf077664e255f4a31bc78a7d0266e9be69f9b1eef3b59aee97934",
+      "sha256": "4914ea43b5b36c60237835f5c9beb39c276b5aa96f7e582f3b96f6af5c24419c",
       "title": "Linux capability drop-all and least-privilege add-back"
     },
     "SAF-K8S-0302-004": {
@@ -651,7 +651,7 @@
     "SAF-K8S-0302-005": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "d3cec1b14f9295c4b2f6bed91dc29e619d5de48e8e618838f884ff57523d1713",
+      "sha256": "e17fdcaf9ec88c429628e4e251393121fd85a277f953aeef58a031d5647cee91",
       "title": "AI workload security context hardening profiles"
     },
     "SAF-K8S-0302-006": {
@@ -711,19 +711,19 @@
     "SAF-K8S-0304-003": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "f6d876e81207fd8f72f7bba6ef88027feee033eec1d899f149c3b7c3312bae89",
+      "sha256": "51c6bcbe2e2cf7fc94816e11f759d71d53a28c297024b196a8c774661fa5407e",
       "title": "QoS class assignment for workload stability"
     },
     "SAF-K8S-0304-004": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "dd831f9f78d6d6ab881f40e52e13238b5d70ba2ca7c8b81d861ea189e1bc28bc",
+      "sha256": "5fae430de4aa9274ba513148cd1ae0a87d703fcce30cd78450669b9dd6b546a9",
       "title": "Ephemeral container security context enforcement"
     },
     "SAF-K8S-0304-006": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "8d23c66354e8745d150c15ad4e5c8cd2b8659cd37557effd5a1f599c1657241d",
+      "sha256": "debbad8ecdaff9e4d6b4438fe2052546351e8b274660d6310784fd025af06fb6",
       "title": "Host volume mount restriction"
     },
     "SAF-K8S-0304-007": {
@@ -735,13 +735,13 @@
     "SAF-K8S-0304-009": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "e3a6c2a6cef955c00917bb7e378300ec80d66812cc129fbe1f4b16982495386a",
+      "sha256": "b4b0c9ea4406eb9d3d90c5c6696e6ebe3c115912b654d2a8595ca39e247b5270",
       "title": "Temporary checkpoint storage encryption, integrity, and access control"
     },
     "SAF-K8S-0304-010": {
       "catalog_status": "draft",
       "domain": "D03",
-      "sha256": "cdb0b886591eee425910bc51be18aa0c6d69799441ccfc94ba57d1f0f3103ebd",
+      "sha256": "8ca1260827089c0dd292e95845abe103dbbbe74e968b4a34c01e360fe7862877",
       "title": "Pod resource requests and limits specification"
     },
     "SAF-K8S-0304-011": {
@@ -789,7 +789,7 @@
     "SAF-K8S-0401-006": {
       "catalog_status": "draft",
       "domain": "D04",
-      "sha256": "70dc1efecb11f86e7a71ef61ea6fc7a2ffed833bcad126a13896c72c910932d5",
+      "sha256": "227b2cb548713868273d0192091d5cce8854c678360ed6850336af04381ab161",
       "title": "Organizational role separation for ML, platform, and security functions"
     },
     "SAF-K8S-0401-007": {
@@ -2025,7 +2025,7 @@
     "SAF-K8S-0703-009": {
       "catalog_status": "draft",
       "domain": "D07",
-      "sha256": "df9676b245101c7ce180a52c86a0bd94a9ed66cbca1d850b89808aab2a5e7ad1",
+      "sha256": "68ba33ad5f4e9b7e0a444257a9c5ae5bf00a2f2cf6a764030e732b2cee7cae82",
       "title": "GPU spending limits and budget enforcement"
     },
     "SAF-K8S-0703-010": {
@@ -3572,7 +3572,7 @@
     }
   },
   "path": "saf_k8s_controls.yaml",
-  "revision": "cd9b9fa347ecdeecfe38bd00d3339c6771f3a2d1",
-  "sha256": "6c62a9ab38837b70dbe3d92571eb93f33722e18e15a26a688854bcfd3cadd6b4",
+  "revision": "40ca85d0302d523a346d7958c0f2280d5e17ccc4",
+  "sha256": "447cb12ccdce0e5a4bcc9ea89ab82e06538b99fb9190e6fcd45c22d2f8af8701",
   "source": "https://github.com/secure-agentic-framework/saf-k8s"
 }

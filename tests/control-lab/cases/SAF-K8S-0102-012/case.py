@@ -1,11 +1,14 @@
 """Read passive etcd signals and execute alert rules using offline promtool."""
 import json
+import importlib.util
 from pathlib import Path
 import re
 import shutil
 import tempfile
-
 HERE = Path(__file__).parent
+_PEER_SPEC = importlib.util.spec_from_file_location("saf_0102_012_peer_fixture", HERE / "peer_fixture.py")
+peer_fixture = importlib.util.module_from_spec(_PEER_SPEC)
+_PEER_SPEC.loader.exec_module(peer_fixture)
 ETCD_IMAGE = "registry.k8s.io/etcd:3.6.8-0"
 PROM_IMAGE = (
     "docker.io/prom/prometheus:v3.5.0@sha256:"
@@ -13,8 +16,10 @@ PROM_IMAGE = (
 )
 SCOPE = (
     "Native readiness, endpoint status and passive metrics on one healthy v1.36.1 kind etcd "
-    "member. Prometheus evaluates the actual sample for leadership and quota and separately "
-    "checks labeled synthetic lag, missing telemetry and latency. No live outage or load is induced."
+    "member plus three owned synthetic etcd v3.6.8 peers sampled once each without etcd writes. "
+    "Prometheus evaluates the actual singleton sample for leadership and quota and separately "
+    "checks labeled synthetic lag, missing telemetry and latency. Expected peer census is a separate "
+    "synthetic input tested against missing, incomplete and present histogram telemetry."
 )
 CERTS = "/etc/kubernetes/pki/etcd"
 METRICS = {
@@ -133,12 +138,42 @@ def offline_cases(actual):
     for alert, samples, labels in cases:
         tests.append({"name": f"synthetic-{alert}", "input_series": samples,
                       "alert_rule_test": [assertion(alert, 1), assertion(alert, 7, labels)]})
+
+    # This expected-peer inventory series is synthetic test input, not an etcd
+    # native metric. It distinguishes a valid singleton's absent peer family
+    # from missing telemetry on a target that should observe remote peers.
+    expected_peers = "etcd_expected_peer_count"
+    tests.extend([
+        {"name": "synthetic-singleton-peer-family-not-applicable",
+         "input_series": [series("up", "1x8"), series(expected_peers, "0x8")],
+         "alert_rule_test": [assertion("EtcdPeerTelemetryUnavailable", 3)]},
+        {"name": "synthetic-expected-peers-but-peer-family-missing",
+         "input_series": [series("up", "1x8"), series(expected_peers, "1x8")],
+         "alert_rule_test": [assertion("EtcdPeerTelemetryUnavailable", 1),
+                             assertion("EtcdPeerTelemetryUnavailable", 3, TARGET)]},
+        {"name": "synthetic-expected-peers-with-incomplete-peer-coverage",
+         "input_series": [series("up", "1x8"), series(expected_peers, "2x8"),
+                           series(PEER_HISTOGRAM, "0x8", {**TARGET, "To": "fixture-b", "le": "+Inf"})],
+         "alert_rule_test": [assertion("EtcdPeerTelemetryUnavailable", 3, TARGET)]},
+        {"name": "synthetic-expected-peers-with-peer-family-present",
+         "input_series": [series("up", "1x8"), series(expected_peers, "1x8"),
+                           *[series(PEER_HISTOGRAM, "0x8", {**TARGET, "To": "fixture-b", "le": bound})
+                             for bound in ("0.1", "1", "+Inf")]],
+         "alert_rule_test": [assertion("EtcdPeerTelemetryUnavailable", 3)]},
+    ])
     return tests
 
 
 def run(lab):
     sample = member_observations(lab)
     tests = offline_cases(sample)
+    try:
+        peer_fixture.create_and_check_fixture(lab)
+        peer_sample = peer_fixture.observe_passively(lab)
+    finally:
+        peer_fixture.cleanup(lab)
+    tests.append(peer_fixture.passive_peer_promtool_test(peer_sample))
+    tests.extend(peer_fixture.quorum_rule_tests())
     with tempfile.TemporaryDirectory(prefix="saf-etcd-promtool-") as temp:
         root = Path(temp).resolve()
         root.chmod(0o755)
@@ -148,17 +183,19 @@ def run(lab):
             "--mount", f"type=bind,source={root},target=/assessment,readonly",
             "--entrypoint=/bin/promtool", PROM_IMAGE, "test", "rules",
         ]
-        baseline = {"rule_files": [], "evaluation_interval": "1m", "tests": [tests[2]]}
+        baseline_tests = [next(test for test in tests if test["name"] == "synthetic-EtcdNoLeader"),
+                          next(test for test in tests if test["name"] == "synthetic-expected-peers-but-peer-family-missing")]
+        baseline = {"rule_files": [], "evaluation_interval": "1m", "tests": baseline_tests}
         active = {"rule_files": ["alerts.yml"], "evaluation_interval": "1m", "tests": tests}
         (root / "baseline.yml").write_text(json.dumps(baseline, indent=2) + "\n")
         (root / "with-rules.yml").write_text(json.dumps(active, indent=2) + "\n")
         missing = lab.command(*command, "/assessment/baseline.yml", allow_failure=True, timeout=90)
         expected_failure = (missing.returncode != 0 and "EtcdNoLeader" in missing.stderr
-                            and "FAILED" in missing.stderr)
-        lab.check("red", "Expected leader-loss alert is absent with no rules loaded",
+                            and "EtcdPeerTelemetryUnavailable" in missing.stderr and "FAILED" in missing.stderr)
+        lab.check("red", "Expected leader-loss and missing-peer alerts are absent with no rules loaded",
                   expected_failure, expected_failure)
         enabled = lab.command(*command, "/assessment/with-rules.yml", allow_failure=True, timeout=90)
-        lab.check("green", "Promtool distinguishes all eight labeled fault fixtures from the passive healthy input",
+        lab.check("green", "Promtool distinguishes known fault and peer inventory fixtures from positive comparisons",
                   enabled.returncode == 0,
-                  {"healthy_inputs": 1, "synthetic_faults": len(tests) - 1,
+                  {"healthy_inputs": 2, "synthetic_comparisons": len(tests) - 2,
                    "rule_engine_passed": enabled.returncode == 0})

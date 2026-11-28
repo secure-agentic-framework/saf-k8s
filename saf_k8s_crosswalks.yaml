@@ -1526,138 +1526,138 @@
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.b
+  framework_requirement_id: Article-4a.1.b
   legacy_requirement_id: Art-10:10(5)(b)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to technical limitations on the re-use of the personal data, and state-of-the-art security and privacy-preserving measures, including pseudonymisation;
-
-    SAF-K8S enforces technical limitations on data re-use through storage access controls, namespace isolation, data classification labels, and encryption at rest and in transit. However, pseudonymisation is an application-layer data transformation that SAF-K8S does not perform.
+  framework_requirement_title: Technical limitations on re-use and security/privacy safeguards
+  framework_mapping_notes: PV/PVC access-mode, claim-use and effective backend access controls can contribute technical limits on re-use for the covered data. The full safeguard includes separate privacy
+    measures and pseudonymisation. The former Article-10.5.b locator comes from Regulation (EU) 2024/1689. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a. Article 4a(2)(b) applies
+    paragraph 1 safeguards where applicable. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0701-001
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code: framework-language-interpretation
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or Article 4a(2) where applicable, and adopter evidence shows that the specific PV/PVC
+    mount and file/backend write controls restrict re-use of those data for the covered workloads.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.b
+  framework_requirement_id: Article-4a.1.b
   legacy_requirement_id: Art-10:10(5)(b)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to technical limitations on the re-use of the personal data, and state-of-the-art security and privacy-preserving measures, including pseudonymisation;
-
-    SAF-K8S enforces technical limitations on data re-use through storage access controls, namespace isolation, data classification labels, and encryption at rest and in transit. However, pseudonymisation is an application-layer data transformation that SAF-K8S does not perform.
+  framework_requirement_title: Technical limitations on re-use and security/privacy safeguards
+  framework_mapping_notes: Encryption of the identified persistent-volume backing and its applicable key paths contributes to protecting covered stored data. Data re-use limits and pseudonymisation require
+    their own measures. The former Article-10.5.b locator comes from Regulation (EU) 2024/1689. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a. Article 4a(2)(b) applies paragraph
+    1 safeguards where applicable. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0701-003
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or Article 4a(2) where applicable, and adopter evidence demonstrates that the actual persistent-volume
+    path, snapshots and key controls encrypt the relevant stored data.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.b
+  framework_requirement_id: Article-4a.1.b
   legacy_requirement_id: Art-10:10(5)(b)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to technical limitations on the re-use of the personal data, and state-of-the-art security and privacy-preserving measures, including pseudonymisation;
-
-    SAF-K8S enforces technical limitations on data re-use through storage access controls, namespace isolation, data classification labels, and encryption at rest and in transit. However, pseudonymisation is an application-layer data transformation that SAF-K8S does not perform.
+  framework_requirement_title: Technical limitations on re-use and security/privacy safeguards
+  framework_mapping_notes: Workload isolation and data-mount restrictions can contribute technical limits on re-use when they apply to the covered data. Evidence of other privacy measures and pseudonymisation
+    is assessed separately. The former Article-10.5.b locator comes from Regulation (EU) 2024/1689. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a. Article 4a(2)(b) applies paragraph
+    1 safeguards where applicable. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0702-019
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code: framework-language-interpretation
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or Article 4a(2) where applicable, and adopter evidence shows the validated namespace,
+    network, RBAC and admission boundaries isolate the relevant data and processing workloads.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.c
+  framework_requirement_id: Article-4a.1.c
   legacy_requirement_id: Art-10:10(5)(c)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to measures to ensure that the personal data processed are secured, protected, subject to suitable safeguards, including strict controls and documentation of the access, to avoid misuse and ensure that only authorised persons have access to those personal data with appropriate confidentiality obligations;
-
-    Access controls, audit logging, RBAC, and encryption are core SAF-K8S capabilities (D4, D7, D10) that directly enforce these safeguards.
+  framework_requirement_title: Safeguards for special categories of personal data processed for bias detection and correction
+  framework_mapping_notes: Documented least-privilege Kubernetes grants can restrict access to the relevant API resources and identities. Evidence of data-level coverage, access documentation and confidentiality
+    is assessed separately. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a in Regulation (EU) 2024/1689. Article 4a(2)(b) applies paragraph 1 conditions and safeguards to the actors
+    listed there. See Article 4 and recital 9 of Regulation (EU) 2026/1744 for entry into force and application timing. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0401-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or under Article 4a(2) where applicable, and adopter evidence shows this Kubernetes RBAC
+    configuration restricts access to the relevant data-processing resources and identities.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.c
+  framework_requirement_id: Article-4a.1.c
   legacy_requirement_id: Art-10:10(5)(c)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to measures to ensure that the personal data processed are secured, protected, subject to suitable safeguards, including strict controls and documentation of the access, to avoid misuse and ensure that only authorised persons have access to those personal data with appropriate confidentiality obligations;
-
-    Access controls, audit logging, RBAC, and encryption are core SAF-K8S capabilities (D4, D7, D10) that directly enforce these safeguards.
+  framework_requirement_title: Safeguards for special categories of personal data processed for bias detection and correction
+  framework_mapping_notes: Periodic Kubernetes grant review can identify and remediate unsuitable permissions for the relevant identities and resources. Preserve separate evidence of access documentation
+    and confidentiality. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a in Regulation (EU) 2024/1689. Article 4a(2)(b) applies paragraph 1 conditions and safeguards to the actors
+    listed there. See Article 4 and recital 9 of Regulation (EU) 2026/1744 for entry into force and application timing. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0401-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or under Article 4a(2) where applicable, and adopter evidence shows the review covers and
+    remediates relevant grants to identities and resources used for that processing.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.c
+  framework_requirement_id: Article-4a.1.c
   legacy_requirement_id: Art-10:10(5)(c)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are subject to measures to ensure that the personal data processed are secured, protected, subject to suitable safeguards, including strict controls and documentation of the access, to avoid misuse and ensure that only authorised persons have access to those personal data with appropriate confidentiality obligations;
-
-    Access controls, audit logging, RBAC, and encryption are core SAF-K8S capabilities (D4, D7, D10) that directly enforce these safeguards.
+  framework_requirement_title: Safeguards for special categories of personal data processed for bias detection and correction
+  framework_mapping_notes: Encryption of the applicable persistent volumes can protect stored data when the storage path and keys are evidenced. Strict access restrictions, access documentation and confidentiality
+    require their own evidence. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a in Regulation (EU) 2024/1689. Article 4a(2)(b) applies paragraph 1 conditions and safeguards to the
+    actors listed there. See Article 4 and recital 9 of Regulation (EU) 2026/1744 for entry into force and application timing. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0701-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or under Article 4a(2) where applicable, and adopter evidence demonstrates persistent-volume
+    encryption covers the relevant stored data and key path.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.e
+  framework_requirement_id: Article-4a.1.e
   legacy_requirement_id: Art-10:10(5)(e)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are deleted once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first;
-
-    SAF-K8S PV reclaim policy enforcement (SAF-K8S-0701-004), data lifecycle controls, and secure decommissioning (SAF-K8S-1007-006) support data deletion enforcement at the infrastructure level. Determining when bias correction is complete is an application-layer concern.
+  framework_requirement_title: Deletion of special-category personal data
+  framework_mapping_notes: Storage deletion or reclaim behavior can contribute when the earlier of bias correction or retention expiry is enforced for every covered copy. Verify backing storage and recovery
+    artifacts separately. The former Article-10.5.e locator comes from Regulation (EU) 2024/1689. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a. Article 4a(2)(b) applies paragraph
+    1 safeguards where applicable. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-0701-004
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code: framework-language-interpretation
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or Article 4a(2) where applicable, and the applied reclaim/disposal policy demonstrably
+    deletes or sanitizes the relevant backend data by the earlier of bias correction and the end of the applicable retention period; no Retain rule may extend past that point.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
   framework_version: 2024/1689
-  framework_requirement_id: Article-10.5.e
+  framework_requirement_id: Article-4a.1.e
   legacy_requirement_id: Art-10:10(5)(e)
-  framework_requirement_title: Data and data governance
-  framework_mapping_notes: |-
-    the special categories of personal data are deleted once the bias has been corrected or the personal data has reached the end of its retention period, whichever comes first;
-
-    SAF-K8S PV reclaim policy enforcement (SAF-K8S-0701-004), data lifecycle controls, and secure decommissioning (SAF-K8S-1007-006) support data deletion enforcement at the infrastructure level. Determining when bias correction is complete is an application-layer concern.
+  framework_requirement_title: Deletion of special-category personal data
+  framework_mapping_notes: Decommissioning controls can contribute only when they cover every retained copy and complete deletion by the earlier of bias correction or retention expiry. If the lifecycle
+    cannot meet that trigger, omit this mapping. The former Article-10.5.e locator comes from Regulation (EU) 2024/1689. Regulation (EU) 2026/1744 deletes Article 10(5) and inserts Article 4a. Article 4a(2)(b)
+    applies paragraph 1 safeguards where applicable. Official text https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng.
   control_id: SAF-K8S-1007-006
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  applicability: conditional
+  applicability_condition: Covered special-category personal data are exceptionally processed under Article 4a(1), or Article 4a(2) where applicable, and the workload decommissioning procedure is invoked
+    no later than the earlier of bias correction and the end of the applicable retention period and verifies deletion of all in-scope copies and storage artifacts.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
@@ -2198,20 +2198,13 @@
   framework_requirement_id: Article-13.3.e
   legacy_requirement_id: Art-13:13(3)(e)
   framework_requirement_title: Transparency and provision of information to deployers
-  framework_mapping_notes: 'the computational and hardware resources needed, the expected lifetime of the high-risk AI
-    system and any necessary maintenance and care measures, including their frequency, to ensure the proper functioning
-    of that AI system, including as regards software updates;
-
-
-    SAF-K8S-0304-010 supplies declared Pod resource inputs. SAF-K8S-1007-011 covers cluster, node and add-on upgrade
-    planning relevant to infrastructure maintenance. These are inputs to the provider''s instructions covering actual
-    hardware needs, system lifetime and applicable maintenance.'
+  framework_mapping_notes: Validated workload declarations and their observed Kubernetes enforcement can inform the provider's instructions about the configured resource profile. Assess the computational and hardware resources the high-risk AI system needs using evidence representative of that system. SAF-K8S-1007-011 contributes applicable Kubernetes upgrade planning. The provider documents system lifetime and necessary maintenance and care measures separately.
   control_id: SAF-K8S-0304-010
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  applicability: conditional
+  applicability_condition: The provider's Article 13 instructions apply to the high-risk AI system, and its Kubernetes deployment uses workload declarations governed by this control.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
@@ -2797,16 +2790,13 @@
   framework_requirement_id: Article-18.1
   legacy_requirement_id: Annex-VI:VI(5)
   framework_requirement_title: Documentation keeping
-  framework_mapping_notes: |-
-    The provider shall, for a period ending 10 years after the high-risk AI system has been placed on the market or put into service, keep at the disposal of the national competent authorities:
-
-    SAF-K8S audit log retention controls (D10) and artifact storage policies support long-term documentation retention. The organizational obligation to maintain availability for authorities is outside platform scope, but SAF-K8S provides the storage and retention infrastructure.
+  framework_mapping_notes: Registry retention and hold evidence can support custody of the specific documents governed by Article 18(1) if their versions are identified and the required duration and competent-authority availability are verified. The test demonstrates scoped artifact retention and garbage collection. Applicable documentation scope, statutory retention and availability require separate evidence.
   control_id: SAF-K8S-0601-010
   relation_type: partial
   strength_level: moderate
-  applicability: required
-  applicability_condition:
-  strength_reason_code:
+  applicability: conditional
+  applicability_condition: The adopting organization is an applicable high-risk AI system provider and directs the specific retention workflow to the required Article 18 documentation.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to EU AI Act 2024/1689
   framework_code: EU-AI-ACT
   framework_name: EU AI Act
@@ -4098,8 +4088,9 @@
   framework_name: NIST AI Risk Management Framework
   framework_version: '1.0'
   framework_requirement_id: GOVERN 2.1
-  framework_requirement_title: Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization.
-  framework_mapping_notes: SAF-K8S separation-of-duties controls define distinct roles for ML engineers, platform engineers, and security teams. RBAC least-privilege design enforces role boundaries technically.
+  framework_requirement_title: Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout
+    the organization.
+  framework_mapping_notes: Defines and governs effective role assignments for scoped ML, platform, and security functions. Enterprise AI-risk responsibilities and communication lines require separate evidence.
   control_id: SAF-K8S-0401-006
   relation_type: supports
   strength_level: moderate
@@ -5419,22 +5410,6 @@
 
 
     9.4 - Notebook and experimentation environment resource limits including concurrent session controls; 7.3 - Resource governance and priority'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-10
-  framework_requirement_title: Concurrent Session Control
-  framework_mapping_notes: 'Limiting concurrent agent sessions to prevent abuse
-
-
-    9.4 - Notebook and experimentation environment resource limits including concurrent session controls; 7.3 - Resource governance and priority'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -6220,38 +6195,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-16(4)
-  framework_requirement_title: Association of Attributes by Authorized Individuals
-  framework_mapping_notes: 'Manual tagging of agent-processed data
-
-
-    7.2 - Label/annotation standards; 3.1 - PSA namespace labels (admin-configured enforcement modes)'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-16(4)
-  framework_requirement_title: Association of Attributes by Authorized Individuals
-  framework_mapping_notes: 'Manual tagging of agent-processed data
-
-
-    7.2 - Label/annotation standards; 3.1 - PSA namespace labels (admin-configured enforcement modes)'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -7405,22 +7348,6 @@
 
 
     4.1 - RBAC (cluster-admin restrictions for privileged remote commands); 5.5 - Restricting access to control plane endpoints'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-17(4)
-  framework_requirement_title: Privileged Commands and Access
-  framework_mapping_notes: 'Controlling remote privileged agent operations
-
-
-    4.1 - RBAC (cluster-admin restrictions for privileged remote commands); 5.5 - Restricting access to control plane endpoints'
   control_id: SAF-K8S-0401-004
   relation_type: supports
   strength_level: strong
@@ -8303,16 +8230,14 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-2(7)
   framework_requirement_title: Privileged User Accounts
-  framework_mapping_notes: 'Privileged agent accounts need elevated controls
-
-
-    4.1 - Design and enforce RBAC (separation of duties between ML engineers, platform engineers, security teams)'
+  framework_mapping_notes: Contributes effective role assignment review for the scoped privileged Kubernetes functions. The full privileged account lifecycle and revocation process require separate evidence.
   control_id: SAF-K8S-0401-006
   relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The scoped ML, platform, and security identities are designated privileged user accounts. This mapping covers role assignment monitoring in the scoped Kubernetes environment;
+    remaining privileged-account lifecycle, change monitoring, and revocation obligations are separately implemented and evidenced.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -9414,16 +9339,16 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-24
   framework_requirement_title: Access Control Decisions
-  framework_mapping_notes: 'Policy decision points for agent authorization
-
-
-    4.1 - Design and enforce RBAC (access control decisions); 6.4 - Admission control (policy-based access decisions)'
+  framework_mapping_notes: Review of selected aggregate rules supports validation of the Kubernetes RBAC
+    rights passed to bound subjects. Exercise the effective authorization decisions for representative
+    requests.
   control_id: SAF-K8S-0401-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Kubernetes RBAC contributes to authorization decisions for the bound subjects
+    in scope.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -9855,16 +9780,13 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-25
   framework_requirement_title: Reference Monitor
-  framework_mapping_notes: 'Foundational -- tamperproof policy enforcement for agent actions
-
-
-    6.5 - Admission controllers (reference monitor for all API requests); 3.3 - Mandatory access controls (seccomp, AppArmor as enforcement)'
+  framework_mapping_notes: Reviewed profile candidates and mechanism-specific allowed and denied results contribute evidence for selected mediation rules. An AC-25 assessment also needs assurance of complete mediation, tamper resistance and verifiability for the defined reference monitor.
   control_id: SAF-K8S-0303-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The mechanism enforces policy in the organization's reference-monitor scope and the adopter can trace the reviewed rules to the relevant mediation tests.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -10372,16 +10294,13 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-3(15)
   framework_requirement_title: Discretionary and Mandatory Access Control
-  framework_mapping_notes: 'Combined DAC/MAC for agent systems
-
-
-    3.3 - Implement mandatory access controls (seccomp, AppArmor, SELinux); 4.1 - Design and enforce RBAC (discretionary access)'
+  framework_mapping_notes: The reviewed and enforced workload profile may contribute to the mandatory policy portion of the enhancement. Verify discretionary access policy and its covered subjects and objects separately.
   control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The verified profile contributes to the mandatory policy specified for the covered workload.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -10420,32 +10339,30 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-3(15)
   framework_requirement_title: Discretionary and Mandatory Access Control
-  framework_mapping_notes: 'Combined DAC/MAC for agent systems
-
-
-    3.3 - Implement mandatory access controls (seccomp, AppArmor, SELinux); 4.1 - Design and enforce RBAC (discretionary access)'
+  framework_mapping_notes: Kubernetes RBAC contributes the discretionary access-control portion through roles and bindings for scoped API resources. This control does not implement mandatory access control.
+    The composite AC-3(15) mapping is conditional on a separately evidenced mandatory access-control mechanism for the applicable system scope.
   control_id: SAF-K8S-0401-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The overall system implements both discretionary and mandatory access control; this Kubernetes RBAC control contributes only the discretionary access control portion for its scoped
+    API resources, with the mandatory mechanism evidenced separately.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: AC-3(15)
   framework_requirement_title: Discretionary and Mandatory Access Control
-  framework_mapping_notes: 'Combined DAC/MAC for agent systems
-
-
-    3.3 - Implement mandatory access controls (seccomp, AppArmor, SELinux); 4.1 - Design and enforce RBAC (discretionary access)'
+  framework_mapping_notes: Kubernetes RBAC contributes the discretionary access-control portion through roles and bindings for scoped API resources. This control does not implement mandatory access control.
+    The composite AC-3(15) mapping is conditional on a separately evidenced mandatory access-control mechanism for the applicable system scope.
   control_id: SAF-K8S-0401-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The overall system implements both discretionary and mandatory access control; this Kubernetes RBAC control contributes only the discretionary access control portion for its scoped
+    API resources, with the mandatory mechanism evidenced separately.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -10641,16 +10558,13 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-3(3)
   framework_requirement_title: Mandatory Access Control
-  framework_mapping_notes: 'Mandatory access policies for agent trust boundaries
-
-
-    3.3 - Implement mandatory access controls (seccomp, AppArmor, SELinux enforcement)'
+  framework_mapping_notes: Reviewed and enforced workload profiles contribute to mandatory access policy for the subjects and objects actually mediated. System-wide uniformity, delegation constraints and exceptions require their own evidence.
   control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The selected mechanism enforces an organization-defined mandatory policy over identified workload subjects and objects.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -11937,22 +11851,6 @@
 
     7.2 - Implement namespace isolation and multi-tenancy (namespace as security boundary, processing domains); 5.1 - AI workload network segmentation'
   control_id: SAF-K8S-0702-018
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(20)
-  framework_requirement_title: Approved Solutions
-  framework_mapping_notes: 'Using approved solutions for agent cross-domain flows
-
-
-    6.1 - Secure container images (approved base images including CUDA, ML framework images); 9.1 - AI operator security (approved solutions)'
-  control_id: SAF-K8S-0601-007
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -14184,32 +14082,26 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-5
   framework_requirement_title: Separation of Duties
-  framework_mapping_notes: 'Separating agent roles (executor vs. approver)
-
-
-    4.1 - Design and enforce RBAC (separation of duties between ML engineers, platform engineers, security teams)'
+  framework_mapping_notes: "Kubernetes RBAC can enforce the authorizations assigned to distinct roles when those duties have already been defined. Retain the approved separation-of-duties policy and matching authorization evidence."
   control_id: SAF-K8S-0401-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: "The organization has documented distinct duties and implements their Kubernetes API grants through RBAC."
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: AC-5
   framework_requirement_title: Separation of Duties
-  framework_mapping_notes: 'Separating agent roles (executor vs. approver)
-
-
-    4.1 - Design and enforce RBAC (separation of duties between ML engineers, platform engineers, security teams)'
+  framework_mapping_notes: 'A Kubernetes RBAC audit can compare effective permissions against duties already defined by the organization. It does not define or document those duties; retain the approved separation-of-duties policy and review evidence.'
   control_id: SAF-K8S-0401-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: "The organization has documented distinct duties and the audit compares effective Kubernetes grants with those approved duties."
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -14248,10 +14140,8 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-5
   framework_requirement_title: Separation of Duties
-  framework_mapping_notes: 'Separating agent roles (executor vs. approver)
-
-
-    4.1 - Design and enforce RBAC (separation of duties between ML engineers, platform engineers, security teams)'
+  framework_mapping_notes: Identifies and documents ML deployment/training, platform configuration/ infrastructure, and security oversight duties requiring separation, and defines access authorizations
+    to support separation. Effective-subject conflict review accounts for additive Kubernetes grants.
   control_id: SAF-K8S-0401-006
   relation_type: direct
   strength_level: strong
@@ -14679,87 +14569,7 @@
 
 
     3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(10)
-  framework_requirement_title: Prohibit Non-privileged Users from Executing Privileged Functions
-  framework_mapping_notes: 'Preventing unprivileged agents from escalating
-
-
-    3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(10)
-  framework_requirement_title: Prohibit Non-privileged Users from Executing Privileged Functions
-  framework_mapping_notes: 'Preventing unprivileged agents from escalating
-
-
-    3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
   control_id: SAF-K8S-0302-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(10)
-  framework_requirement_title: Prohibit Non-privileged Users from Executing Privileged Functions
-  framework_mapping_notes: 'Preventing unprivileged agents from escalating
-
-
-    3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
-  control_id: SAF-K8S-0302-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(10)
-  framework_requirement_title: Prohibit Non-privileged Users from Executing Privileged Functions
-  framework_mapping_notes: 'Preventing unprivileged agents from escalating
-
-
-    3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
-  control_id: SAF-K8S-0302-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(10)
-  framework_requirement_title: Prohibit Non-privileged Users from Executing Privileged Functions
-  framework_mapping_notes: 'Preventing unprivileged agents from escalating
-
-
-    3.1 - Pod Security Standards (Restricted profile prevents privileged execution); 3.2 - allowPrivilegeEscalation=false'
-  control_id: SAF-K8S-0302-005
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -14792,54 +14602,6 @@
 
     3.2 - Configure security contexts (runAsNonRoot, non-root execution for inference servers and training jobs)'
   control_id: SAF-K8S-0302-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(2)
-  framework_requirement_title: Non-privileged Access for Nonsecurity Functions
-  framework_mapping_notes: 'Agents should run unprivileged for routine tasks
-
-
-    3.2 - Configure security contexts (runAsNonRoot, non-root execution for inference servers and training jobs)'
-  control_id: SAF-K8S-0302-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(2)
-  framework_requirement_title: Non-privileged Access for Nonsecurity Functions
-  framework_mapping_notes: 'Agents should run unprivileged for routine tasks
-
-
-    3.2 - Configure security contexts (runAsNonRoot, non-root execution for inference servers and training jobs)'
-  control_id: SAF-K8S-0302-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(2)
-  framework_requirement_title: Non-privileged Access for Nonsecurity Functions
-  framework_mapping_notes: 'Agents should run unprivileged for routine tasks
-
-
-    3.2 - Configure security contexts (runAsNonRoot, non-root execution for inference servers and training jobs)'
-  control_id: SAF-K8S-0302-005
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -15060,54 +14822,6 @@
 
 
     4.1 - Design and enforce RBAC (separation of duties, cluster-admin restrictions); 3.2 - Privilege escalation prevention'
-  control_id: SAF-K8S-0302-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(5)
-  framework_requirement_title: Privileged Accounts
-  framework_mapping_notes: 'Restricting privileged agent accounts
-
-
-    4.1 - Design and enforce RBAC (separation of duties, cluster-admin restrictions); 3.2 - Privilege escalation prevention'
-  control_id: SAF-K8S-0302-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(5)
-  framework_requirement_title: Privileged Accounts
-  framework_mapping_notes: 'Restricting privileged agent accounts
-
-
-    4.1 - Design and enforce RBAC (separation of duties, cluster-admin restrictions); 3.2 - Privilege escalation prevention'
-  control_id: SAF-K8S-0302-005
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(5)
-  framework_requirement_title: Privileged Accounts
-  framework_mapping_notes: 'Restricting privileged agent accounts
-
-
-    4.1 - Design and enforce RBAC (separation of duties, cluster-admin restrictions); 3.2 - Privilege escalation prevention'
   control_id: SAF-K8S-0401-001
   relation_type: supports
   strength_level: strong
@@ -15200,64 +14914,57 @@
   framework_version: 5.2.0
   framework_requirement_id: AC-6(7)
   framework_requirement_title: Review of User Privileges
-  framework_mapping_notes: 'Periodic review of agent privilege assignments
-
-
-    4.1 - Permission audit and analysis (identifying overly permissive roles, RBAC tooling: rakkess, kubectl-who-can)'
+  framework_mapping_notes: "Periodic Kubernetes RBAC configuration audits supply evidence for reviewing assigned privileges. The organization defines the review frequency and reassigns or removes privileges whose need cannot be confirmed."
   control_id: SAF-K8S-0401-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: "The periodic review uses Kubernetes authorization evidence for the affected roles and corrects unnecessary grants."
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: AC-6(7)
   framework_requirement_title: Review of User Privileges
-  framework_mapping_notes: 'Periodic review of agent privilege assignments
-
-
-    4.1 - Permission audit and analysis (identifying overly permissive roles, RBAC tooling: rakkess, kubectl-who-can)'
+  framework_mapping_notes: 'A Kubernetes RBAC audit supplies authorization evidence for periodic privilege review. The organization defines the review frequency and validates each grant against current role need, then reassigns or removes privileges that are no longer needed.'
   control_id: SAF-K8S-0401-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: "The review covers the affected roles at the organization-defined frequency, validates that assigned privileges remain necessary, and corrects unnecessary grants."
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: AC-6(7)
   framework_requirement_title: Review of User Privileges
-  framework_mapping_notes: 'Periodic review of agent privilege assignments
-
-
-    4.1 - Permission audit and analysis (identifying overly permissive roles, RBAC tooling: rakkess, kubectl-who-can)'
+  framework_mapping_notes: Review of aggregate selectors, contributors and effective rules supplies Kubernetes
+    RBAC evidence for periodic privilege review. The organization also defines its cadence, roles and
+    corrective actions.
   control_id: SAF-K8S-0401-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The organization's periodic privilege review covers Kubernetes aggregate grants
+    and corrects permissions when their need cannot be confirmed.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: AC-6(7)
   framework_requirement_title: Review of User Privileges
-  framework_mapping_notes: 'Periodic review of agent privilege assignments
-
-
-    4.1 - Permission audit and analysis (identifying overly permissive roles, RBAC tooling: rakkess, kubectl-who-can)'
+  framework_mapping_notes: An operator-specific RBAC review can contribute evidence to AC-6(7) only when the organization incorporates the installed operator grants into its defined periodic privilege review
+    and corrects assignments that are not justified. The control’s baseline RBAC boundaries alone do not establish the organization-defined cadence, roles, or corrective actions.
   control_id: SAF-K8S-0401-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The organization’s defined periodic privilege review includes these operator RBAC grants, validates their continued need, and reassigns or removes unneeded access; the organization
+    defines the review cadence, roles, and corrective actions.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -15284,87 +14991,7 @@
 
 
     3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(8)
-  framework_requirement_title: Privilege Levels for Code Execution
-  framework_mapping_notes: 'Agent code execution privilege levels
-
-
-    3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(8)
-  framework_requirement_title: Privilege Levels for Code Execution
-  framework_mapping_notes: 'Agent code execution privilege levels
-
-
-    3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
   control_id: SAF-K8S-0302-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(8)
-  framework_requirement_title: Privilege Levels for Code Execution
-  framework_mapping_notes: 'Agent code execution privilege levels
-
-
-    3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
-  control_id: SAF-K8S-0302-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(8)
-  framework_requirement_title: Privilege Levels for Code Execution
-  framework_mapping_notes: 'Agent code execution privilege levels
-
-
-    3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
-  control_id: SAF-K8S-0302-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-6(8)
-  framework_requirement_title: Privilege Levels for Code Execution
-  framework_mapping_notes: 'Agent code execution privilege levels
-
-
-    3.2 - Security contexts (runAsUser, allowPrivilegeEscalation); 3.1 - Pod Security Standards (Baseline, Restricted)'
-  control_id: SAF-K8S-0302-005
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -15731,22 +15358,6 @@
 
 
     4.5 - Detect identity abuse (insider threat awareness); 7.3 - Detection of GPU resource squatting and unauthorized usage'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-2(2)
-  framework_requirement_title: Insider Threat
-  framework_mapping_notes: 'Awareness of agent misuse/insider threat vectors
-
-
-    4.5 - Detect identity abuse (insider threat awareness); 7.3 - Detection of GPU resource squatting and unauthorized usage'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: moderate
@@ -15932,86 +15543,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: AT-3
-  framework_requirement_title: Role-based Training
-  framework_mapping_notes: 'Role-specific training for agent developers/operators
-
-
-    4.1 - RBAC separation of duties (role-specific training for ML engineers, platform engineers, security teams)'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-3
-  framework_requirement_title: Role-based Training
-  framework_mapping_notes: 'Role-specific training for agent developers/operators
-
-
-    4.1 - RBAC separation of duties (role-specific training for ML engineers, platform engineers, security teams)'
-  control_id: SAF-K8S-0401-002
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-3
-  framework_requirement_title: Role-based Training
-  framework_mapping_notes: 'Role-specific training for agent developers/operators
-
-
-    4.1 - RBAC separation of duties (role-specific training for ML engineers, platform engineers, security teams)'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-3
-  framework_requirement_title: Role-based Training
-  framework_mapping_notes: 'Role-specific training for agent developers/operators
-
-
-    4.1 - RBAC separation of duties (role-specific training for ML engineers, platform engineers, security teams)'
-  control_id: SAF-K8S-0401-004
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-3
-  framework_requirement_title: Role-based Training
-  framework_mapping_notes: 'Role-specific training for agent developers/operators
-
-
-    4.1 - RBAC separation of duties (role-specific training for ML engineers, platform engineers, security teams)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: AT-3(3)
   framework_requirement_title: Practical Exercises
   framework_mapping_notes: 'Hands-on exercises for agent security roles
@@ -16067,22 +15598,6 @@
 
     10.5 - IR practical exercises; 7.3 - Chaos engineering for GPU/AI resource controls'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AT-3(3)
-  framework_requirement_title: Practical Exercises
-  framework_mapping_notes: 'Hands-on exercises for agent security roles
-
-
-    10.5 - IR practical exercises; 7.3 - Chaos engineering for GPU/AI resource controls'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -19377,80 +18892,17 @@
   framework_version: 5.2.0
   framework_requirement_id: AU-9(4)
   framework_requirement_title: Access by Subset of Privileged Users
-  framework_mapping_notes: 'Restricting who can access agent audit data
-
-
-    4.1 - Design and enforce RBAC (restricting audit log access to security team subset)'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AU-9(4)
-  framework_requirement_title: Access by Subset of Privileged Users
-  framework_mapping_notes: 'Restricting who can access agent audit data
-
-
-    4.1 - Design and enforce RBAC (restricting audit log access to security team subset)'
+  framework_mapping_notes: A Kubernetes RBAC audit can identify grants to manage Kubernetes-backed audit
+    logging and compare the holders of those grants with the approved subset of privileged users or roles.
+    Evidence of effective restrictions and the approved subset comes from the audit-logging authorization
+    controls.
   control_id: SAF-K8S-0401-002
   relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AU-9(4)
-  framework_requirement_title: Access by Subset of Privileged Users
-  framework_mapping_notes: 'Restricting who can access agent audit data
-
-
-    4.1 - Design and enforce RBAC (restricting audit log access to security team subset)'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AU-9(4)
-  framework_requirement_title: Access by Subset of Privileged Users
-  framework_mapping_notes: 'Restricting who can access agent audit data
-
-
-    4.1 - Design and enforce RBAC (restricting audit log access to security team subset)'
-  control_id: SAF-K8S-0401-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AU-9(4)
-  framework_requirement_title: Access by Subset of Privileged Users
-  framework_mapping_notes: 'Restricting who can access agent audit data
-
-
-    4.1 - Design and enforce RBAC (restricting audit log access to security team subset)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Kubernetes RBAC governs the audit-logging management functions in scope and
+    the review compares effective grants with the approved privileged subset.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -20760,22 +20212,6 @@
 
 
     6.1 - Secure container images (approved base images, usage restrictions); 9.5 - ML dependency management'
-  control_id: SAF-K8S-0601-007
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-10
-  framework_requirement_title: Software Usage Restrictions
-  framework_mapping_notes: 'Licensing/usage restrictions for agent software
-
-
-    6.1 - Secure container images (approved base images, usage restrictions); 9.5 - ML dependency management'
   control_id: SAF-K8S-0905-001
   relation_type: supports
   strength_level: strong
@@ -20987,38 +20423,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-11(2)
-  framework_requirement_title: Software Installation with Privileged Status
-  framework_mapping_notes: 'Privileged agent component installation
-
-
-    3.1 - Pod Security Standards (preventing privileged installation); 9.1 - AI operator elevated privilege management'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-11(2)
-  framework_requirement_title: Software Installation with Privileged Status
-  framework_mapping_notes: 'Privileged agent component installation
-
-
-    3.1 - Pod Security Standards (preventing privileged installation); 9.1 - AI operator elevated privilege management'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -21489,54 +20893,6 @@
 
 
     1.4 - Apply CIS benchmarks (baseline configuration); 3.2 - AI workload security context patterns as baseline'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-2
-  framework_requirement_title: Baseline Configuration
-  framework_mapping_notes: 'Agent system baseline configs
-
-
-    1.4 - Apply CIS benchmarks (baseline configuration); 3.2 - AI workload security context patterns as baseline'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-2
-  framework_requirement_title: Baseline Configuration
-  framework_mapping_notes: 'Agent system baseline configs
-
-
-    1.4 - Apply CIS benchmarks (baseline configuration); 3.2 - AI workload security context patterns as baseline'
-  control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-2
-  framework_requirement_title: Baseline Configuration
-  framework_mapping_notes: 'Agent system baseline configs
-
-
-    1.4 - Apply CIS benchmarks (baseline configuration); 3.2 - AI workload security context patterns as baseline'
   control_id: SAF-K8S-0910-026
   relation_type: direct
   strength_level: strong
@@ -21844,38 +21200,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-2(7)
-  framework_requirement_title: Configure Systems and Components for High-risk Areas
-  framework_mapping_notes: 'Hardened agent configs for sensitive deployments
-
-
-    8.4 - Confidential computing (TEE for high-sensitivity AI workloads); 3.1 - PSS Restricted profile for high-risk'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-2(7)
-  framework_requirement_title: Configure Systems and Components for High-risk Areas
-  framework_mapping_notes: 'Hardened agent configs for sensitive deployments
-
-
-    8.4 - Confidential computing (TEE for high-sensitivity AI workloads); 3.1 - PSS Restricted profile for high-risk'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -22196,22 +21520,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-3(4)
-  framework_requirement_title: Security and Privacy Representatives
-  framework_mapping_notes: 'Security review of agent config changes
-
-
-    4.1 - Separation of duties (security team representatives in change control review and approval)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -23096,60 +22404,9 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: CM-5(6)
-  framework_requirement_title: Limit Library Privileges
-  framework_mapping_notes: 'Restricting agent library/dependency access
-
-
-    3.2 - Linux capability management (drop ALL, add only required); 6.1 - Minimal images (reduced library surface)'
-  control_id: SAF-K8S-0302-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-5(6)
-  framework_requirement_title: Limit Library Privileges
-  framework_mapping_notes: 'Restricting agent library/dependency access
-
-
-    3.2 - Linux capability management (drop ALL, add only required); 6.1 - Minimal images (reduced library surface)'
-  control_id: SAF-K8S-0302-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-5(6)
-  framework_requirement_title: Limit Library Privileges
-  framework_mapping_notes: 'Restricting agent library/dependency access
-
-
-    3.2 - Linux capability management (drop ALL, add only required); 6.1 - Minimal images (reduced library surface)'
-  control_id: SAF-K8S-0302-005
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: CM-6
   framework_requirement_title: Configuration Settings
-  framework_mapping_notes: 'Secure config settings for agent systems
-
-
-    1.4 - CIS benchmark application (configuration settings baseline); 1.3 - Controller-manager pod GC threshold; 2.1 - Kubelet hardening flags'
+  framework_mapping_notes: Record approved configuration settings, applied values and authorized deviations. For this token control, evidence includes configured TokenRequest scope, workload projection, and admission of explicit legacy token Secrets.
   control_id: SAF-K8S-0103-001
   relation_type: direct
   strength_level: strong
@@ -23162,16 +22419,13 @@
   framework_version: 5.2.0
   framework_requirement_id: CM-6
   framework_requirement_title: Configuration Settings
-  framework_mapping_notes: 'Secure config settings for agent systems
-
-
-    1.4 - CIS benchmark application (configuration settings baseline); 1.3 - Controller-manager pod GC threshold; 2.1 - Kubelet hardening flags'
+  framework_mapping_notes: The effective terminated Pod threshold contributes configuration-setting evidence when the approved control-plane baseline includes a Pod retention policy. Retain the selected value, ownership and effective behavior.
   control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The approved configuration baseline includes the effective terminated Pod threshold.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -23451,32 +22705,13 @@
   framework_version: 5.2.0
   framework_requirement_id: CM-7
   framework_requirement_title: Least Functionality
-  framework_mapping_notes: 'Agents should expose minimum necessary functionality
-
-
-    6.1 - Secure container images (distroless, scratch, minimal attack surface); 2.3 - Minimal host OS; 1.3 - Profiling endpoint disablement for controller-manager and scheduler (--profiling=false)'
+  framework_mapping_notes: Restrict explicit long-lived token Secrets where the organization identifies that credential capability as unnecessary to governed workloads.
   control_id: SAF-K8S-0103-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-7
-  framework_requirement_title: Least Functionality
-  framework_mapping_notes: 'Agents should expose minimum necessary functionality
-
-
-    6.1 - Secure container images (distroless, scratch, minimal attack surface); 2.3 - Minimal host OS; 1.3 - Profiling endpoint disablement for controller-manager and scheduler (--profiling=false)'
-  control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  relation_type: supports
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The organization identifies explicit long-lived service account token Secrets as a nonessential credential capability for the governed workloads.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -23587,38 +22822,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: CM-7(2)
-  framework_requirement_title: Prevent Program Execution
-  framework_mapping_notes: 'Preventing unauthorized code execution by agents
-
-
-    2.4 - Drift detection (identifying unexpected binary execution); 3.3 - Seccomp profiles for execution control'
-  control_id: SAF-K8S-0303-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-7(3)
-  framework_requirement_title: Registration Compliance
-  framework_mapping_notes: 'Ensuring agent components are registered
-
-
-    6.1 - Registry access controls (image pull from approved/registered registries only)'
-  control_id: SAF-K8S-0601-007
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: CM-7(4)
   framework_requirement_title: Unauthorized Software -- Deny-by-exception
   framework_mapping_notes: 'Deny-by-default for agent tools/plugins
@@ -23701,16 +22904,13 @@
   framework_version: 5.2.0
   framework_requirement_id: CM-7(5)
   framework_requirement_title: Authorized Software -- Allow-by-exception
-  framework_mapping_notes: 'Allowlisting agent tools/plugins
-
-
-    6.5 - Admission control (allow-listing approved images); 6.1 - Approved base image registries'
+  framework_mapping_notes: Image admission contributes evidence for approved software in the selected Kubernetes workload path. The fixture does not establish the full execution boundary, organizational review of the allowlist or controls outside these workloads.
   control_id: SAF-K8S-0601-007
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The adopter uses the approved image list as part of a governed allow-by-exception regime and independently verifies runtime enforcement, ownership and recurring review.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -23831,54 +23031,6 @@
 
     2.2 - RuntimeClass (gVisor, Kata Containers for confined execution); 3.2 - Security contexts with limited privileges'
   control_id: SAF-K8S-0302-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-7(6)
-  framework_requirement_title: Confined Environments with Limited Privileges
-  framework_mapping_notes: 'Agent sandboxing with limited privileges
-
-
-    2.2 - RuntimeClass (gVisor, Kata Containers for confined execution); 3.2 - Security contexts with limited privileges'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-7(6)
-  framework_requirement_title: Confined Environments with Limited Privileges
-  framework_mapping_notes: 'Agent sandboxing with limited privileges
-
-
-    2.2 - RuntimeClass (gVisor, Kata Containers for confined execution); 3.2 - Security contexts with limited privileges'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-7(6)
-  framework_requirement_title: Confined Environments with Limited Privileges
-  framework_mapping_notes: 'Agent sandboxing with limited privileges
-
-
-    2.2 - RuntimeClass (gVisor, Kata Containers for confined execution); 3.2 - Security contexts with limited privileges'
-  control_id: SAF-K8S-0302-005
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -24216,38 +23368,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: CM-8(6)
-  framework_requirement_title: Assessed Configurations and Approved Deviations
-  framework_mapping_notes: 'Tracking agent config deviations
-
-
-    1.4 - CIS benchmark (exception documentation, approved deviations); 3.1 - PSA exemption management'
-  control_id: SAF-K8S-0301-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-8(6)
-  framework_requirement_title: Assessed Configurations and Approved Deviations
-  framework_mapping_notes: 'Tracking agent config deviations
-
-
-    1.4 - CIS benchmark (exception documentation, approved deviations); 3.1 - PSA exemption management'
-  control_id: SAF-K8S-0301-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: CM-8(7)
   framework_requirement_title: Centralized Repository
   framework_mapping_notes: 'Central registry of agent components
@@ -24436,22 +23556,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CM-9(1)
-  framework_requirement_title: Assignment of Responsibility
-  framework_mapping_notes: 'CM responsibility for agent systems
-
-
-    4.1 - Separation of duties (assigning configuration management responsibilities by role)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -25006,22 +24110,6 @@
 
 
     7.3 - Resource governance (GPU capacity planning, security implications of GPU cluster scaling)'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-2(2)
-  framework_requirement_title: Capacity Planning
-  framework_mapping_notes: 'Capacity planning for agent failover
-
-
-    7.3 - Resource governance (GPU capacity planning, security implications of GPU cluster scaling)'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -25135,22 +24223,6 @@
 
     9.3 - Autoscaling safety (maintaining inference availability); 7.3 - Pod disruption budgets'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-2(5)
-  framework_requirement_title: Continue Mission and Business Functions
-  framework_mapping_notes: 'Maintaining agent operations during disruption
-
-
-    9.3 - Autoscaling safety (maintaining inference availability); 7.3 - Pod disruption budgets'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -25551,22 +24623,6 @@
 
     7.3 - Chaos engineering for GPU/AI resource controls; 10.3 - IR simulated events'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-3(1)
-  framework_requirement_title: Simulated Events
-  framework_mapping_notes: 'Simulating agent system failures
-
-
-    7.3 - Chaos engineering for GPU/AI resource controls; 10.3 - IR simulated events'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -25998,22 +25054,6 @@
 
 
     7.3 - Chaos engineering (automated resilience testing for GPU/AI resource controls)'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-4(3)
-  framework_requirement_title: Automated Testing
-  framework_mapping_notes: 'Automated agent contingency testing
-
-
-    7.3 - Chaos engineering (automated resilience testing for GPU/AI resource controls)'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -26127,22 +25167,6 @@
 
     7.3 - Chaos engineering (self-challenge resilience testing for GPU/AI resource controls)'
   control_id: SAF-K8S-0703-008
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-4(5)
-  framework_requirement_title: Self-challenge
-  framework_mapping_notes: 'Self-testing agent resilience mechanisms
-
-
-    7.3 - Chaos engineering (self-challenge resilience testing for GPU/AI resource controls)'
-  control_id: SAF-K8S-0703-009
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -26398,22 +25422,6 @@
 
 
     7.3 - Priority classes (inference vs training vs notebooks priority ordering for service continuity)'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-7(3)
-  framework_requirement_title: Priority of Service
-  framework_mapping_notes: 'Service priority for agent workloads during failover
-
-
-    7.3 - Priority classes (inference vs training vs notebooks priority ordering for service continuity)'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -26432,38 +25440,6 @@
     7.3 - Priority classes (inference vs training vs notebooks priority ordering for service continuity)'
   control_id: SAF-K8S-0703-012
   relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-8(2)
-  framework_requirement_title: Single Points of Failure
-  framework_mapping_notes: 'Avoiding SPOFs applies to agent architecture
-
-
-    1.3 - HA configuration for control plane (eliminating single points of failure); 7.3 - Resource exhaustion resilience'
-  control_id: SAF-K8S-0103-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-8(2)
-  framework_requirement_title: Single Points of Failure
-  framework_mapping_notes: 'Avoiding SPOFs applies to agent architecture
-
-
-    1.3 - HA configuration for control plane (eliminating single points of failure); 7.3 - Resource exhaustion resilience'
-  control_id: SAF-K8S-0103-005
-  relation_type: supports
   strength_level: strong
   applicability: required
   applicability_condition: null
@@ -26543,22 +25519,6 @@
 
     1.3 - HA configuration for control plane (eliminating single points of failure); 7.3 - Resource exhaustion resilience'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-8(2)
-  framework_requirement_title: Single Points of Failure
-  framework_mapping_notes: 'Avoiding SPOFs applies to agent architecture
-
-
-    1.3 - HA configuration for control plane (eliminating single points of failure); 7.3 - Resource exhaustion resilience'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -27006,38 +25966,6 @@
 
 
     1.3 - HA control plane (redundant systems); 9.2 - Multi-model serving and autoscaling for redundancy'
-  control_id: SAF-K8S-0103-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-9(6)
-  framework_requirement_title: Redundant Secondary System
-  framework_mapping_notes: 'Redundant agent system for failover
-
-
-    1.3 - HA control plane (redundant systems); 9.2 - Multi-model serving and autoscaling for redundancy'
-  control_id: SAF-K8S-0103-005
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-9(6)
-  framework_requirement_title: Redundant Secondary System
-  framework_mapping_notes: 'Redundant agent system for failover
-
-
-    1.3 - HA control plane (redundant systems); 9.2 - Multi-model serving and autoscaling for redundancy'
   control_id: SAF-K8S-0103-006
   relation_type: supports
   strength_level: strong
@@ -27440,22 +26368,6 @@
     7.1 - Encryption at rest for PVs; 1.2 - etcd encryption; 4.3 - Secrets encryption at rest'
   control_id: SAF-K8S-0701-007
   relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IA-1
-  framework_requirement_title: Policy and Procedures
-  framework_mapping_notes: 'Identity/auth policy for agent systems
-
-
-    4.1 - RBAC design (identity and access policy); 4.2 - Service account and workload identity policy'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
   strength_level: strong
   applicability: required
   applicability_condition: null
@@ -28573,70 +27485,6 @@
 
     4.2 - OIDC integration (MFA for all K8s users); 9.4 - Notebook environment authentication (MFA for notebook access)'
   control_id: SAF-K8S-0904-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IA-2(5)
-  framework_requirement_title: Individual Authentication with Group Authentication
-  framework_mapping_notes: 'Individual auth within shared agent access
-
-
-    4.2 - OIDC group mappings (individual auth with group bindings); 4.1 - RBAC group-based role bindings'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IA-2(5)
-  framework_requirement_title: Individual Authentication with Group Authentication
-  framework_mapping_notes: 'Individual auth within shared agent access
-
-
-    4.2 - OIDC group mappings (individual auth with group bindings); 4.1 - RBAC group-based role bindings'
-  control_id: SAF-K8S-0401-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IA-2(5)
-  framework_requirement_title: Individual Authentication with Group Authentication
-  framework_mapping_notes: 'Individual auth within shared agent access
-
-
-    4.2 - OIDC group mappings (individual auth with group bindings); 4.1 - RBAC group-based role bindings'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IA-2(5)
-  framework_requirement_title: Individual Authentication with Group Authentication
-  framework_mapping_notes: 'Individual auth within shared agent access
-
-
-    4.2 - OIDC group mappings (individual auth with group bindings); 4.1 - RBAC group-based role bindings'
-  control_id: SAF-K8S-0401-004
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -31098,22 +29946,6 @@
 
 
     7.3 - Chaos engineering (automated IR training environments); 9.5 - Dev-to-prod environment separation'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IR-2(2)
-  framework_requirement_title: Automated Training Environments
-  framework_mapping_notes: 'Automated agent IR training environments
-
-
-    7.3 - Chaos engineering (automated IR training environments); 9.5 - Dev-to-prod environment separation'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -31323,22 +30155,6 @@
 
     7.3 - Chaos engineering (automated resilience testing); 10.3 - Automated IR plan testing'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IR-3(1)
-  framework_requirement_title: Automated Testing
-  framework_mapping_notes: 'Automated agent IR testing
-
-
-    7.3 - Chaos engineering (automated resilience testing); 10.3 - Automated IR plan testing'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -31880,22 +30696,6 @@
 
 
     10.5 - Recovery (workload recovery prioritization, continuity of operations); 7.3 - Pod disruption budgets'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IR-4(3)
-  framework_requirement_title: Continuity of Operations
-  framework_mapping_notes: 'Maintaining agent operations during incident response
-
-
-    10.5 - Recovery (workload recovery prioritization, continuity of operations); 7.3 - Pod disruption budgets'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -32073,22 +30873,6 @@
 
     4.5 - Detect identity abuse (insider threat detection); 7.3 - GPU resource squatting and unauthorized usage'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: IR-4(6)
-  framework_requirement_title: Insider Threats
-  framework_mapping_notes: 'Handling insider misuse of agent systems
-
-
-    4.5 - Detect identity abuse (insider threat detection); 7.3 - GPU resource squatting and unauthorized usage'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -32787,32 +31571,26 @@
   framework_version: 5.2.0
   framework_requirement_id: PL-10
   framework_requirement_title: Baseline Selection
-  framework_mapping_notes: 'Security baseline selection establishes minimum control requirements for agentic AI systems
-
-
-    1.4 - Apply CIS benchmarks (baseline selection for K8s clusters); 3.1 - Pod Security Standards baseline selection'
+  framework_mapping_notes: Selecting and pinning a Pod Security Standards profile supports the Kubernetes workload portion of the approved system baseline.
   control_id: SAF-K8S-0301-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The approved system baseline specifies Pod Security Standards profiles and versions as part of workload admission
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: PL-10
   framework_requirement_title: Baseline Selection
-  framework_mapping_notes: 'Security baseline selection establishes minimum control requirements for agentic AI systems
-
-
-    1.4 - Apply CIS benchmarks (baseline selection for K8s clusters); 3.1 - Pod Security Standards baseline selection'
+  framework_mapping_notes: Selecting and validating the workload admission profile during migration supports the Kubernetes portion of the approved system baseline.
   control_id: SAF-K8S-0301-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The migration selects and validates the workload admission portion of the organization-approved system baseline
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -33444,22 +32222,6 @@
 
 
     4.5 - Detect identity abuse (insider threat program); 7.3 - Detection of resource squatting and unauthorized usage'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-12
-  framework_requirement_title: Insider Threat Program
-  framework_mapping_notes: 'Insider threat applies to agentic AI where privileged operators can manipulate agent behavior
-
-
-    4.5 - Detect identity abuse (insider threat program); 7.3 - Detection of resource squatting and unauthorized usage'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: moderate
@@ -33477,86 +32239,6 @@
 
     4.5 - Detect identity abuse (insider threat program); 7.3 - Detection of resource squatting and unauthorized usage'
   control_id: SAF-K8S-0703-012
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-13
-  framework_requirement_title: Security and Privacy Workforce
-  framework_mapping_notes: 'Security workforce needs specialized skills for agentic AI security operations
-
-
-    4.1 - Separation of duties (ML engineers, platform engineers, security team workforce planning)'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-13
-  framework_requirement_title: Security and Privacy Workforce
-  framework_mapping_notes: 'Security workforce needs specialized skills for agentic AI security operations
-
-
-    4.1 - Separation of duties (ML engineers, platform engineers, security team workforce planning)'
-  control_id: SAF-K8S-0401-002
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-13
-  framework_requirement_title: Security and Privacy Workforce
-  framework_mapping_notes: 'Security workforce needs specialized skills for agentic AI security operations
-
-
-    4.1 - Separation of duties (ML engineers, platform engineers, security team workforce planning)'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-13
-  framework_requirement_title: Security and Privacy Workforce
-  framework_mapping_notes: 'Security workforce needs specialized skills for agentic AI security operations
-
-
-    4.1 - Separation of duties (ML engineers, platform engineers, security team workforce planning)'
-  control_id: SAF-K8S-0401-004
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PM-13
-  framework_requirement_title: Security and Privacy Workforce
-  framework_mapping_notes: 'Security workforce needs specialized skills for agentic AI security operations
-
-
-    4.1 - Separation of duties (ML engineers, platform engineers, security team workforce planning)'
-  control_id: SAF-K8S-0401-006
   relation_type: supports
   strength_level: moderate
   applicability: required
@@ -34657,76 +33339,12 @@
 
 
     4.1 - Design and enforce RBAC (updating role bindings on personnel transfer between teams)'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PS-5
-  framework_requirement_title: Personnel Transfer
-  framework_mapping_notes: 'Personnel transfers require updating agent system access privileges and roles
-
-
-    4.1 - Design and enforce RBAC (updating role bindings on personnel transfer between teams)'
   control_id: SAF-K8S-0401-002
   relation_type: supports
   strength_level: moderate
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PS-5
-  framework_requirement_title: Personnel Transfer
-  framework_mapping_notes: 'Personnel transfers require updating agent system access privileges and roles
-
-
-    4.1 - Design and enforce RBAC (updating role bindings on personnel transfer between teams)'
-  control_id: SAF-K8S-0401-003
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PS-5
-  framework_requirement_title: Personnel Transfer
-  framework_mapping_notes: 'Personnel transfers require updating agent system access privileges and roles
-
-
-    4.1 - Design and enforce RBAC (updating role bindings on personnel transfer between teams)'
-  control_id: SAF-K8S-0401-004
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: PS-5
-  framework_requirement_title: Personnel Transfer
-  framework_mapping_notes: 'Personnel transfers require updating agent system access privileges and roles
-
-
-    4.1 - Design and enforce RBAC (updating role bindings on personnel transfer between teams)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -35134,22 +33752,6 @@
 
     7.3 - Priority classes (impact-level prioritization: inference vs training vs development workloads)'
   control_id: SAF-K8S-0703-008
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: RA-2(1)
-  framework_requirement_title: Impact-level Prioritization
-  framework_mapping_notes: 'Impact-level prioritization helps focus security efforts on highest-risk agent systems
-
-
-    7.3 - Priority classes (impact-level prioritization: inference vs training vs development workloads)'
-  control_id: SAF-K8S-0703-009
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -36194,22 +34796,6 @@
 
 
     4.1 - Separation of duties (security and privacy representatives in development process)'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-10(7)
-  framework_requirement_title: Security and Privacy Representatives
-  framework_mapping_notes: 'Security representatives in agent development teams ensure security is addressed throughout SDLC
-
-
-    4.1 - Separation of duties (security and privacy representatives in development process)'
   control_id: SAF-K8S-0401-002
   relation_type: supports
   strength_level: moderate
@@ -36248,22 +34834,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-10(7)
-  framework_requirement_title: Security and Privacy Representatives
-  framework_mapping_notes: 'Security representatives in agent development teams ensure security is addressed throughout SDLC
-
-
-    4.1 - Separation of duties (security and privacy representatives in development process)'
-  control_id: SAF-K8S-0401-006
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -37249,54 +35819,6 @@
 
 
     6.1 - Minimal images (distroless, attack surface reduction); 3.2 - Drop ALL capabilities'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-15(5)
-  framework_requirement_title: Attack Surface Reduction
-  framework_mapping_notes: 'Attack surface reduction in agent design minimizes exposed interfaces and tool endpoints
-
-
-    6.1 - Minimal images (distroless, attack surface reduction); 3.2 - Drop ALL capabilities'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-15(5)
-  framework_requirement_title: Attack Surface Reduction
-  framework_mapping_notes: 'Attack surface reduction in agent design minimizes exposed interfaces and tool endpoints
-
-
-    6.1 - Minimal images (distroless, attack surface reduction); 3.2 - Drop ALL capabilities'
-  control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-15(5)
-  framework_requirement_title: Attack Surface Reduction
-  framework_mapping_notes: 'Attack surface reduction in agent design minimizes exposed interfaces and tool endpoints
-
-
-    6.1 - Minimal images (distroless, attack surface reduction); 3.2 - Drop ALL capabilities'
   control_id: SAF-K8S-0601-014
   relation_type: direct
   strength_level: strong
@@ -38113,22 +36635,6 @@
 
 
     7.3 - Resource governance (GPU resource allocation, quota management, cost governance)'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-2
-  framework_requirement_title: Allocation of Resources
-  framework_mapping_notes: 'Resource allocation for agentic AI security must be planned in system development
-
-
-    7.3 - Resource governance (GPU resource allocation, quota management, cost governance)'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -38514,22 +37020,6 @@
 
     7.3 - Resource exhaustion resilience (chaos engineering, cyber resiliency); 9.3 - Circuit breakers, graceful degradation'
   control_id: SAF-K8S-0703-008
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-24
-  framework_requirement_title: Design For Cyber Resiliency
-  framework_mapping_notes: 'Cyber resiliency design enables agent systems to withstand and recover from attacks
-
-
-    7.3 - Resource exhaustion resilience (chaos engineering, cyber resiliency); 9.3 - Circuit breakers, graceful degradation'
-  control_id: SAF-K8S-0703-009
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -39361,54 +37851,6 @@
 
 
     5.4 - Zero trust architecture principles; 3.4 - Cloud Native 8 secure defaults (engineering principles)'
-  control_id: SAF-K8S-0304-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8
-  framework_requirement_title: Security and Privacy Engineering Principles
-  framework_mapping_notes: 'Security engineering principles guide secure design of agentic AI architectures
-
-
-    5.4 - Zero trust architecture principles; 3.4 - Cloud Native 8 secure defaults (engineering principles)'
-  control_id: SAF-K8S-0304-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8
-  framework_requirement_title: Security and Privacy Engineering Principles
-  framework_mapping_notes: 'Security engineering principles guide secure design of agentic AI architectures
-
-
-    5.4 - Zero trust architecture principles; 3.4 - Cloud Native 8 secure defaults (engineering principles)'
-  control_id: SAF-K8S-0304-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8
-  framework_requirement_title: Security and Privacy Engineering Principles
-  framework_mapping_notes: 'Security engineering principles guide secure design of agentic AI architectures
-
-
-    5.4 - Zero trust architecture principles; 3.4 - Cloud Native 8 secure defaults (engineering principles)'
   control_id: SAF-K8S-0304-007
   relation_type: direct
   strength_level: strong
@@ -39627,38 +38069,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: SA-8(12)
-  framework_requirement_title: Hierarchical Protection
-  framework_mapping_notes: 'Hierarchical protection applies layered security controls based on agent component criticality
-
-
-    3.1 - Pod Security Standards (Privileged, Baseline, Restricted -- hierarchical protection profiles)'
-  control_id: SAF-K8S-0301-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(12)
-  framework_requirement_title: Hierarchical Protection
-  framework_mapping_notes: 'Hierarchical protection applies layered security controls based on agent component criticality
-
-
-    3.1 - Pod Security Standards (Privileged, Baseline, Restricted -- hierarchical protection profiles)'
-  control_id: SAF-K8S-0301-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: SA-8(13)
   framework_requirement_title: Minimized Security Elements
   framework_mapping_notes: 'Minimizing security-critical agent components reduces the trusted computing base
@@ -39666,54 +38076,6 @@
 
     6.1 - Minimal images; 3.2 - Drop ALL capabilities (minimized security elements and attack surface)'
   control_id: SAF-K8S-0302-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(13)
-  framework_requirement_title: Minimized Security Elements
-  framework_mapping_notes: 'Minimizing security-critical agent components reduces the trusted computing base
-
-
-    6.1 - Minimal images; 3.2 - Drop ALL capabilities (minimized security elements and attack surface)'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(13)
-  framework_requirement_title: Minimized Security Elements
-  framework_mapping_notes: 'Minimizing security-critical agent components reduces the trusted computing base
-
-
-    6.1 - Minimal images; 3.2 - Drop ALL capabilities (minimized security elements and attack surface)'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(13)
-  framework_requirement_title: Minimized Security Elements
-  framework_mapping_notes: 'Minimizing security-critical agent components reduces the trusted computing base
-
-
-    6.1 - Minimal images; 3.2 - Drop ALL capabilities (minimized security elements and attack surface)'
-  control_id: SAF-K8S-0302-005
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -39757,48 +38119,39 @@
   framework_version: 5.2.0
   framework_requirement_id: SA-8(14)
   framework_requirement_title: Least Privilege
-  framework_mapping_notes: 'Least privilege is fundamental to constraining agent permissions and tool access
-
-
-    4.1 - RBAC least-privilege design; 3.2 - runAsNonRoot, minimal capabilities for workloads'
+  framework_mapping_notes: Dropping all Linux capabilities and approving the minimum verified additions supports least privilege for scoped container processes. Retain observed effective settings and workload behavior.
   control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The Linux workload is subject to an enforced capability policy, with effective runtime evidence.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SA-8(14)
   framework_requirement_title: Least Privilege
-  framework_mapping_notes: 'Least privilege is fundamental to constraining agent permissions and tool access
-
-
-    4.1 - RBAC least-privilege design; 3.2 - runAsNonRoot, minimal capabilities for workloads'
+  framework_mapping_notes: Default denial and individually approved host namespace exceptions support limiting the namespace access granted to workloads.
   control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The organization applies least privilege to workload access to host namespaces
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SA-8(14)
   framework_requirement_title: Least Privilege
-  framework_mapping_notes: 'Least privilege is fundamental to constraining agent permissions and tool access
-
-
-    4.1 - RBAC least-privilege design; 3.2 - runAsNonRoot, minimal capabilities for workloads'
+  framework_mapping_notes: Workload-specific Linux profile restrictions and approved writable paths support least privilege for the scoped AI processes. Preserve effective settings and approved behavior evidence.
   control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The workload runs on Linux and uses a verified workload-specific profile.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -40674,48 +39027,39 @@
   framework_version: 5.2.0
   framework_requirement_id: SA-8(23)
   framework_requirement_title: Secure Defaults
-  framework_mapping_notes: 'Secure defaults ensure agents start with restrictive permissions and safe configurations
-
-
-    3.4 - Cloud Native 8 secure defaults; 4.2 - Default SA restrictions (secure defaults for K8s)'
+  framework_mapping_notes: A conservative default workload configuration with enforceable critical-workload resource budgets can support the secure defaults principle for the scoped Kubernetes component.
   control_id: SAF-K8S-0304-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The policy or default workload templates apply approved restrictive resource budgets by default for the designated workloads.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SA-8(23)
   framework_requirement_title: Secure Defaults
-  framework_mapping_notes: 'Secure defaults ensure agents start with restrictive permissions and safe configurations
-
-
-    3.4 - Cloud Native 8 secure defaults; 4.2 - Default SA restrictions (secure defaults for K8s)'
+  framework_mapping_notes: Denying unauthorized debug updates and applying the workload security standard by default supports secure defaults in the affected Kubernetes component.
   control_id: SAF-K8S-0304-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The scoped ephemeral-container restrictions apply by default to covered namespaces.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SA-8(23)
   framework_requirement_title: Secure Defaults
-  framework_mapping_notes: 'Secure defaults ensure agents start with restrictive permissions and safe configurations
-
-
-    3.4 - Cloud Native 8 secure defaults; 4.2 - Default SA restrictions (secure defaults for K8s)'
+  framework_mapping_notes: A default admission policy that denies hostPath for ordinary workloads supports the principle of restrictive default configuration.
   control_id: SAF-K8S-0304-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Host volume denial is the effective default for the Kubernetes namespaces in scope.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -40998,22 +39342,6 @@
 
 
     7.3 - GPU cost governance (EDoS prevention, spending limits, budget alerts, economic security)'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(25)
-  framework_requirement_title: Economic Security
-  framework_mapping_notes: 'Economic security prevents resource abuse and cost overruns in agent compute and API usage
-
-
-    7.3 - GPU cost governance (EDoS prevention, spending limits, budget alerts, economic security)'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -41238,39 +39566,7 @@
 
 
     4.1 - Separation of duties (human-factored security design); 9.4 - Notebook environment usable security controls'
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(27)
-  framework_requirement_title: Human Factored Security
-  framework_mapping_notes: 'Human-agent interaction design must make security decisions clear and actionable
-
-
-    4.1 - Separation of duties (human-factored security design); 9.4 - Notebook environment usable security controls'
   control_id: SAF-K8S-0401-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(27)
-  framework_requirement_title: Human Factored Security
-  framework_mapping_notes: 'Human-agent interaction design must make security decisions clear and actionable
-
-
-    4.1 - Separation of duties (human-factored security design); 9.4 - Notebook environment usable security controls'
-  control_id: SAF-K8S-0401-003
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -41399,22 +39695,6 @@
 
     6.6 - GitOps (repeatable, documented deployment procedures via Git as source of truth)'
   control_id: SAF-K8S-0606-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SA-8(3)
-  framework_requirement_title: Modularity and Layering
-  framework_mapping_notes: 'Modularity and layering in agent architectures enables isolation and independent security validation
-
-
-    5.4 - Service mesh layered security; 3.3 - Layered MAC enforcement (seccomp + AppArmor + SELinux)'
-  control_id: SAF-K8S-0303-004
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -43770,54 +42050,6 @@
 
 
     3.2 - Security contexts (no-new-privileges flag); 6.5 - Admission policies preventing automatic execution'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-18(4)
-  framework_requirement_title: Prevent Automatic Execution
-  framework_mapping_notes: 'Preventing automatic execution of agent extensions without validation blocks code injection
-
-
-    3.2 - Security contexts (no-new-privileges flag); 6.5 - Admission policies preventing automatic execution'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-18(4)
-  framework_requirement_title: Prevent Automatic Execution
-  framework_mapping_notes: 'Preventing automatic execution of agent extensions without validation blocks code injection
-
-
-    3.2 - Security contexts (no-new-privileges flag); 6.5 - Admission policies preventing automatic execution'
-  control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-18(4)
-  framework_requirement_title: Prevent Automatic Execution
-  framework_mapping_notes: 'Preventing automatic execution of agent extensions without validation blocks code injection
-
-
-    3.2 - Security contexts (no-new-privileges flag); 6.5 - Admission policies preventing automatic execution'
   control_id: SAF-K8S-0302-006
   relation_type: direct
   strength_level: strong
@@ -43917,54 +42149,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-18(5)
-  framework_requirement_title: Allow Execution Only in Confined Environments
-  framework_mapping_notes: 'Confining agent plugin execution to sandboxed environments limits compromise impact
-
-
-    2.2 - RuntimeClass (gVisor, Kata Containers for confined execution); 3.3 - Seccomp/AppArmor confinement'
-  control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-2
-  framework_requirement_title: Separation of System and User Functionality
-  framework_mapping_notes: 'Separating agent system functions from user-facing interfaces prevents privilege escalation
-
-
-    7.2 - Namespace isolation (system vs user workload separation); 1.3 - Control plane component isolation'
-  control_id: SAF-K8S-0103-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-2
-  framework_requirement_title: Separation of System and User Functionality
-  framework_mapping_notes: 'Separating agent system functions from user-facing interfaces prevents privilege escalation
-
-
-    7.2 - Namespace isolation (system vs user workload separation); 1.3 - Control plane component isolation'
-  control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -44536,22 +42720,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-27
-  framework_requirement_title: Platform-independent Applications
-  framework_mapping_notes: 'Platform-independent agent designs enable portable security across deployment environments
-
-
-    6.1 - Secure container images (platform-independent containerized applications via OCI standard)'
-  control_id: SAF-K8S-0601-007
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -45206,38 +43374,6 @@
 
 
     1.3 - Control plane component isolation; 2.2 - Sandboxed runtimes (security function isolation)'
-  control_id: SAF-K8S-0103-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-3
-  framework_requirement_title: Security Function Isolation
-  framework_mapping_notes: 'Isolating security functions in agent systems prevents compromise of authorization and audit
-
-
-    1.3 - Control plane component isolation; 2.2 - Sandboxed runtimes (security function isolation)'
-  control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-3
-  framework_requirement_title: Security Function Isolation
-  framework_mapping_notes: 'Isolating security functions in agent systems prevents compromise of authorization and audit
-
-
-    1.3 - Control plane component isolation; 2.2 - Sandboxed runtimes (security function isolation)'
   control_id: SAF-K8S-0103-006
   relation_type: direct
   strength_level: strong
@@ -45510,22 +43646,6 @@
 
 
     3.3 - Layered MAC (seccomp + AppArmor + SELinux); 5.4 - Zero trust layered security structures'
-  control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-3(5)
-  framework_requirement_title: Layered Structures
-  framework_mapping_notes: 'Layered security structures in agent architectures enable defense in depth
-
-
-    3.3 - Layered MAC (seccomp + AppArmor + SELinux); 5.4 - Zero trust layered security structures'
   control_id: SAF-K8S-0504-001
   relation_type: direct
   strength_level: strong
@@ -45687,22 +43807,6 @@
 
     7.3 - Topology-aware scheduling (changing processing locations); 9.5 - Multi-region deployment diversity'
   control_id: SAF-K8S-0703-008
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-30(3)
-  framework_requirement_title: Change Processing and Storage Locations
-  framework_mapping_notes: 'Dynamic relocation of agent processing increases adversary difficulty in targeting
-
-
-    7.3 - Topology-aware scheduling (changing processing locations); 9.5 - Multi-region deployment diversity'
-  control_id: SAF-K8S-0703-009
   relation_type: supports
   strength_level: strong
   applicability: required
@@ -46231,54 +44335,6 @@
 
     3.2 - readOnlyRootFilesystem; 9.2 - Read-only model mounts for inference servers (no writable storage)'
   control_id: SAF-K8S-0302-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-34(1)
-  framework_requirement_title: No Writable Storage
-  framework_mapping_notes: 'Read-only agent containers prevent persistent compromise through filesystem immutability
-
-
-    3.2 - readOnlyRootFilesystem; 9.2 - Read-only model mounts for inference servers (no writable storage)'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-34(1)
-  framework_requirement_title: No Writable Storage
-  framework_mapping_notes: 'Read-only agent containers prevent persistent compromise through filesystem immutability
-
-
-    3.2 - readOnlyRootFilesystem; 9.2 - Read-only model mounts for inference servers (no writable storage)'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-34(1)
-  framework_requirement_title: No Writable Storage
-  framework_mapping_notes: 'Read-only agent containers prevent persistent compromise through filesystem immutability
-
-
-    3.2 - readOnlyRootFilesystem; 9.2 - Read-only model mounts for inference servers (no writable storage)'
-  control_id: SAF-K8S-0302-005
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -47030,22 +45086,6 @@
 
 
     10.6 - Compliance and governance (operations security posture); 7.3 - GPU cost governance (protecting operational information)'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-38
-  framework_requirement_title: Operations Security
-  framework_mapping_notes: 'OPSEC for agent systems prevents adversaries from learning about security posture
-
-
-    10.6 - Compliance and governance (operations security posture); 7.3 - GPU cost governance (protecting operational information)'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -47151,48 +45191,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-39
   framework_requirement_title: Process Isolation
-  framework_mapping_notes: 'Process isolation between agents prevents cross-contamination and lateral movement
-
-
-    2.2 - Container runtime isolation (process isolation); 3.2 - Security contexts (process-level isolation); 8.1 - MIG GPU partitioning'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-39
-  framework_requirement_title: Process Isolation
-  framework_mapping_notes: 'Process isolation between agents prevents cross-contamination and lateral movement
-
-
-    2.2 - Container runtime isolation (process isolation); 3.2 - Security contexts (process-level isolation); 8.1 - MIG GPU partitioning'
+  framework_mapping_notes: Denying hostPID preserves the workload process-namespace boundary and supports isolation from host processes.
   control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-39
-  framework_requirement_title: Process Isolation
-  framework_mapping_notes: 'Process isolation between agents prevents cross-contamination and lateral movement
-
-
-    2.2 - Container runtime isolation (process isolation); 3.2 - Security contexts (process-level isolation); 8.1 - MIG GPU partitioning'
-  control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The host PID restriction contributes to the organization-defined process isolation design
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -48427,22 +46432,6 @@
 
 
     9.3 - Autoscaling safety, EDoS prevention; 7.3 - Resource exhaustion resilience (DoS protection)'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-5
-  framework_requirement_title: Denial-of-service Protection
-  framework_mapping_notes: 'DoS protection for agent endpoints and APIs prevents service disruption attacks
-
-
-    9.3 - Autoscaling safety, EDoS prevention; 7.3 - Resource exhaustion resilience (DoS protection)'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -48759,16 +46748,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-5(2)
   framework_requirement_title: Capacity, Bandwidth, and Redundancy
-  framework_mapping_notes: 'Capacity planning for agent services prevents resource exhaustion denial-of-service
-
-
-    7.3 - Resource governance (GPU capacity, bandwidth, redundancy allocation); 9.2 - Inference queue management'
+  framework_mapping_notes: 'The tested quota mechanism may support the capacity/quota element of SC-5(2) only when deployed limits are mapped to actual GPU or other system capacity and the organization has documented the flooding-denial-of-service scenario and validated that the quota limits its effects. The reference fixture uses a synthetic requested-rate resource and does not establish capacity, bandwidth, redundancy, or denial-of-service protection.'
   control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The deployed quota is mapped to actual GPU or other system capacity, and documented testing shows it limits the effects of an identified information-flooding denial-of-service scenario.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -49013,16 +46999,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-50
   framework_requirement_title: Software-enforced Separation and Policy Enforcement
-  framework_mapping_notes: 'Software-enforced separation for agent processes enforces security policy boundaries
-
-
-    3.3 - Mandatory access controls (software-enforced separation via seccomp/AppArmor/SELinux); 6.5 - Admission control'
+  framework_mapping_notes: Evidence for a reviewed and enforced workload policy can support software-enforced separation when the policy acts on a defined boundary between designated partitions. Other pathways and the complete boundary need separate verification.
   control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The workload policy mediates operations across one of the organization's defined partition boundaries.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -49157,16 +47140,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-6
   framework_requirement_title: Resource Availability
-  framework_mapping_notes: 'Resource availability controls prevent agent compute and API quota exhaustion
-
-
-    7.3 - Priority classes, resource quotas, GPU cost governance (resource availability management)'
+  framework_mapping_notes: 'The tested Kueue quota mechanism supports the organization-defined quota allocation element of SC-6 only when deployed limits are mapped to actual GPU or other system resources and the organization documents how those limits protect required resource availability. The reference fixture uses a synthetic requested-rate resource; it does not itself establish GPU allocation or availability.'
   control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The deployed quota is mapped to actual GPU or other system resources, and evidence shows that its configured allocation protects required resource availability.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -50013,38 +47993,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(21)
-  framework_requirement_title: Isolation of System Components
-  framework_mapping_notes: 'Isolating agent system components limits blast radius of compromise
-
-
-    7.2 - Namespace isolation; 1.3 - Control plane component isolation from workloads'
-  control_id: SAF-K8S-0103-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(21)
-  framework_requirement_title: Isolation of System Components
-  framework_mapping_notes: 'Isolating agent system components limits blast radius of compromise
-
-
-    7.2 - Namespace isolation; 1.3 - Control plane component isolation from workloads'
-  control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -53176,22 +51124,6 @@
 
 
     9.1 - Training fault tolerance (corrupted data detection and recovery); 7.3 - Resource exhaustion resilience'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-13
-  framework_requirement_title: Predictable Failure Prevention
-  framework_mapping_notes: 'Predictable failure prevention for agent systems ensures graceful degradation under stress
-
-
-    9.1 - Training fault tolerance (corrupted data detection and recovery); 7.3 - Resource exhaustion resilience'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -53592,22 +51524,6 @@
 
 
     10.5 - IR recovery (workload recovery prioritization); 7.3 - Pod Disruption Budgets (maintaining availability)'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-13(4)
-  framework_requirement_title: Standby Component Installation and Notification
-  framework_mapping_notes: 'Standby agent components with automated activation ensure rapid recovery
-
-
-    10.5 - IR recovery (workload recovery prioritization); 7.3 - Pod Disruption Budgets (maintaining availability)'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -53646,38 +51562,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-13(5)
-  framework_requirement_title: Failover Capability
-  framework_mapping_notes: 'Failover capability for agent systems ensures continuity during component failures
-
-
-    1.3 - HA configuration for control plane (failover); 9.1 - Training fault tolerance (failover recovery)'
-  control_id: SAF-K8S-0103-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-13(5)
-  framework_requirement_title: Failover Capability
-  framework_mapping_notes: 'Failover capability for agent systems ensures continuity during component failures
-
-
-    1.3 - HA configuration for control plane (failover); 9.1 - Training fault tolerance (failover recovery)'
-  control_id: SAF-K8S-0103-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -53832,54 +51716,6 @@
 
 
     3.2 - readOnlyRootFilesystem (non-persistent container state); 6.1 - Minimal images (ephemeral, non-persistent workloads)'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14
-  framework_requirement_title: Non-persistence
-  framework_mapping_notes: 'Non-persistent agent environments (ephemeral containers) eliminate persistent compromise
-
-
-    3.2 - readOnlyRootFilesystem (non-persistent container state); 6.1 - Minimal images (ephemeral, non-persistent workloads)'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14
-  framework_requirement_title: Non-persistence
-  framework_mapping_notes: 'Non-persistent agent environments (ephemeral containers) eliminate persistent compromise
-
-
-    3.2 - readOnlyRootFilesystem (non-persistent container state); 6.1 - Minimal images (ephemeral, non-persistent workloads)'
-  control_id: SAF-K8S-0302-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14
-  framework_requirement_title: Non-persistence
-  framework_mapping_notes: 'Non-persistent agent environments (ephemeral containers) eliminate persistent compromise
-
-
-    3.2 - readOnlyRootFilesystem (non-persistent container state); 6.1 - Minimal images (ephemeral, non-persistent workloads)'
   control_id: SAF-K8S-0601-014
   relation_type: direct
   strength_level: strong
@@ -53929,54 +51765,6 @@
 
     6.6 - GitOps (refreshing state from Git as trusted source); 6.6 - Drift detection and remediation (resync from Git)'
   control_id: SAF-K8S-0606-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14(2)
-  framework_requirement_title: Non-persistent Information
-  framework_mapping_notes: 'Non-persistent agent data reduces the window for data theft and manipulation
-
-
-    3.4 - Ephemeral storage controls (non-persistent scratch data); 9.4 - Pipeline step isolation (ephemeral intermediate data)'
-  control_id: SAF-K8S-0304-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14(2)
-  framework_requirement_title: Non-persistent Information
-  framework_mapping_notes: 'Non-persistent agent data reduces the window for data theft and manipulation
-
-
-    3.4 - Ephemeral storage controls (non-persistent scratch data); 9.4 - Pipeline step isolation (ephemeral intermediate data)'
-  control_id: SAF-K8S-0304-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-14(2)
-  framework_requirement_title: Non-persistent Information
-  framework_mapping_notes: 'Non-persistent agent data reduces the window for data theft and manipulation
-
-
-    3.4 - Ephemeral storage controls (non-persistent scratch data); 9.4 - Pipeline step isolation (ephemeral intermediate data)'
-  control_id: SAF-K8S-0304-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -54406,54 +52194,6 @@
 
     8.1 - GPU memory isolation verification; 8.5 - GPU memory scraping detection; 3.2 - Security contexts (memory protections)'
   control_id: SAF-K8S-0302-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-16
-  framework_requirement_title: Memory Protection
-  framework_mapping_notes: 'Memory protection for agent processes prevents exploitation of memory corruption vulnerabilities
-
-
-    8.1 - GPU memory isolation verification; 8.5 - GPU memory scraping detection; 3.2 - Security contexts (memory protections)'
-  control_id: SAF-K8S-0302-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-16
-  framework_requirement_title: Memory Protection
-  framework_mapping_notes: 'Memory protection for agent processes prevents exploitation of memory corruption vulnerabilities
-
-
-    8.1 - GPU memory isolation verification; 8.5 - GPU memory scraping detection; 3.2 - Security contexts (memory protections)'
-  control_id: SAF-K8S-0302-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-16
-  framework_requirement_title: Memory Protection
-  framework_mapping_notes: 'Memory protection for agent processes prevents exploitation of memory corruption vulnerabilities
-
-
-    8.1 - GPU memory isolation verification; 8.5 - GPU memory scraping detection; 3.2 - Security contexts (memory protections)'
-  control_id: SAF-K8S-0302-005
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -56771,22 +54511,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: SI-3(8)
-  framework_requirement_title: Detect Unauthorized Commands
-  framework_mapping_notes: 'Detecting unauthorized commands in agent tool invocations identifies hijacking and injection
-
-
-    2.4 - Runtime threat detection (detecting unexpected binary execution); 3.3 - Seccomp profiles (blocking unauthorized syscalls)'
-  control_id: SAF-K8S-0303-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: SI-4
   framework_requirement_title: System Monitoring
   framework_mapping_notes: Verified collection and health for selected runtime signals support documented system monitoring.
@@ -57887,70 +55611,6 @@
 
 
     4.5 - Privilege escalation detection (monitoring privileged users); 4.1 - RBAC audit (tracking privileged access)'
-  control_id: SAF-K8S-0401-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(20)
-  framework_requirement_title: Privileged Users
-  framework_mapping_notes: 'Enhanced monitoring of privileged users operating agent systems detects insider threats
-
-
-    4.5 - Privilege escalation detection (monitoring privileged users); 4.1 - RBAC audit (tracking privileged access)'
-  control_id: SAF-K8S-0401-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(20)
-  framework_requirement_title: Privileged Users
-  framework_mapping_notes: 'Enhanced monitoring of privileged users operating agent systems detects insider threats
-
-
-    4.5 - Privilege escalation detection (monitoring privileged users); 4.1 - RBAC audit (tracking privileged access)'
-  control_id: SAF-K8S-0401-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(20)
-  framework_requirement_title: Privileged Users
-  framework_mapping_notes: 'Enhanced monitoring of privileged users operating agent systems detects insider threats
-
-
-    4.5 - Privilege escalation detection (monitoring privileged users); 4.1 - RBAC audit (tracking privileged access)'
-  control_id: SAF-K8S-0401-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(20)
-  framework_requirement_title: Privileged Users
-  framework_mapping_notes: 'Enhanced monitoring of privileged users operating agent systems detects insider threats
-
-
-    4.5 - Privilege escalation detection (monitoring privileged users); 4.1 - RBAC audit (tracking privileged access)'
   control_id: SAF-K8S-0401-007
   relation_type: direct
   strength_level: strong
@@ -58812,22 +56472,6 @@
 
 
     2.4 - Detection rule development (testing detection efficacy); 7.3 - Chaos engineering for GPU controls'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(9)
-  framework_requirement_title: Testing of Monitoring Tools and Mechanisms
-  framework_mapping_notes: 'Testing monitoring tools validates detection capabilities against agent-specific threats
-
-
-    2.4 - Detection rule development (testing detection efficacy); 7.3 - Chaos engineering for GPU controls'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -59126,22 +56770,6 @@
 
 
     10.7 - Security posture management (verifying security function effectiveness); 7.3 - Chaos engineering'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-6
-  framework_requirement_title: Security and Privacy Function Verification
-  framework_mapping_notes: 'Verification of agent security functions ensures controls operate as intended
-
-
-    10.7 - Security posture management (verifying security function effectiveness); 7.3 - Chaos engineering'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -59287,22 +56915,6 @@
 
     7.3 - Chaos engineering for GPU controls (automated distributed testing); 10.7 - Continuous assessment'
   control_id: SAF-K8S-0703-008
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-6(2)
-  framework_requirement_title: Automation Support for Distributed Testing
-  framework_mapping_notes: 'Distributed testing automation verifies agent security across deployment environments
-
-
-    7.3 - Chaos engineering for GPU controls (automated distributed testing); 10.7 - Continuous assessment'
-  control_id: SAF-K8S-0703-009
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -60084,22 +57696,6 @@
 
 
     9.3 - Inference-time resource controls (multi-level timeouts per request); 7.3 - Idle GPU detection and reclamation'
-  control_id: SAF-K8S-0703-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-7(16)
-  framework_requirement_title: Time Limit on Process Execution Without Supervision
-  framework_mapping_notes: 'Time limits on unsupervised agent execution prevent runaway or compromised processes
-
-
-    9.3 - Inference-time resource controls (multi-level timeouts per request); 7.3 - Idle GPU detection and reclamation'
   control_id: SAF-K8S-0703-010
   relation_type: direct
   strength_level: strong
@@ -60165,22 +57761,6 @@
 
     9.3 - Inference-time resource controls (multi-level timeouts per request); 7.3 - Idle GPU detection and reclamation'
   control_id: SAF-K8S-0903-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-7(17)
-  framework_requirement_title: Runtime Application Self-protection
-  framework_mapping_notes: 'RASP for agent applications detects and blocks attacks during runtime execution
-
-
-    2.4 - Runtime threat detection (runtime self-protection via Falco/Tetragon/KubeArmor); 3.3 - Mandatory access controls'
-  control_id: SAF-K8S-0303-004
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -60966,22 +58546,6 @@
   applicability: required
   applicability_condition: null
   strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SR-11(1)
-  framework_requirement_title: Anti-counterfeit Training
-  framework_mapping_notes: 'Training to identify counterfeit AI models and components prevents use of malicious fakes
-
-
-    10.3 - Threat modeling (training teams to identify counterfeit/malicious components); 6.1 - AI-specific base image considerations'
-  control_id: SAF-K8S-0601-007
-  relation_type: supports
-  strength_level: moderate
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -62912,22 +60476,6 @@
 
 
     8.1 - Device plugin framework (GPU acquisition/provisioning); 6.1 - Base image selection (image acquisition strategy)'
-  control_id: SAF-K8S-0601-007
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SR-5
-  framework_requirement_title: Acquisition Strategies, Tools, and Methods
-  framework_mapping_notes: 'Acquisition strategies for AI components must address unique supply chain security needs
-
-
-    8.1 - Device plugin framework (GPU acquisition/provisioning); 6.1 - Base image selection (image acquisition strategy)'
   control_id: SAF-K8S-0601-015
   relation_type: supports
   strength_level: strong
@@ -63072,22 +60620,6 @@
 
 
     7.3 - Resource exhaustion resilience (ensuring adequate GPU/compute supply); 8.1 - GPU resource allocation'
-  control_id: SAF-K8S-0703-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SR-5(1)
-  framework_requirement_title: Adequate Supply
-  framework_mapping_notes: 'Adequate supply of AI models and tools ensures availability and prevents vendor lock-in
-
-
-    7.3 - Resource exhaustion resilience (ensuring adequate GPU/compute supply); 8.1 - GPU resource allocation'
   control_id: SAF-K8S-0703-010
   relation_type: supports
   strength_level: strong
@@ -63180,16 +60712,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SR-5(2)
   framework_requirement_title: Assessments Prior to Selection, Acceptance, Modification, or Update
-  framework_mapping_notes: 'Security assessments of AI components before selection or update prevent introducing vulnerabilities
-
-
-    6.1 - Vulnerability scanning (assessment before acceptance); 9.5 - Model promotion gates (security scan before production)'
+  framework_mapping_notes: An authenticated record and admission can gate acceptance of the assessed image digest. The security assessment, applicable lifecycle triggers and use of results require adopter evidence.
   control_id: SAF-K8S-0601-007
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
+  relation_type: partial
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The adopter performs and records a scoped security assessment of the relevant supply chain component at required selection, acceptance, modification or update decisions.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -64241,19 +61770,6 @@
   framework_requirement_id: PO.1.3
   framework_requirement_title: Communicate requirements to all third parties who will provide commercial software components to the organization for reuse.
   framework_mapping_notes: SAF-K8S supply chain controls enforce requirements on third-party components (container images, Helm charts, ML models) admitted to the cluster. SAF-K8S-0604-007 requires documented security requirements for third-party components and their communication to vendors. Admission policies, signature verification, and SBOM requirements operationalize these requirements at the infrastructure boundary.
-  control_id: SAF-K8S-0601-007
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SSDF 1.1
-  framework_code: NIST-SSDF
-  framework_name: 'NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1'
-  framework_version: '1.1'
-  framework_requirement_id: PO.1.3
-  framework_requirement_title: Communicate requirements to all third parties who will provide commercial software components to the organization for reuse.
-  framework_mapping_notes: SAF-K8S supply chain controls enforce requirements on third-party components (container images, Helm charts, ML models) admitted to the cluster. SAF-K8S-0604-007 requires documented security requirements for third-party components and their communication to vendors. Admission policies, signature verification, and SBOM requirements operationalize these requirements at the infrastructure boundary.
   control_id: SAF-K8S-0604-001
   relation_type: supports
   strength_level: strong
@@ -64279,25 +61795,13 @@
   framework_version: '1.1'
   framework_requirement_id: PO.2.1
   framework_requirement_title: Create new roles and alter responsibilities for existing roles as needed to encompass all parts of the SDLC.
-  framework_mapping_notes: SAF-K8S defines distinct roles (platform engineer, security engineer, ML engineer) with RBAC enforcement and separation of duties. While not SDLC-scoped, SAF-K8S operationalizes role separation for the infrastructure layer.
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
-  strength_level: weak
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SSDF 1.1
-  framework_code: NIST-SSDF
-  framework_name: 'NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1'
-  framework_version: '1.1'
-  framework_requirement_id: PO.2.1
-  framework_requirement_title: Create new roles and alter responsibilities for existing roles as needed to encompass all parts of the SDLC.
-  framework_mapping_notes: SAF-K8S defines distinct roles (platform engineer, security engineer, ML engineer) with RBAC enforcement and separation of duties. While not SDLC-scoped, SAF-K8S operationalizes role separation for the infrastructure layer.
+  framework_mapping_notes: Contributes cluster-operation role boundaries for ML delivery, platform, and security functions within a broader secure-development lifecycle role and responsibility scheme.
   control_id: SAF-K8S-0401-006
   relation_type: supports
   strength_level: weak
-  applicability: required
-  applicability_condition: null
+  applicability: conditional
+  applicability_condition: This Kubernetes role definition is documented as one part of a broader secure-development lifecycle role and responsibility scheme. Without that broader SDLC scope, omit this
+    mapping.
   strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SSDF 1.1
   framework_code: NIST-SSDF
@@ -64402,19 +61906,6 @@
   framework_mapping_notes: SAF-K8S enforces environment separation between development, staging, and production through namespace isolation, network policies, and distinct cluster boundaries. AI-specific controls enforce separation between training, inference, and pipeline environments.
   control_id: SAF-K8S-0905-012
   relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SSDF 1.1
-  framework_code: NIST-SSDF
-  framework_name: 'NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1'
-  framework_version: '1.1'
-  framework_requirement_id: PS.1.1
-  framework_requirement_title: Store all forms of code -- including source code, executable code, and configuration-as-code -- based on the principle of least privilege.
-  framework_mapping_notes: SAF-K8S enforces least-privilege access to container images in registries, GitOps repositories, Helm charts, and Kubernetes manifests. Registry access controls, RBAC, and repository security controls restrict who can read and modify code and configuration artifacts.
-  control_id: SAF-K8S-0401-001
-  relation_type: supports
   strength_level: strong
   applicability: required
   applicability_condition: null

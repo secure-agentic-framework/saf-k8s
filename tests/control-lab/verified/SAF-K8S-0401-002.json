@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0401-002",
-  "catalog_revision": "3f2c45b07cab1372d80dc649cce6a5d40f2000e2",
-  "catalog_sha256": "0decf495b5f1d40eeb3f160be10f54351993ceb48c799c63c547928aedf41319",
+  "catalog_revision": "56e703821e335e42eed7bc8ac1729af7a0faf0d8",
+  "catalog_sha256": "753894c1a84ad8bdfc64620a78e2d8508f564c41dcc11e336958125f42dd024b",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "6070733308e304589b4570dd25316bca0dc37cfabc9d7f9d6a16c46e45c83c9f",
-  "scope": "Replays the existing synthetic ConfigMap permission audit. A second isolated namespace tests v1.36.1 SubjectAccessReview decisions for ordinary ResourceClaim status plus the DRA binding and driver permissions. The test uses fixed synthetic principals, driver names and node-aware verbs. Production role inventory, native status request construction, node association, actual driver behavior and allocation remain separate.",
-  "cluster": "saf-lab-2520ccb2789f",
+  "scope": "Replays the synthetic ConfigMap permission audit and a scheduled self-review. A second isolated namespace tests v1.36.1 SubjectAccessReview decisions for ordinary ResourceClaim status plus the DRA binding and driver permissions. The test uses fixed synthetic principals, driver names and node-aware verbs. Production role inventory, native status request construction, node association, actual driver behavior and allocation remain separate.",
+  "cluster": "saf-lab-ad965c7ff40e",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -71,23 +71,111 @@
               "configmaps"
             ],
             "verbs": [
-              "get"
+              "get",
+              "patch"
             ]
           }
         ],
         "required_binding_matches": true,
         "unneeded_binding_matches": true,
+        "cluster_role_matches": true,
+        "cluster_role_binding_matches": true,
         "required_named_get": {
           "allowed": true,
           "denied": false,
-          "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-required-reader/saf-0401-002\" of Role \"saf-0401-002-required-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
         },
         "unneeded_named_get": {
           "allowed": true,
           "denied": false,
           "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-unneeded-reader/saf-0401-002\" of Role \"saf-0401-002-unneeded-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
         },
-        "both_bindings_present": true
+        "both_bindings_present": true,
+        "case_owned_inventory": {
+          "roles": [
+            "saf-0401-002-required-reader",
+            "saf-0401-002-unneeded-reader"
+          ],
+          "clusterroles": [
+            "saf-0401-002-cross-namespace-reader"
+          ],
+          "rolebindings": [
+            "saf-0401-002-required-reader",
+            "saf-0401-002-unneeded-reader"
+          ],
+          "clusterrolebindings": [
+            "saf-0401-002-cross-namespace-reader"
+          ]
+        },
+        "authorization_matrix_before": {
+          "required_get_home": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "required_get_review_namespace": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "unneeded_get_home": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-unneeded-reader/saf-0401-002\" of Role \"saf-0401-002-unneeded-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "unneeded_patch_home": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-unneeded-reader/saf-0401-002\" of Role \"saf-0401-002-unneeded-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "required_patch_home": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          },
+          "unbound_synthetic_get": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          }
+        }
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "A real scheduled CronJob records the current named-access gap with a valid API response",
+      "matched": true,
+      "observed": {
+        "schedule": "* * * * *",
+        "job_owner_verified": true,
+        "request_decisions": {
+          "get_configmap_saf-0401-002-required-config": true,
+          "get_configmap_saf-0401-002-unneeded-config": true
+        },
+        "finding": {
+          "owner": "saf-k8s-control-lab",
+          "due": "each scheduled run",
+          "disposition": "open: unneeded named GET is currently allowed; remove the case-owned binding"
+        }
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "A later scheduled CronJob confirms the change: required named GET allowed, unnecessary named GET denied",
+      "matched": true,
+      "observed": {
+        "change": "deleted only case-owned saf-0401-002-unneeded-reader RoleBinding",
+        "distinct_later_schedule": true,
+        "job_owner_verified": true,
+        "request_decisions": {
+          "get_configmap_saf-0401-002-required-config": true,
+          "get_configmap_saf-0401-002-unneeded-config": false
+        },
+        "finding": {
+          "owner": "saf-k8s-control-lab",
+          "due": "each scheduled run",
+          "disposition": "remediated: required named GET remains allowed and unneeded named GET is denied"
+        }
       }
     },
     {
@@ -98,7 +186,7 @@
         "required_named_get": {
           "allowed": true,
           "denied": false,
-          "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-required-reader/saf-0401-002\" of Role \"saf-0401-002-required-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
         },
         "unneeded_named_get": {
           "allowed": false,
@@ -106,22 +194,70 @@
           "reason": ""
         },
         "required_binding_remains": true,
-        "unneeded_binding_removed": true
+        "unneeded_binding_removed": true,
+        "authorization_matrix_after": {
+          "required_get_home": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "required_get_review_namespace": {
+            "allowed": true,
+            "denied": false,
+            "reason": "RBAC: allowed by ClusterRoleBinding \"saf-0401-002-cross-namespace-reader\" of ClusterRole \"saf-0401-002-cross-namespace-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+          },
+          "unneeded_get_home": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          },
+          "unneeded_patch_home": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          },
+          "required_patch_home": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          },
+          "unbound_synthetic_get": {
+            "allowed": false,
+            "denied": false,
+            "reason": ""
+          }
+        },
+        "case_owned_inventory_after": {
+          "roles": [
+            "saf-0401-002-required-reader",
+            "saf-0401-002-unneeded-reader"
+          ],
+          "clusterroles": [
+            "saf-0401-002-cross-namespace-reader"
+          ],
+          "rolebindings": [
+            "saf-0401-002-required-reader"
+          ],
+          "clusterrolebindings": [
+            "saf-0401-002-cross-namespace-reader"
+          ]
+        },
+        "review_decision": {
+          "finding": "unnecessary named ConfigMap get and patch",
+          "decision": "remove the case-owned unneeded-reader RoleBinding",
+          "retained_access": "named get on required ConfigMap in both fixture namespaces"
+        }
       }
     },
     {
       "phase": "positive",
-      "claim": "The required named ConfigMap get remains authorized after remediation",
+      "claim": "Actual named reads return the expected marker in both audited namespaces",
       "matched": true,
       "observed": {
-        "subject": "system:serviceaccount:saf-0401-002:saf-0401-002-audited-reader",
-        "namespace": "saf-0401-002",
-        "verb": "get",
-        "resource": "configmaps",
-        "name": "saf-0401-002-required-config",
-        "allowed": true,
-        "denied": false,
-        "reason": "RBAC: allowed by RoleBinding \"saf-0401-002-required-reader/saf-0401-002\" of Role \"saf-0401-002-required-reader\" to ServiceAccount \"saf-0401-002-audited-reader/saf-0401-002\""
+        "named_reads_preserved": {
+          "saf-0401-002": true,
+          "saf-0401-002-review": true
+        }
       }
     },
     {

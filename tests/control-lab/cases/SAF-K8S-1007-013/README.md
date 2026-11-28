@@ -1,62 +1,47 @@
-# SAF-K8S-1007-013 — Synthetic Kubernetes AI asset inventory
+# SAF-K8S-1007-013 — AI infrastructure asset inventory
 
-Run through the existing control-lab runner from the SAF-K8S framework checkout:
+Run from the SAF-K8S framework root on a disposable Kind cluster.
 
 ```sh
 python3 tests/control-lab/lab.py test SAF-K8S-1007-013 --docker-context desktop-linux
 ```
 
-The runner creates a disposable Kind v1.36.1 cluster with a digest-pinned node image. This case creates two synthetic namespaces, a read-only ServiceAccount Role and RoleBinding scoped to the owned namespace, five ConfigMap metadata fixtures, one unrelated ConfigMap there, and one unrelated ConfigMap in a separate namespace. The fixtures are Kubernetes metadata objects.
+The owned fixture performs native Kubernetes LIST and WATCH operations and
+publishes per-source identity, cursor, capture time, coverage and freshness.
+Separate Kubernetes subjects read sources and publish the inventory. The
+reader cannot create or patch the snapshot. The publisher may update the
+named record and is denied source enumeration or unrelated updates.
 
-The case uses `kubectl` impersonation to submit requests as the service-account identity; Kubernetes RBAC authorizes those requests against the case-owned RoleBinding. The actual API LIST selects the synthetic ownership label. It confirms that all five declared asset classes appear, while an unlabeled record does not. It then performs an actual LIST in the separate namespace and expects Kubernetes RBAC to deny it. A persistent API watch using the same identity continues from the LIST resource version, so the client can observe a new record even if its create request arrives before the watch connection opens. The case waits for and records ADDED, MODIFIED, and DELETED events, checks the synthetic revision update, and confirms through a final LIST that the deleted record is absent.
+| Source | Verified behavior |
+| --- | --- |
+| ConfigMaps, Services, PVCs, and Jobs | Watch events and relists reconcile changes and removals. A denied Job LIST produces unknown or stale status, preserves the last successful state, and clears after access is restored. |
+| Model registry | A pinned OCI registry serves two synthetic model revisions. The collector verifies returned manifest and blob digests and publishes the version change. |
+| DRA ResourceClaim | Kubernetes schedules a claim against an owned synthetic ResourceSlice. The reader verifies the exact assigned device tuple and reservation for the owned Pod, then reconciles an update and removal. |
+| Dataset catalog | An isolated HTTP service serves two versions of an inert dataset manifest. The reader validates the response ETag and content digest, then publishes the updated version and change history. |
 
-The runner stores command output in its per-run evidence directory. This case also writes `inventory-list.raw.json`, `denied-neighbor.raw.json`, and `inventory-watch.raw.json`. They contain only API-visible fixture metadata, resource versions, watch events, and the expected authorization-denial response. No Secret objects are created or read; Kubernetes credentials and tokens are not copied into case evidence.
-
-## Review of the pinned control
-
-The control requires automated, continuously updated visibility over models, datasets, ML pipelines, inference endpoints, and GPU allocations, but it does not specify the ownership marker, authoritative source for each asset class, acceptable discovery delay, completeness criteria, identity boundary, or the evidence needed to prove that the inventory is current. This case operationalizes one narrow, explicit contract: synthetic metadata is owned when it carries the fixture label; a namespaced reader can list and watch those records; changes are observable; and a separate namespace is denied.
-
-## Typed sources and inventory reconciliation
-
-The same read-only identity also lists native Service, PVC and Job objects and
-records each UID and per-kind list resource version. The separate fixture
-writer persists the initial inventory after API admission denies creation by the
-reader identity. With the watch disconnected, the fixture replaces the Job
-and changes the Service port. A fresh list repairs the durable inventory,
-preserving the unchanged PVC and Service identities and removing the former Job.
+The runner uses a fixture clock for reproducible freshness transitions. It
+retains the source records for direct comparison with the published snapshot.
+The accelerator case verifies native scheduling metadata for a synthetic
+device. Driver preparation and physical device use require hardware evidence.
+The dataset source serves metadata only.
 
 ## Verify your implementation
 
-1. List the authoritative sources, collection scopes and owner for each asset
-   class. Enumerate relevant clusters and namespaces. Link model IDs and
-   artifact digests to deployed workload releases, datasets to PVCs and
-   approved storage inventory, pipelines to their run records, and inference
-   endpoints to Services, EndpointSlices or the applicable gateway APIs.
-   Verify an actual device allocation from the authorized kubelet or driver
-   producer. A workload's GPU request describes intent.
-2. Verify the collector's effective list/watch permissions and its isolation
-   from the publisher. Keep Kubernetes object UID and scope alongside each
-   external source's identity and version. Validate representative matches
-   against source records and check duplicate names across namespaces or
-   replacement objects. Retain the collection time and per-source cursor.
-3. Observe representative additions, meaningful changes and deletions from
-   each source. Verify that an interrupted or expired watch triggers a fresh
-   list or equivalent source reconciliation. Remove obsolete entities and
-   repair references before updating publication status. Resource versions
-   are opaque; record them with their own API source.
-4. Agree freshness limits and permitted gaps per source. Collect durable
-   status for last successful observation, missed sources, stale publication
-   and ownership exceptions, and evaluate production behavior against those
-   limits. Compare a fresh source snapshot with published inventory and retain
-   the differences and any retry or alert evidence.
+1. Inventory the applicable model, dataset, pipeline, endpoint and device
+   allocation sources. Record the scope and owner of each authoritative
+   source. Match active endpoint records and routes, data identifiers and
+   digests, and device assignment or runtime evidence to the workload and
+   capture time.
+2. Exercise source changes and deletions with independently scoped read and
+   publish access. Review last-good retention, unknown and stale alerts,
+   recovery after watch expiration or relist, and the removal of deleted
+   assets. Compare the visible inventory against expected coverage.
+3. Check numeric freshness limits and cursor semantics per source. Validate
+   registry authentication and versions, dataset metadata and lineage, and
+   device assignment evidence on the adopter's applicable systems. Retain
+   the source records, snapshot revisions and gap or alert evidence.
 
-The test covers API metadata, namespace access, watch events and a typed
-relist after disconnected changes. Its PVC supplies a storage reference.
-Registry objects, storage contents, and hardware allocation require evidence
-from their actual owners and producers.
-
-## Primary references
-
-- [Kubernetes v1.36 API concepts](https://v1-36.docs.kubernetes.io/docs/reference/using-api/api-concepts/) describes LIST responses, resource versions, and watch semantics.
-- [Kubernetes RBAC reference](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) documents namespace-scoped Roles, RoleBindings, and `list`/`watch` permissions.
-- [Kind Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/) documents selecting a Kubernetes node image; the lab runner pins its v1.36.1 node image by digest.
+- [Kubernetes v1.36 API concepts](https://v1-36.docs.kubernetes.io/docs/reference/using-api/api-concepts/)
+- [Kubernetes v1.36 RBAC](https://v1-36.docs.kubernetes.io/docs/reference/access-authn-authz/rbac/)
+- [Kubernetes v1.36 Dynamic Resource Allocation](https://v1-36.docs.kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)
+- [OCI Distribution Specification v1.1.1](https://github.com/opencontainers/distribution-spec/blob/v1.1.1/spec.md)
