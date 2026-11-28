@@ -16,15 +16,18 @@ NS = "saf-test"
 SCOPE = (
     "A disposable Kubernetes v1.36.1 Kind cluster reconciles native Prometheus Operator "
     "Prometheus, ServiceMonitor, and PodMonitor resources. Namespace-scoped discovery RBAC "
-    "and selector labels limit scraping to two safe synthetic CPU workloads. Prometheus API "
-    "queries prove no samples before monitor enrollment and exact per-workload stage, measured "
-    "latency, and quality markers after enrollment. A supplementary check runs the "
-    "checksum-pinned llama.cpp b9519 CPU server with a tiny pinned model, enables its native "
-    "Prometheus exporter, and compares a fixed four-token completion with the observed "
-    "increase in its generation-token counter. The case then observes target retirement and "
-    "the absence of synthetic series under a 30-second lookback after each monitor removal. "
-    "The native llama.cpp target remains healthy. GPU/DCGM telemetry, native training signals, "
-    "production attribution, default query lookback, and durable retention have separate evidence requirements."
+    "and selector labels limit scraping to two safe synthetic CPU workload endpoints. Prometheus "
+    "queries verify no samples before enrollment and bounded training-stage, measured latency, "
+    "and quality markers from the original synthetic workloads after enrollment. A pinned llama.cpp b9519 CPU server exposes its "
+    "native Prometheus metrics; the observed generation-token counter increase matches one "
+    "fixed four-token completion. A pinned PyTorch 2.15.0+cpu training Job performs three "
+    "optimizer steps on fixed synthetic data; Prometheus scrapes its app-owned optimizer-step "
+    "counter and measured loss gauge, matched to an independent training receipt. The case also "
+    "observes retirement of the two synthetic monitor targets and their instant-query series "
+    "under a 30-second lookback while the llama.cpp target remains available. The reference records "
+    "the selected CPU producer-to-scrape paths and fixture lifecycle. GPU/DCGM and other "
+    "hardware telemetry, provider-deployed framework instrumentation, production attribution, "
+    "default query lookback, and durable retention require separate evidence."
 )
 
 BUNDLE = "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.85.0/bundle.yaml"
@@ -292,3 +295,11 @@ def run(lab):
     retirement = module_from_spec(retirement_spec)
     retirement_spec.loader.exec_module(retirement)
     retirement.run(lab)
+
+    # Run a real bounded CPU PyTorch fit after the published seven checks and
+    # monitor-retirement contract have completed.
+    training_path = Path(__file__).resolve().parent / "pytorch_training.py"
+    training_spec = spec_from_file_location("saf_1002_003_pytorch_training", training_path)
+    training = module_from_spec(training_spec)
+    training_spec.loader.exec_module(training)
+    training.run(lab, Path(__file__).resolve().parent)

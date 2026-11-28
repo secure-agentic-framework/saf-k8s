@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-1001-004",
-  "catalog_revision": "7c01031f0d3e76ec4d5c2c707b0541099a924881",
-  "catalog_sha256": "65f757846d484079842769b4cec9180fc3a96ab15a5106c821a08ca7293441b6",
+  "catalog_revision": "9a4e0da1ba354e33d663b0dfb1b46b31ab0547c7",
+  "catalog_sha256": "493dd2fccb76973d7c8b6f2f7c58473f4200b3a55539861126b63bcab5cbd2f6",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "ef6cb448b5bb3ceffff834f639b4dcc3732ef62a0d45c7659957482629f5bdc9",
-  "scope": "Two fresh, single-control-plane Kind Kubernetes v1.36.1 clusters compare the same seven measured API operations under broad and selective audit policies. The policy comparison checks finite event selection, retained write detail, and a reduction in sampled poll bytes. A third isolated cluster checks five TLS webhook event deliveries, one transient 503 retry, and native audit counters. A fourth isolated cluster makes two 400-KiB synthetic ConfigMap writes to observe the 1-MiB file-rotation threshold and exact-once retention in active and rotated files. These finite fixtures do not model sustained traffic, production capacity, retention adequacy, alert delivery, I/O pressure, real AI traffic, or cluster-wide coverage.",
-  "cluster": "saf-lab-5c4b04a082f3",
+  "scope": "Two fresh, single-control-plane Kind Kubernetes v1.36.1 clusters compare the same seven measured API operations under broad and selective audit policies. The policy comparison checks finite event selection, retained write detail, and a reduction in sampled poll bytes. A third isolated cluster checks five TLS webhook event deliveries, one transient 503 retry, and native audit counters. A fourth isolated cluster makes two 400-KiB synthetic ConfigMap writes to observe the 1-MiB file-rotation threshold and exact-once retention in active and rotated files. Four more bounded writes in that profile exercise the two-file backup cap and verify that the oldest added marker is pruned while the latest three remain once. An age-check rotation expires an old-named owned backup while the number of files stays below the counted limit. These finite fixtures do not model sustained traffic, production capacity, retention adequacy, alert delivery, I/O pressure, real AI traffic, or cluster-wide coverage.",
+  "cluster": "saf-lab-3916433c4275",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -223,8 +223,15 @@
       "claim": "The recovered attempt records no additional terminal webhook drop or rejected request",
       "matched": true,
       "observed": {
+        "webhook_error_counter_present_before_and_after": true,
         "webhook_drop_counter_unchanged": true,
-        "rejected_request_counter_unchanged": true
+        "rejected_request_counter_present_before_and_after": true,
+        "rejected_request_counter_unchanged": true,
+        "counter_presence_counterfactual": {
+          "empty_webhook_sample_maps_to_missing": true,
+          "missing_before_and_after_pair_is_rejected": true,
+          "present_equal_1_to_1_pair_is_accepted": true
+        }
       }
     },
     {
@@ -248,6 +255,36 @@
         "two_subthreshold_records_cross_limit": true,
         "output_bounded": true,
         "rotation_cluster_deleted": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The bounded audit-log backup cap prunes the oldest marker and retains the newest three records",
+      "matched": true,
+      "observed": {
+        "four_writes_succeeded": true,
+        "oldest_marker_observed_before_pruning": true,
+        "exactly_two_backups_plus_active": true,
+        "oldest_marker_pruned_by_backup_limit": true,
+        "newest_three_full_fidelity_markers_retained_once": true,
+        "all_four_records_subthreshold_and_large_enough_to_rotate": true,
+        "newest_event_in_active_file": true,
+        "bounded_output": true,
+        "backup_limit_cluster_deleted": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The audit age limit removes the old-named backup below the count threshold",
+      "matched": true,
+      "observed": {
+        "known_old_file_present_before_rotation": true,
+        "old_filename_and_recent_modification_time": true,
+        "rotation_would_not_exceed_backup_count": true,
+        "old_named_backup_absent": true,
+        "one_recent_rotation_present": true,
+        "new_marker_in_active_with_full_fidelity": true,
+        "age_limit_cluster_deleted": true
       }
     }
   ]

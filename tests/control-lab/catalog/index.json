@@ -1227,7 +1227,7 @@
     "SAF-K8S-0502-004": {
       "catalog_status": "draft",
       "domain": "D05",
-      "sha256": "f06e22c5c452b35b47b329f77be73d5507a0bfdd04d960b30efaec6d29dc09af",
+      "sha256": "2d90c7aef7f1c4fa957d3fe41fea2c7b99ce28444976946a7d5dba2af2a1463a",
       "title": "CNI plugin hardening and lifecycle management"
     },
     "SAF-K8S-0502-005": {
@@ -1239,7 +1239,7 @@
     "SAF-K8S-0502-007": {
       "catalog_status": "draft",
       "domain": "D05",
-      "sha256": "716ad6e6ae3d05a2c9f9ba5936cf649533dc5c838e966f8c40ab335873c52c62",
+      "sha256": "34ad4b6669cb546e8eb328336c831674cd4502f3d42605946f8cd9cbd978e8f6",
       "title": "Kubernetes pod IP anti-spoofing enforcement and validation"
     },
     "SAF-K8S-0502-008": {
@@ -2373,13 +2373,13 @@
     "SAF-K8S-0901-002": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "99fd8f8252893c374f47ba9d471938a06124fc31f6d216990beaf7547f310a1c",
+      "sha256": "426e83047c92042bac5fe931281b3eb814c4464330c754b46da4ec58cc5fd8d2",
       "title": "Parameter server and all-reduce security"
     },
     "SAF-K8S-0901-003": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "e6b3a8574b6f684eb897dd28253ff710f9671a03723f2eb90c4fb3b27cb8cd90",
+      "sha256": "07923dd2958dd69d6a40bc49f7f5b4c1e0764326f044a2910bbcb27624bc6e00",
       "title": "Checkpoint security"
     },
     "SAF-K8S-0901-004": {
@@ -2391,19 +2391,19 @@
     "SAF-K8S-0901-005": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "d899e712944ba3cc198d1a7e140416ffe34b3a90be72972132cae0641d09d5c5",
+      "sha256": "9eae08ccebd9ee81a587df972fae52d74f5ccd35fb4ef2be78ac06afc7353529",
       "title": "Federated learning security on Kubernetes"
     },
     "SAF-K8S-0901-006": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "5919b504460cafb2e637e6a06aa30a6cd854b08b615c6868c7643ec642ded918",
+      "sha256": "ffc3c74f9fdbee08d41b8feeb3e4dd107c97359273ca2f34d7c1f7b586f5d1f3",
       "title": "Gang scheduling security (Volcano, Kueue)"
     },
     "SAF-K8S-0901-007": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "05c37c86fb548a4aa59553ec79fc57a571ec469ec81a0f36069edfad2816fa6d",
+      "sha256": "0e56517f3e2d386d7211c41e2c93a3b8c550fbbe4f98680923405c46bdd2a13c",
       "title": "AI operator privilege management"
     },
     "SAF-K8S-0901-008": {
@@ -2451,13 +2451,13 @@
     "SAF-K8S-0902-005": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "c36ec236707e637b1485e7206dd1d844cd7595cbc60962a219af3c4def96d46d",
+      "sha256": "b3ceb9588ce1ddc0a592cd45c17e644ba265634deba23c1291f7fae1d5fb1b35",
       "title": "Multi-cluster inference routing and failover security"
     },
     "SAF-K8S-0902-006": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "b38eea1e6699b39b8978480602f6122c198a289f723e55e3864069d45cfca006",
+      "sha256": "6155cca98a59ede37aae86e21f3e999459f11930d822c70017e7c78819f3519b",
       "title": "LLM serving configuration security"
     },
     "SAF-K8S-0902-008": {
@@ -2475,7 +2475,7 @@
     "SAF-K8S-0902-010": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "d7401333ab41cf90b9a7495bfe000b5e54da079296daa31b180276eed56d926c",
+      "sha256": "4f6d21e6d2dabca0ce910222e4b3967f33a268a061ecd6b69fff493efd28926d",
       "title": "Infrastructure-layer prompt injection classification and instruction boundary enforcement"
     },
     "SAF-K8S-0902-011": {
@@ -2487,7 +2487,7 @@
     "SAF-K8S-0903-001": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "76f2e18c7c8661276bf9d15ba8367d70b2fb29206011202fce6ba0c9f512b8d3",
+      "sha256": "e2c069d8400172b6b8edb3855b91def8366e870dada22b8c4897cd38b78c0da2",
       "title": "Adversarial example defenses at the serving layer"
     },
     "SAF-K8S-0903-003": {
@@ -2643,7 +2643,7 @@
     "SAF-K8S-0905-029": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "fc55461c550647adbc15b0e311dde4b6520092e6bc54ffddc32e70cfd6c5acfe",
+      "sha256": "578655f0ef6a8c9f31a68e0168cbbe85310b0a9c6026da37f592e5420271c602",
       "title": "CUDA and GPU accelerator dependency vulnerability management"
     },
     "SAF-K8S-0905-032": {
@@ -2709,8 +2709,8 @@
     "SAF-K8S-0905-042": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "f1cd96057041cbed85d1b566e8e95bd793c7056297fa3ca41fd7865d3f50ac52",
-      "title": "CTA-2114 ML-BOM generation and lineage metadata capture"
+      "sha256": "2ba04fd0e9e769ed54650fd0b0f7b5efb96c546969aa3093548fcdf23ea49067",
+      "title": "ML-BOM generation and training lineage metadata"
     },
     "SAF-K8S-0905-043": {
       "catalog_status": "draft",
@@ -2727,7 +2727,7 @@
     "SAF-K8S-0905-045": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "d7744b79a02f9e4eb89a31c789f908c9caf212dbea2c71a91108e6898827e352",
+      "sha256": "97ec7853f5f798ab8b95fda36ba167fb1251048fbde6c9c87db203ba6d529707",
       "title": "Sandboxed external model behavioral vetting and disposition review"
     },
     "SAF-K8S-0905-046": {
@@ -2985,7 +2985,7 @@
     "SAF-K8S-0910-004": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "bf7e4c8150a2cb7e28cd74cf0f37ad760dc038b20d2c1e89fa0acf35ccd411ea",
+      "sha256": "92b4f1ee1626e29ffcc1ee1a19678aaa3a4ee84fcd7fb5943ff6934bea8a8b5e",
       "title": "Federated learning cross-cluster coordination security"
     },
     "SAF-K8S-0910-015": {
@@ -3309,7 +3309,7 @@
     "SAF-K8S-1004-001": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "60a25958522ddf82d8279295506511385ab07b87f5536369ff6ea7ea4d7d7c5c",
+      "sha256": "391ae35da16935b850306c60430eb930b52b95038492feca315e7aff5deb3119",
       "title": "ML threat taxonomy per CTA-2114 mapped to Kubernetes"
     },
     "SAF-K8S-1004-002": {
@@ -3453,13 +3453,13 @@
     "SAF-K8S-1006-001": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "c68faa9fd2537b456ea228a110dabd1c383fa739873809ffc9e068f837b7f5e5",
+      "sha256": "e00de72113465b2de7b47addf8bc3422a9920c855a988276aa739f6763bf3383",
       "title": "Regulatory compliance mapping for Kubernetes AI platforms"
     },
     "SAF-K8S-1006-004": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "8877e0aea2bbffdc28a808535c9c9920647990571e0060d3e184ab6fc9fdf3a2",
+      "sha256": "883b21287df6954a989b7ababc832df4e883b021a45a60ac28a7fcbc55a1e752",
       "title": "Automated audit readiness for Kubernetes AI platforms"
     },
     "SAF-K8S-1006-005": {
@@ -3513,7 +3513,7 @@
     "SAF-K8S-1007-007": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "4cd30960a684800bed363d14247e132b2adb54a88f1aca2e3bd035568aaa23c4",
+      "sha256": "e2c5a5ee46ed5c423303c868202158db3f119e56e16a07a106b2d549b7489ac2",
       "title": "Cluster service protection from AI training resource exhaustion"
     },
     "SAF-K8S-1007-010": {
@@ -3572,7 +3572,7 @@
     }
   },
   "path": "saf_k8s_controls.yaml",
-  "revision": "87ac0c92152c37c3433d3bc2d34b5ab29b96b92f",
-  "sha256": "fcd14a9a5a363c08dececf5478017b63713b748167151c9833c283fd0de8c62c",
+  "revision": "e4269b9042fb3a2ec11eb5ff171a1c53d5a829ff",
+  "sha256": "b2fb73602bb10c41e8c4e0650d71e296b3b60b644d16ce55ac63c343f30b05bc",
   "source": "https://github.com/secure-agentic-framework/saf-k8s"
 }

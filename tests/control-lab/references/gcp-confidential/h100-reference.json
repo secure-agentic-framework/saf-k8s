@@ -1,0 +1,50 @@
+{
+  "cloud_cleanup": {
+    "earlier_profile_verified_utc": "2026-11-28T13:12:32Z",
+    "resources_absent": [
+      "vms",
+      "disks",
+      "addresses",
+      "snapshots",
+      "subnet",
+      "network",
+      "artifact-registry",
+      "storage-bucket"
+    ],
+    "successful_profile_verified_utc": "2026-11-28T13:18:29Z"
+  },
+  "control_id": "SAF-K8S-0804-001",
+  "evidence_sha256": {
+    "policy_readback": "560b175ad6cde092bcdaac6b98c94197d7b7abb5e6b0fb89f5c684285fef499d",
+    "workload_consolidated_receipt": "ca95701a85be267edb048891c6ca1b031366405518b2d6250283a94120296fac"
+  },
+  "hardware": {
+    "accepted_token_hardware": "GCP_INTEL_TDX",
+    "cpu_tee": "Intel TDX",
+    "gpu": "NVIDIA H100",
+    "gpu_claim": "GCP_NVIDIA_H100",
+    "gpu_confidential_feature": "SPT",
+    "gpu_confidential_mode": "ON",
+    "location": "us-central1-a",
+    "provisioning_model": "SPOT",
+    "vm": "a3-highgpu-1g"
+  },
+  "observations": {
+    "corrected_cpu_claim": "GCP_INTEL_TDX",
+    "earlier_cpu_claim": "INTEL_TDX",
+    "earlier_nonmatching_cpu_claim_denied_at_sts": true,
+    "limitations": "Google's cc_mode claim concerns driver state. The reference covers one single-GPU deployment and a fixed CUDA operation."
+  },
+  "schema": "saf-gcp-confidential-gpu-reference-v1",
+  "scope": "One live confidential H100, protected resource policy, and CUDA vector addition after verification.",
+  "status": "passed",
+  "workload": {
+    "attestation_verified_at_sts": true,
+    "attested_marker_completed_utc": "2026-11-28T13:16:33.517012172Z",
+    "challenge_match": true,
+    "cuda_vector_add_completed": true,
+    "image_digest": "sha256:fb8c7c0dc48d413032a8dbd363fe6fd20d577d2e4c29b0397d5ab95d677b13f6",
+    "protected_marker_digest": "4e16fa71214e09d823498dbe88a46b8d198b8ad01f2ab5936b4fdde35b9f2b04",
+    "protected_marker_matched": true
+  }
+}

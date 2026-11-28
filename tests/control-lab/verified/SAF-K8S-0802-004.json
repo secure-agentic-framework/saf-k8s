@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0802-004",
-  "catalog_revision": "8945288e71832a9f4bd5e49ef756557440bef634",
-  "catalog_sha256": "30b4a0862d9b2e7916f9383d0076a525efe64eb83e7bfd1941001f5eeac21cc3",
+  "catalog_revision": "3aed23497f7b6e025464323cb2cd82396582d44f",
+  "catalog_sha256": "b2fb73602bb10c41e8c4e0650d71e296b3b60b644d16ce55ac63c343f30b05bc",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "164326c412a3c45dbe76e73c0e18317110ec9677d93376fff67090a91d7b8f1c",
-  "scope": "A live read-only Kubernetes Job comparing synthetic firmware and change-window records.",
-  "cluster": "saf-lab-b60896327d78",
+  "scope": "A live read-only Kubernetes Job comparing synthetic firmware and change-window records, plus a separate Job verifying detached fixture signatures. An archived Hopper check verifies the device chain, signed SPDM, and two signed reference manifests. Prometheus and Alertmanager exercise archive-only mismatch and availability routing to local fixtures. Current-device evidence and deployment monitoring remain separate.",
+  "cluster": "saf-lab-c0ad5aff0eb8",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -63,6 +63,129 @@
         "outside-window": "version-drift-alert",
         "unchanged": "unchanged",
         "unknown-integrity": "integrity-unverified"
+      }
+    },
+    {
+      "phase": "signed_observation_window",
+      "claim": "Only exact signature-valid observations are trusted before window classification",
+      "matched": true,
+      "observed": {
+        "public_key_bound": true,
+        "verification_tool_version": "OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)",
+        "observations": {
+          "changed-marker": {
+            "record": {
+              "device": "fixture-gpu-a",
+              "expected": "fixture-fw-v1",
+              "marker": "firmware-observation:fixture-fw-v1",
+              "observed": "fixture-fw-v2",
+              "observed_at": 52,
+              "record_id": "fixture-observation-1"
+            },
+            "result": "integrity-unverified",
+            "signature": "invalid"
+          },
+          "inside-window": {
+            "record": {
+              "device": "fixture-gpu-a",
+              "expected": "fixture-fw-v1",
+              "marker": "firmware-observation:fixture-fw-v2",
+              "observed": "fixture-fw-v2",
+              "observed_at": 52,
+              "record_id": "fixture-observation-1"
+            },
+            "result": "approved-change",
+            "signature": "valid"
+          },
+          "outside-window": {
+            "record": {
+              "device": "fixture-gpu-a",
+              "expected": "fixture-fw-v1",
+              "marker": "firmware-observation:fixture-fw-v2",
+              "observed": "fixture-fw-v2",
+              "observed_at": 70,
+              "record_id": "fixture-observation-2"
+            },
+            "result": "version-drift-alert",
+            "signature": "valid"
+          },
+          "unsigned": {
+            "record": {
+              "device": "fixture-gpu-a",
+              "expected": "fixture-fw-v1",
+              "marker": "firmware-observation:fixture-fw-v2",
+              "observed": "fixture-fw-v2",
+              "observed_at": 52,
+              "record_id": "fixture-observation-1"
+            },
+            "result": "integrity-unverified",
+            "signature": "absent"
+          }
+        }
+      }
+    },
+    {
+      "phase": "archived-device-measurements",
+      "claim": "The archived NVIDIA device chain and SPDM signature bind the expected transcript and measurements",
+      "matched": true,
+      "observed": {
+        "schema": "saf-nvidia-hopper-archived-spdm-v1",
+        "reference_evaluation_at_utc": "2026-11-23T00:00:00Z",
+        "device_root_sha256": "102bf659d5419614c9d8e6aecebc80454eb26b1df6a769ac720b9a690b167b48",
+        "transcript_sha256": "daf8ea2aa9adeb64d3e95fdb1adc1e7d35f27224562fb176cc04895f864b6f8c",
+        "measurement_record_sha256": "ccd646a0ba2f2fbdb91efaf5d666147b11f0012cc3021ef0d21dca00be8ede78",
+        "measurement_count": 64,
+        "driver_version": "580.159.03",
+        "certificate_revocation_evaluated": false,
+        "live_device_or_freshness_observed": false,
+        "archived_device_chain_and_signature_verified": true,
+        "signed_report_fields_match_pinned_reference": true
+      }
+    },
+    {
+      "phase": "signed-reference-comparison",
+      "claim": "The signed driver and VBIOS references match 34 active Hopper measurement entries",
+      "matched": true,
+      "observed": {
+        "signed_reference_manifests_verified": true,
+        "driver_rim_active_measurements_matched": 22,
+        "vbios_rim_active_measurements_matched": 12
+      }
+    },
+    {
+      "phase": "archived-reference-rejection",
+      "claim": "The archived checks reject changed measurements, altered signed manifests and untrusted or early certificate chains",
+      "matched": true,
+      "observed": {
+        "changed_measurement_signature_denied": true,
+        "embedded_root_without_trust_denied": true,
+        "pre_validity_chain_denied": true,
+        "altered_driver_rim_denied": true,
+        "altered_vbios_rim_denied": true,
+        "altered_measurement_values_fail_reference_comparison": true
+      }
+    },
+    {
+      "phase": "archive-firmware-alert",
+      "claim": "An approval mismatch on a verified Hopper archive reaches only the fixture reviewer",
+      "matched": true,
+      "observed": {
+        "matching_archive_quiet_with_live_receiver_proven": true,
+        "authenticated_measurement_and_transcript_unchanged": true,
+        "mismatched_baseline_observed_on_healthy_scrape": true,
+        "archive_mismatch_delivered_to_review_only": true
+      }
+    },
+    {
+      "phase": "archive-firmware-recovery",
+      "claim": "Comparison recovery and evidence availability are distinct archive outcomes",
+      "matched": true,
+      "observed": {
+        "restored_baseline_resolved_the_mismatch_notification": true,
+        "failed_collection_not_classified_as_firmware_mismatch": true,
+        "archive_availability_failure_reached_review_only": true,
+        "restored_collection_resolved_the_availability_notification": true,
+        "live_receiver_recorded_only_its_synthetic_comparator": true
       }
     }
   ]

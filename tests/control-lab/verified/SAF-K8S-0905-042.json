@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0905-042",
-  "catalog_revision": "225734322f1bf8300464676b93d785368173cc01",
-  "catalog_sha256": "447cb12ccdce0e5a4bcc9ea89ab82e06538b99fb9190e6fcd45c22d2f8af8701",
+  "catalog_revision": "fc4c65bde9a333da34ff2ecc0d9f5775d3bce2cf",
+  "catalog_sha256": "b2fb73602bb10c41e8c4e0650d71e296b3b60b644d16ce55ac63c343f30b05bc",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "f1cd96057041cbed85d1b566e8e95bd793c7056297fa3ca41fd7865d3f50ac52",
-  "scope": "One disposable Kind v1.36.1 cluster and namespace saf-test; one tokenless, restricted, single-completion Python Job trains a deterministic linear model from three fixed local synthetic records. The case captures dataset/config/model hashes, hyperparameters, trainer/runtime versions, and the actual Job/Pod/Node identity and selected Node runtime fields, then emits a schema-validated CycloneDX 1.7 ML-BOM. CTA-2114 clause-level conformance, production workflow coverage and durable storage/attachment, which the catalog scope excludes.",
-  "cluster": "saf-lab-c0477545bf6f",
+  "control_sha256": "2ba04fd0e9e769ed54650fd0b0f7b5efb96c546969aa3093548fcdf23ea49067",
+  "scope": "One disposable Kind v1.36.1 cluster and namespace saf-test; one tokenless, restricted, single-completion Python Job trains a deterministic linear model from three fixed local synthetic records. The case captures dataset/config/model hashes, hyperparameters, trainer/runtime versions, and actual Job/Pod/Node identity and selected Node runtime fields, then emits a schema-validated CycloneDX 1.7 ML-BOM. CTA-2114 Sections 5 and 8.8 inform the lineage records. SAF selects the exact fields, including Kubernetes identifiers. The fixture records its own trainer version and Python runtime. Production framework versions, data-source and infrastructure approvals, and signed attestations require separate workflow evidence.",
+  "cluster": "saf-lab-ba1009293ad7",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -50,7 +50,7 @@
     },
     {
       "phase": "green",
-      "claim": "Generated BOM records matching dataset/config/model hashes, hyperparameters, framework/runtime and infrastructure identity",
+      "claim": "Generated BOM records matching dataset/config/model hashes, hyperparameters, trainer/runtime and infrastructure identity",
       "matched": true,
       "observed": {
         "accepted": true,

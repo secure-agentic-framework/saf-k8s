@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0804-002",
-  "catalog_revision": "1e2ef018dd74faa7579db243b9d70e5ccdf6ac2e",
-  "catalog_sha256": "81517b27c716dcd2183c72168f768a6988b410901f2c97235efab4a7d56fc8d0",
+  "catalog_revision": "aec54c6b1413ffd348868adf4e363dc745714875",
+  "catalog_sha256": "b2fb73602bb10c41e8c4e0650d71e296b3b60b644d16ce55ac63c343f30b05bc",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "af70822e079a17aa12b52bfa153c927ead164076fbe8becfc2edb92f9d89d95f",
-  "scope": "Actual OpenSSL signature checking and a Kubernetes Job applying fixture binding, freshness, and reuse rules.",
-  "cluster": "saf-lab-2bfbc3fbfadd",
+  "scope": "Actual OpenSSL signature checking and Kubernetes Jobs applying fixture binding, freshness, and reuse rules, plus a synthetic role-separated verifier-result and relying-party gate. A separate Kind Job verifies two signed historical Intel TDX quotes, including Intel-signed collateral and revocation validation at a fixed capture time. Live freshness remains outside this reference.",
+  "cluster": "saf-lab-25a31b40bdbf",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -66,6 +66,89 @@
       "observed": {
         "fresh_matching_fixture_eligible": true,
         "repeated_denied": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Two named verifier Jobs independently appraise the same signed fresh fixture and contend on one atomic namespace state object",
+      "matched": true,
+      "observed": {
+        "two_distinct_verifier_service_accounts": true,
+        "same_evidence_digest": true,
+        "one_atomic_consumer": true,
+        "both_independently_read_matching_state": true,
+        "state_immutable_and_digest_bound": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The two named verifier identities can create challenge state in the fixture namespace and read its exact name. General reads and mutations are denied, and the default identity has neither grant",
+      "matched": true,
+      "observed": {
+        "scoped_permissions_match": true,
+        "default_identity_denied": true,
+        "state_creator_matches_winning_owned_job_identity": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A separate relying party accepts one live-valid signed verifier result and permits only the harmless approved marker; invalid or unavailable results leave every other marker unchanged",
+      "matched": true,
+      "observed": {
+        "distinct_owned_appraiser_and_rp_identities": true,
+        "six_signed_result_variants_created": true,
+        "approved_signed_result_bound_and_live": true,
+        "wrong_approval_audience_subject_request_expiry_and_absence_denied": true,
+        "wrong_claims_denied_with_valid_signatures_and_expiry_denied_at_time_check": true,
+        "only_approved_marker_slot_changed_to_matching_result": true,
+        "baseline_denied_then_exact_and_crossed_writes_bound_by_rbac": true,
+        "temporary_fixture_signing_secret_removed": true,
+        "writer_role_bindings_removed_after_their_phases": true
+      }
+    },
+    {
+      "phase": "archived_signature_and_chain",
+      "claim": "The historical signed TDX quote verifies under Intel's embedded root and matches its expected bindings",
+      "matched": true,
+      "observed": {
+        "historical_signature_and_pck_chain_verified": true,
+        "expected_report_and_measurement_matched": true
+      }
+    },
+    {
+      "phase": "expiry_and_binding",
+      "claim": "The TDX verifier denies an expired certificate and rejects incorrect expected bindings for the same quote",
+      "matched": true,
+      "observed": {
+        "pck_expiry_denied": true,
+        "wrong_expected_report_data_denied": true,
+        "wrong_expected_measurement_denied": true
+      }
+    },
+    {
+      "phase": "archived_tcb_policy",
+      "claim": "The archived collateral profile rejects the signed quote because the TCB has no matching level",
+      "matched": true,
+      "observed": {
+        "strict_archived_collateral_tcb_denied": true
+      }
+    },
+    {
+      "phase": "tdx-archived-collateral",
+      "claim": "A production-rooted archived TDX quote matches Intel's signed TCB, QE identity and revocation data at capture time",
+      "matched": true,
+      "observed": {
+        "strict_collateral_and_revocations_verified": true,
+        "archived_report_data_and_mrtd_match": true
+      }
+    },
+    {
+      "phase": "tdx-collateral-fail-closed",
+      "claim": "The same archived TDX quote is rejected when collateral is expired or the platform CRL is unavailable",
+      "matched": true,
+      "observed": {
+        "expired_collateral_rejected": true,
+        "missing_platform_crl_rejected": true
       }
     }
   ]

@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0901-005",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "e4269b9042fb3a2ec11eb5ff171a1c53d5a829ff",
+  "catalog_sha256": "b2fb73602bb10c41e8c4e0650d71e296b3b60b644d16ce55ac63c343f30b05bc",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "d899e712944ba3cc198d1a7e140416ffe34b3a90be72972132cae0641d09d5c5",
-  "scope": "One disposable Kind cluster on Kubernetes v1.36.1 with two synthetic participant namespaces and one case-owned local aggregation namespace. Two participant mock HTTP responders first exchange only fixed /healthz markers before NetworkPolicy, then the same ordinary health path is checked after namespace policies isolate participants and permit the approved aggregation Service. Both participants independently contact the identical aggregation ClusterIP and port. No model, training, gradient, adversarial input, real service, feed, or external target is used.",
-  "cluster": "saf-lab-e88f3c3e0e0f",
+  "control_sha256": "9eae08ccebd9ee81a587df972fae52d74f5ccd35fb4ef2be78ac06afc7353529",
+  "scope": "One disposable Kind cluster on Kubernetes v1.36.1 with two synthetic participant namespaces and one case-owned local aggregation namespace. Two participant mock HTTP responders first exchange only fixed /healthz markers before NetworkPolicy, then the same ordinary health path is checked after namespace policies isolate participants and permit the approved aggregation Service. Both participants independently contact the identical aggregation ClusterIP and port. The namespace probe uses only fixed health markers. The same disposable cluster also runs the pinned Flower SecAgg+ workflow with an exact participant egress allowlist. Two directed owned peer marker routes are checked before and after policy, and the actual authorized Flower workflow completes one equal-weight and one fixed 1-2-3-weight round in the same four Flower Pods. A separately scoped Kubernetes workload checks the exact approved receipt digest for each aggregate. The fixture uses fixed inert vectors. A distinct MP-SPDZ reference runs one bounded binary release with three enrolled Pods, an immutable reservation, and a public calibration oracle. A separate finite quantized route checks one transcript over two fixed rounds. The pinned Flower workflow then runs across two owned Kind clusters, with a TLS 1.3 relay enforcing the server and exact enrolled participant certificate identities on the Fleet stream and closing an active Fleet connection after its leaf is withdrawn. Adopted protocol parameters, trust and deployment evidence require separate verification.",
+  "cluster": "saf-lab-113424e35e07",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -141,6 +141,177 @@
         "port": 8080,
         "protocol": "TCP",
         "path": "/healthz"
+      }
+    },
+    {
+      "phase": "supplement",
+      "claim": "Flower participant peers are isolated while local listeners remain healthy",
+      "matched": true,
+      "observed": {
+        "policy_spec_exact": true,
+        "exact_flower_pod_inventory": true,
+        "participant_pod_labels_exact": true,
+        "fixed_health_sidecars_ready": true,
+        "both_peer_paths_reachable_before_policy": true,
+        "both_peer_paths_blocked_after_policy": true,
+        "both_local_peer_listeners_remain_healthy": true
+      }
+    },
+    {
+      "phase": "supplement",
+      "claim": "Pinned Flower SecAgg+ completes one fixed-vector round",
+      "matched": true,
+      "observed": {
+        "flower_cli_completed": true,
+        "pinned_flower_and_numpy_available_in_all_subprocess_parents": true,
+        "case_owned_four_pod_topology": true,
+        "protocol": true,
+        "one_round_three_client_results_no_failures": true,
+        "aggregate_matches_fixed_vector_mean": true,
+        "receipt_contains_aggregate_only_schema": true
+      }
+    },
+    {
+      "phase": "supplement",
+      "claim": "Flower SecAgg+ returns the fixed nonuniform 1-2-3 weighted aggregate",
+      "matched": true,
+      "observed": {
+        "two_round_weighted_report_present": true,
+        "second_round_and_three_clients_no_failures": true,
+        "weighted_aggregate_matches_fixed_1_2_3_mean": true,
+        "receipt_contains_aggregate_only_schema": true
+      }
+    },
+    {
+      "phase": "supplement",
+      "claim": "Independent workload identity releases only the approved Flower aggregate",
+      "matched": true,
+      "observed": {
+        "release_refused_without_approval": true,
+        "wrong_digest_refused": true,
+        "unapproved_identity_refused": true,
+        "unapproved_service_account_cannot_read_aggregate": true,
+        "release_identity_cannot_read_individual_share": true,
+        "approved_exact_result_has_only_aggregate": true,
+        "weighted_wrong_digest_refused": true,
+        "weighted_exact_digest_releases_only_aggregate": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The immutable reservation rejects a second admission for the same fixture round",
+      "matched": true,
+      "observed": {
+        "one_round_reservation": true,
+        "duplicate_denied": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Three distinct enrolled peer Pods complete a single non-restarted MPC reference round",
+      "matched": true,
+      "observed": {
+        "enrolled_peers": 3,
+        "all_completed": true,
+        "no_restarts": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The one-bit release and public calibration match the independent oracle",
+      "matched": true,
+      "observed": {
+        "agreed_noisy_outputs": 1,
+        "calibration_rows_per_peer": 32,
+        "directed_adjacency_outcome_checks": 48,
+        "maximum_likelihood_ratio": 3,
+        "epsilon_per_release": "ln(3)",
+        "delta": 0,
+        "honest_pair_agreement_checks": 6
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The quantized route reserves two fixed rounds and one vector transcript",
+      "matched": true,
+      "observed": {
+        "reservation_exact": true,
+        "duplicate_denied": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Three separately enrolled Pods complete one quantized two-round MPC transcript",
+      "matched": true,
+      "observed": {
+        "distinct_pods": 3,
+        "all_completed": true,
+        "no_restarts_or_retries": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The quantized calibration, budget oracle and one-vector MPC logs match",
+      "matched": true,
+      "observed": {
+        "calibration_rows_per_party": 1024,
+        "directed_scalar_adjacency_outcome_checks": 2304,
+        "maximum_scalar_likelihood_ratio": 9,
+        "distinct_honest_interval_checks_per_scalar": 72,
+        "fixed_input_examples": 18,
+        "fixed_rounds": 2,
+        "fixed_coordinates": 2,
+        "bits_per_participant": 8,
+        "vector_transcripts_observed": 1,
+        "maximum_participant_transcript_likelihood_ratio": 6561,
+        "participant_level_epsilon": "8*ln(3)",
+        "delta": 0,
+        "scope": "finite quantized update vector; no record-level or production dataset claim",
+        "release_reservation": "immutable-case-owned-record",
+        "production_enforcement_claimed": false,
+        "mpc_release": "MP-SPDZ v0.4.4",
+        "backend": "malicious-rep-bin-party.x",
+        "namespace_scoped_transport": true
+      }
+    },
+    {
+      "phase": "cross-cluster-enrollment",
+      "claim": "The Fleet gateway authenticates the server and admitted participant leaves",
+      "matched": true,
+      "observed": {
+        "enrolled_leaf_and_expected_server_establish_the_same_route": true,
+        "missing_client_certificate_rejected_before_admission": true,
+        "trusted_unassigned_leaf_rejected_before_flower": true,
+        "wrong_server_identity_rejected": true,
+        "gateway_tls_required_missing_client_certificate": true,
+        "gateway_observed_trusted_unassigned_client": true
+      }
+    },
+    {
+      "phase": "cross-cluster-participant-retirement",
+      "claim": "Withdrawing one enrolled leaf closes its existing Fleet connection and denies reconnection",
+      "matched": true,
+      "observed": {
+        "enrolled_leaf_previously_reached_actual_fleet_http2": true,
+        "only_retired_participant_removed_from_roster": true,
+        "gateway_observed_the_projected_roster": true,
+        "existing_fleet_connection_closed": true,
+        "same_ca_valid_leaf_could_not_reopen_fleet": true,
+        "unaffected_leaf_still_reaches_actual_fleet_http2": true,
+        "gateway_pod_and_containers_were_not_restarted": true
+      }
+    },
+    {
+      "phase": "cross-cluster-secagg",
+      "claim": "Three authenticated Fleet streams run both pinned Flower rounds across two Kind clusters",
+      "matched": true,
+      "observed": {
+        "aggregator_and_three_participants_in_distinct_clusters": true,
+        "each_enrolled_leaf_forwarded_both_directions_of_live_fleet_stream": true,
+        "flower_cli_completed": true,
+        "three_participant_equal_round_matches_only_aggregate": true,
+        "three_participant_weighted_round_matches_only_aggregate": true,
+        "secondary_kind_cluster_deleted": true
       }
     }
   ]

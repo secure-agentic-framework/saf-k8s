@@ -3,7 +3,9 @@
 import json
 import time
 
-SCOPE = "Actual Kubernetes RBAC release and revocation driven by modeled attestation decisions; no keys or secrets are released."
+SCOPE = ("Actual Kubernetes marker access and revocation, signed synthetic result checks and recipient-bound ciphertext "
+         "release, plus two AWS Nitro documents authenticated at their archived issuance times. The current fixture "
+         "grant requires fresh evidence and denies both archived documents. Live enclave and KMS evidence remain open.")
 NS = "saf-test"
 RBAC = "rbac.authorization.k8s.io"
 TARGET = "fixture-release-marker"
@@ -90,3 +92,27 @@ def run(lab):
     (lab.evidence / "sensitive-release-observations.json").write_text(json.dumps({
         "modeled_attestation": True, "prior_target_unavailable": still_denied, "public_marker_released": received,
         "unrelated_reads_denied": narrow, "later_read_denied": after, "real_key_release_tested": False}, indent=2) + "\n")
+
+    # Additive software-only recipient binding witness; original checks above are unchanged.
+    import importlib.util as _importlib_util
+    from pathlib import Path as _Path
+    _recipient_spec = _importlib_util.spec_from_file_location(
+        "recipient_release", _Path(__file__).with_name("recipient_release.py"))
+    _recipient_release = _importlib_util.module_from_spec(_recipient_spec)
+    _recipient_spec.loader.exec_module(_recipient_release)
+    _recipient_release.run(lab)
+
+    _signed_spec = _importlib_util.spec_from_file_location(
+        "saf_0804_005_signed_release", _Path(__file__).with_name("signed_release.py"))
+    if _signed_spec is None or _signed_spec.loader is None:
+        lab.block("Could not load the bounded signed-result release witness")
+    _signed_release = _importlib_util.module_from_spec(_signed_spec)
+    _signed_spec.loader.exec_module(_signed_release)
+    _signed_release.run(lab)
+
+
+    _nitro_spec = _importlib_util.spec_from_file_location(
+        "saf_0804_005_nitro_archive", _Path(__file__).with_name("nitro_archive.py"))
+    _nitro_archive = _importlib_util.module_from_spec(_nitro_spec)
+    _nitro_spec.loader.exec_module(_nitro_archive)
+    _nitro_archive.run(lab, grant, see_decision, principal, WORKLOAD, TARGET, ROLE)

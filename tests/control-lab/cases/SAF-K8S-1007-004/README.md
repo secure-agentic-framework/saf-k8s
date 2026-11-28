@@ -18,7 +18,7 @@ Raw API snapshots and assessment inputs are written to the run evidence director
 
 Demonstrated in this fixture: API-visible posture snapshots; drift detection for one Namespace's Pod Security Admission labels, one NetworkPolicy, and one namespaced Role; desired-state recovery by reapplying owned manifests; digest-pinned mock workload identity; exact synthetic advisory/component matching and a near miss; and exclusion of an out-of-scope fixture neighboring object from the fixture's fingerprint.
 
-Not demonstrated: complete CIS Kubernetes Benchmark coverage or a kube-bench scan; functional packet filtering (Kind's default networking does not establish NetworkPolicy enforcement); deployed image or scanner coverage; real advisory authenticity, freshness, ingestion, or vulnerability exposure; NVIDIA GPU/CUDA bulletin correlation; managed Kubernetes settings; webhook, OPA, or Kyverno configuration monitoring; ClusterRole/Binding and ServiceAccount-token monitoring; continuous scheduling, near-real-time alert delivery, remediation approval, or production dashboard behavior. The fixture provides no evidence for those claims in the pinned control.
+Not demonstrated: complete CIS Kubernetes Benchmark coverage or a kube-bench scan; functional packet filtering (Kind's default networking does not establish NetworkPolicy enforcement); deployed image or scanner coverage; real advisory authenticity, freshness, ingestion, or vulnerability exposure; NVIDIA GPU/CUDA bulletin correlation; managed Kubernetes settings; webhook, OPA, or Kyverno configuration monitoring; ClusterRole/Binding and ServiceAccount-token monitoring; continuous scheduling, production or external alert delivery, remediation approval, or production dashboard behavior. The fixture provides no evidence for those claims in the pinned control.
 
 The control's statement about systematic lifecycle monitoring is testable only for this finite synthetic resource scope. A successful case would support the narrow implementation behavior above, not prove organization-wide continuous security posture management.
 
@@ -67,7 +67,7 @@ each to the resource version returned by its API write.
 
 The test uses one finite stream and a projected ServiceAccount token. The
 receipt preserves resource identities, rule changes and dispositions. Watch
-reconnect, alert delivery, broader enrolled resources and production coverage
+reconnect, production alert delivery, broader enrolled resources and production coverage
 require separate evidence. [Kubernetes API watch](https://v1-36.docs.kubernetes.io/docs/reference/using-api/api-concepts/#efficient-detection-of-changes)
 
 ## Native NetworkPolicy posture watch
@@ -82,12 +82,39 @@ restore the same fixture policy. An independent GET sees the restored policy
 before the observer resumes. The second stream starts from the saved resource
 version and must report both intervening revisions in order, including the
 transient drift the GET cannot show. The case records both streams, the exact
-API writes and the resume-gate timing. This uses retained watch history and
-does not exercise recovery from expired versions or policy packet enforcement.
+API writes and the resume-gate timing. This exercises retained watch history. A separate isolated Kind profile disables only the NetworkPolicy watch cache and uses a bounded compaction interval to produce and observe a real expired-version response, then verifies fresh-list recovery under the same scoped watcher identity. Neither profile exercises policy packet enforcement.
 Three independent API writes apply a metadata-only change, a controlled ingress
 widening, and exact spec restoration. The receipt retains each write response,
 UID, resourceVersion, generation, managed-field timestamps where present, and
 watch-event receive timestamps. It compares the ordered events with those exact
 write revisions. The test makes no connectivity probes and establishes no CNI
-packet enforcement, continuous monitoring service, alert delivery, or production
+packet enforcement, continuous monitoring service, durable or external alert delivery, or production
 coverage.
+
+## API-side regression alert events
+
+The case uses a narrow `events.k8s.io/v1` sink to the existing authenticated
+NetworkPolicy watcher. Its namespaced Role retains the selected-policy list/watch
+permission and adds only `create` for Events in the owned fixture namespace. The
+watcher creates one `Warning` Event for each actual `drift` transition, including a
+drift observed after reconnect; metadata-only and recovery transitions emit none.
+The runner independently lists the persisted case-labeled Events and requires their
+source resourceVersion annotations to equal exactly the two drift write revisions.
+
+Each Event's `regarding` identifies the exact NetworkPolicy UID/name/namespace. Its
+`reportingInstance` is the watch Pod UID; the existing Job owner-reference and
+ServiceAccount checks bind that Pod to the case observer. A neighbor-namespace create
+attempt must receive 403, and the named probe Event must remain absent there. Notes are
+fixed safe text and contain no policy rules. This disposable namespace is the only
+write scope for the observer's Event permission.
+
+Kubernetes Events have limited retention and are best-effort supplemental data. This
+proves an API-side sink in the fixture only; persistent alert transport, SIEM delivery,
+monitoring cadence, triage, and approved remediation remain adopter evidence.
+
+
+## Expired NetworkPolicy watch recovery
+
+A second, separately owned Kind v1.36.1 profile preserves the original profile's default cache and compaction settings. In the isolated recovery profile, the API server disables only the `networkpolicies.networking.k8s.io` watch cache and uses a bounded 15-second etcd compaction interval. One authenticated observer captures a collection resourceVersion, holds it while the case makes two bounded changes to its exact owned policy, and then sends one watch request from that stale version. The proof requires an observed Kubernetes 410 Expired status and an exact-name fresh LIST with the same UID and baseline spec, and a resumed watch under the same Pod and ServiceAccount identity. Two subsequent controlled writes must match the resumed event sequence by UID, resourceVersion, generation, and spec. The API can deliver the status in an ERROR event within an HTTP 200 watch stream. The raw evidence records both the HTTP status and the Kubernetes Status code, together with the API-server arguments.
+
+This is a finite disposable-cluster client lifecycle proof. The short compaction interval is specific to the isolated profile; it does not establish production retention settings, broad watcher coverage, CNI packet enforcement, continuous monitoring, or downstream alert delivery. The API and component documentation describe the watch and compaction behavior.

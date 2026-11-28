@@ -58,19 +58,21 @@ and managed-cluster behavior.
 
 - [Kubernetes v1.36 ResourceQuota](https://v1-36.docs.kubernetes.io/docs/concepts/policy/resource-quotas/)
 - [Kubernetes v1.36 RBAC authorization](https://v1-36.docs.kubernetes.io/docs/reference/access-authn-authz/rbac/)
-- [Kueue v0.20.7 installation and supported Kubernetes versions](https://kueue.sigs.k8s.io/docs/getting-started/installation/)
-- [Kueue ClusterQueue](https://kueue.sigs.k8s.io/docs/concepts/cluster_queue/)
-- [Kueue LocalQueue](https://kueue.sigs.k8s.io/docs/concepts/local_queue/)
-- [Kueue workload admission](https://kueue.sigs.k8s.io/v0.20/docs/concepts/admission/)
-- [Kueue all-or-nothing scheduling](https://kueue.sigs.k8s.io/docs/concepts/all_or_nothing/)
-- [Volcano v1.15 Queue resource management](https://volcano.sh/docs/v1.15.0/keyfeatures/queueresourcemanagement/)
-- [Volcano Queue](https://volcano.sh/docs/concepts/queue/)
-- [Volcano scheduler actions](https://volcano.sh/docs/scheduler/actions/)
+- [Kueue v0.17.7 installation and Kubernetes prerequisite](https://kueue.sigs.k8s.io/v0.17/docs/installation/)
+- [Kueue v0.17 ClusterQueue](https://kueue.sigs.k8s.io/v0.17/docs/concepts/cluster_queue/)
+- [Kueue v0.17 LocalQueue](https://kueue.sigs.k8s.io/v0.17/docs/concepts/local_queue/)
+- [Kueue v0.17 workload admission](https://kueue.sigs.k8s.io/v0.17/docs/concepts/admission/)
+- [Kueue v0.17 all-or-nothing scheduling](https://kueue.sigs.k8s.io/v0.17/docs/concepts/all_or_nothing/)
+- [Volcano v1.16 Queue resource management](https://volcano.sh/docs/v1.16.0/keyfeatures/queueresourcemanagement/)
+- [Volcano v1.16 Queue](https://volcano.sh/docs/v1.16.0/concepts/queue/)
+- [Volcano v1.16 scheduler actions](https://volcano.sh/docs/v1.16.0/scheduler/actions/)
+- [Volcano v1.16 VolcanoJob and priorityClassName](https://volcano.sh/docs/v1.16.0/concepts/volcanojob/)
+- [Kubernetes v1.36 ValidatingAdmissionPolicy](https://v1-36.docs.kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/)
 
 ## Bounded Kueue fair-sharing and FIFO observations
 
-This scratch extension preserves the published case's 21 checks and adds a
-separate CPU-only comparison on pinned Kueue v0.17.7. The AFS fixture compares
+The published case includes the base namespace checks and separate CPU-only
+comparisons on pinned Kueue v0.17.7. The AFS fixture compares
 equal-priority, equal-input pending Workloads after releasing a 100m holder and
 observes the newer lower-use Workload first. An independent ClusterQueue sets
 `admissionMode: NoAdmissionFairSharing` with `StrictFIFO`. It observes the exact
@@ -79,9 +81,10 @@ from the peer queue; before release it rechecks equal live priorities and
 seed-matched candidate inputs. It then observes the older candidate admitted
 first and the younger candidate admitted after the older reservation is
 released. Exact API objects, queue accounting, quantities and timestamps are
-retained in raw evidence; normalized booleans feed the receipt. This is a
-bounded single-selection CPU observation, not evidence for GPU resources,
-production demand behavior, preemption, Volcano, or managed clusters.
+retained in raw evidence; normalized booleans feed the receipt. These are
+bounded single-selection CPU observations, not evidence for GPU resources,
+sustained fairness under representative demand, Volcano fair-share, or managed
+cluster configuration.
 
 The existing indexed readiness-timeout fixture also records its exact Job and
 Workload UIDs and raw `status.requeueState` before foreground deletion. It waits
@@ -139,8 +142,8 @@ older peer after the first reservation is released. Exact Workload and Job
 identities and queue accounting are retained in the raw evidence.
 
 This exercises the enabled mode for one controlled CPU workload profile. The
-mode-off FIFO comparator, Volcano, GPU and adopted fairness remain separate
-verification work.
+paired mode-off comparison is a separate CPU-only FIFO check. Neither one
+establishes fairness under representative sustained demand or for GPU queues.
 
 [Kueue Admission Fair Sharing](https://kueue.sigs.k8s.io/v0.17/docs/concepts/admission_fair_sharing/)
 
@@ -155,7 +158,7 @@ reserved by either contender before release.
 
 ## Bounded within-queue preemption and recovery
 
-The additive scratch extension creates a separate CPU-only Kueue v0.17.7
+The published case creates a separate CPU-only Kueue v0.17.7
 ClusterQueue with `withinClusterQueue: LowerPriority`, no cohort, and 100m
 nominal CPU quota. It observes an admitted 100m victim with its exact
 Job-owned Ready Pod, then creates a same-queue 100m preemptor whose live
@@ -207,3 +210,31 @@ observations. Per-queue pending-only intake enforcement needs evidence from
 its configured admission mechanism.
 
 - [Kubernetes v1.36 object-count quota](https://v1-36.docs.kubernetes.io/docs/concepts/policy/resource-quotas/#object-count-quota)
+
+## Published Volcano tenant priority selection policy
+
+The published 52-check case includes one case-scoped ValidatingAdmissionPolicy
+with `failurePolicy: Fail`. It permits the tenant's approved normal-priority
+VolcanoJob and denies its two reserved-priority selections: the Job-level class
+and the task-template override. Independent reads confirm both refused Jobs
+are absent and the approved Job UID remains present. This checks admission of
+fixed benign requests; it does not run a high-priority workload or establish
+production policy ownership, managed-cluster admission coverage, Volcano
+fair-share, or Volcano preemption.
+
+## Accounting-only extended-resource quota and LimitRange comparison
+
+The added case uses a synthetic qualified resource key,
+`saf.example/lab-accelerator`, only in Kubernetes API server-side dry-run
+requests. The same 1-unit Pod request is accepted before a namespace
+ResourceQuota exists and refused after `requests.saf.example/lab-accelerator`
+is set to zero. A CPU/memory-only dry-run remains admissible under that quota.
+A separate LimitRange then rejects a synthetic 200m per-container CPU request
+under a 100m maximum. No Pod persists and no device plugin, accelerator
+resource, allocation, or hardware behavior is installed or simulated. These
+checks demonstrate the distinct admission accounting surfaces only; actual GPU
+quotas and allocation remain adopter evidence. This scratch candidate adds five
+checks to the published 52-check base and is not paired runtime evidence.
+
+- [Kubernetes v1.36 ResourceQuota for extended resources](https://v1-36.docs.kubernetes.io/docs/concepts/policy/resource-quotas/#quota-for-extended-resources)
+- [Kubernetes v1.36 LimitRange](https://v1-36.docs.kubernetes.io/docs/concepts/policy/limit-range/)

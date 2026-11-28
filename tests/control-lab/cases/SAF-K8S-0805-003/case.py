@@ -3,7 +3,10 @@
 import json
 import time
 
-SCOPE = "Real Kubernetes RBAC and admission over inert incident decision records; the test performs no response action."
+SCOPE = ("Four checks exercise native authorization and an inert response over synthetic records. An additive fifth "
+         "check binds two retained historical T4 framebuffer observations to an immutable hold and confirms the "
+         "case reviewer cannot escalate an approved known-good workload without corroboration. No GPU, node, "
+         "or production workload action is performed; historical freshness and incident attribution are not claimed. The two added A100 admission checks use inert records on Kind.")
 API = "admissionregistration.k8s.io/v1"
 RBAC = "rbac.authorization.k8s.io"
 NAME = "fixture-incident-review"
@@ -93,3 +96,24 @@ def run(lab):
     (lab.evidence / "accelerator-triage-observations.json").write_text(json.dumps({
         "decisions": stored, "hardware_or_attack_tested": False, "disruptive_action_performed": False,
     }, indent=2) + "\n")
+
+    # Add one inert native response-action check after the original three checks.
+    import importlib.util as _importlib_util
+    from pathlib import Path as _Path
+    _response_spec = _importlib_util.spec_from_file_location(
+        "response_action", _Path(__file__).with_name("response_action.py"))
+    _response_action = _importlib_util.module_from_spec(_response_spec)
+    _response_spec.loader.exec_module(_response_action)
+    _response_action.run(lab)
+
+    _history_spec = _importlib_util.spec_from_file_location(
+        "historical_hold", _Path(__file__).with_name("historical_hold.py"))
+    _historical_hold = _importlib_util.module_from_spec(_history_spec)
+    _history_spec.loader.exec_module(_historical_hold)
+    _historical_hold.run(lab)
+
+    _a100_spec = _importlib_util.spec_from_file_location(
+        "a100_admission_replay", _Path(__file__).with_name("a100_admission_replay.py"))
+    _a100_admission = _importlib_util.module_from_spec(_a100_spec)
+    _a100_spec.loader.exec_module(_a100_admission)
+    _a100_admission.run(lab)

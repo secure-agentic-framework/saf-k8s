@@ -36,4 +36,36 @@ The existing fixture continues to demonstrate quarantine and enrichment.
 Verify the deployed source inventory, subscription cadence, delivery and
 analyst workflow using evidence from the adopter’s environment.
 
+## Bounded local recovery counterfactual
+
+The recovery check uses the case-owned HTTPS server and a fixed synthetic
+bundle. Its `/recover` route returns one empty authenticated 503 with
+`Retry-After: 1`, then serves the same approved pinned bytes on the next request.
+The worker confirms the first response produces `source_unavailable` with zero
+enrichment, waits the supplied one second, retries once, and requires the second
+response to yield exactly the existing synthetic match. It records only bounded
+status, retry, byte-count, digest and evaluator fields. This tests one local
+recovery path; the one-second fixture interval is not a production polling or
+backoff recommendation and makes no claim about a deployed subscriber.
+
 [Official Kubernetes CVE feed](https://kubernetes.io/docs/reference/issues-security/official-cve-feed/)
+
+## Synthetic source availability counterfactual
+
+The case uses a temporary, scoped bearer credential against two local
+HTTPS routes. The
+authenticated `/ready` route returns the same approved synthetic bundle, while the
+authenticated `/unavailable` route returns an empty 503 with `Retry-After: 30`; an
+unauthenticated request receives an empty 401. Both authenticated responses go through
+the same response evaluator: the healthy route must produce the existing single exact
+synthetic enrichment, while the 503 must produce none. The credential is generated per run, mounted from a
+temporary Secret, and excluded from command logs and worker output. The worker records
+only statuses, empty-body lengths, retry metadata and a bounded evaluator disposition.
+It must report `source_unavailable` with no enrichment. The original seven checks are
+unchanged.
+
+This does not infer staleness from the publication date of any real CVE. Retrieval
+availability and the age of the latest advisory are separate properties; any maximum
+source age, polling cadence, alternate-source policy and operational notification need
+adopter-defined values and deployment evidence. No production subscriber behavior is
+claimed.

@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0901-003",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "dafe31887d145a7434cbdcebf87c4e196f68b05f",
+  "catalog_sha256": "ed6243c33229f6466971a9ce3d0c83508509eff6f38c522843b0dd12fb917717",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "e6b3a8574b6f684eb897dd28253ff710f9671a03723f2eb90c4fb3b27cb8cd90",
-  "scope": "One disposable Kind Kubernetes v1.36.1 cluster with an ephemeral Secretbox EncryptionConfiguration for core Secret API objects, one small synthetic checkpoint, synthetic optimizer metadata, and one unencrypted ConfigMap comparator. Exact etcd records are checked inside the case cluster. Namespaced Roles grant named GET/UPDATE only for the mock trainer's restore Secret, and named GET for checkpoint inputs and the digest manifest; a separate observer can GET only the restore Secret. An ordinary mock Pod demonstrates denied Secret GET/PATCH. This does not test filesystem/PV or cloud object-store encryption, KMS/key custody or rotation, production identities, human authorization, distributed storage, or actual ML training.",
-  "cluster": "saf-lab-ac8e855a5a1f",
+  "control_sha256": "07923dd2958dd69d6a40bc49f7f5b4c1e0764326f044a2910bbcb27624bc6e00",
+  "scope": "One disposable Kind Kubernetes v1.36.1 cluster with an ephemeral Secretbox EncryptionConfiguration for core Secret API objects, one small synthetic checkpoint, synthetic optimizer metadata, and one unencrypted ConfigMap comparator. Exact etcd records are checked inside the case cluster. Namespaced Roles grant named GET/UPDATE only for the mock trainer's restore Secret, and named GET for checkpoint inputs and the digest manifest; a separate observer can GET only the restore Secret. An ordinary mock Pod demonstrates denied Secret GET/PATCH. A second untrusted request attempts a metadata-only patch to the exact checkpoint input Secret; an independent API readback checks its UID, resourceVersion, and data hashes remain unchanged. This does not test filesystem/PV or cloud object-store encryption, KMS/key custody or rotation, production identities, human authorization, distributed storage, or actual ML training.",
+  "cluster": "saf-lab-cbe4040b8225",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -75,6 +75,19 @@
       }
     },
     {
+      "phase": "source-write-denied",
+      "claim": "An unbound workload cannot patch the named checkpoint input Secret and its identity and contents remain unchanged",
+      "matched": true,
+      "observed": {
+        "checkpoint_source_patch_status": 403,
+        "source_uid_unchanged": true,
+        "source_resource_version_unchanged": true,
+        "checkpoint_sha256_unchanged": true,
+        "optimizer_sha256_unchanged": true,
+        "untrusted_annotation_absent": true
+      }
+    },
+    {
       "phase": "positive",
       "claim": "The authorized mock trainer restores validated bytes for an independent exact-content read",
       "matched": true,
@@ -94,6 +107,56 @@
       "observed": {
         "trainer_role_matches_expected_rules": true,
         "trainer_rolebinding_matches_expected_subject": true
+      }
+    },
+    {
+      "phase": "pvc-aead-write",
+      "claim": "Checkpoint and optimizer match trusted input digests and are AEAD-encrypted before their PVC write",
+      "matched": true,
+      "observed": {
+        "job_complete": true,
+        "pvc_bound": true
+      }
+    },
+    {
+      "phase": "pvc-aead-observer",
+      "claim": "A separate keyless read-only Pod observes nonempty envelopes without fixture plaintext",
+      "matched": true,
+      "observed": {
+        "read_only": true,
+        "keyless": true,
+        "envelopes_present": true,
+        "fixture_plaintext_absent": true
+      }
+    },
+    {
+      "phase": "pvc-aead-restore",
+      "claim": "Authorized restore authenticates both artifacts and checks trusted digests before memory-only output",
+      "matched": true,
+      "observed": {
+        "both_auth_tags_valid": true,
+        "trusted_digests_match": true,
+        "exact_fixture_digests": true,
+        "memory_only_output": true
+      }
+    },
+    {
+      "phase": "pvc-aead-tamper",
+      "claim": "A controlled changed copy is distinct while the valid PVC envelope remains unchanged",
+      "matched": true,
+      "observed": {
+        "changed_copy_created": true,
+        "valid_envelope_preserved": true
+      }
+    },
+    {
+      "phase": "pvc-aead-reject",
+      "claim": "Altered ciphertext fails AEAD before any plaintext restore output is created",
+      "matched": true,
+      "observed": {
+        "authentication_rejected": true,
+        "tampered_checkpoint_not_accepted": true,
+        "plaintext_output_absent": true
       }
     }
   ]

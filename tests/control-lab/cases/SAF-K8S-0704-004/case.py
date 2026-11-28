@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-SCOPE = "Read synthetic inventory records and exercise session-required access to a case-owned public marker."
+SCOPE = "Exercise a case-owned synthetic session-marker service, classify synthetic metadata inventory, and parse an offline static AWS-shaped DescribeInstances fixture; no provider observation or metadata endpoint is used."
 IMAGE = "docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90"
 INVENTORY = {
     "approved-current": {"declared_tokens": "required", "live": {"HttpEndpoint": "enabled", "HttpTokens": "required", "State": "applied"}},
@@ -95,3 +95,12 @@ def run(lab):
     (lab.evidence / "metadata-fixture-observations.json").write_text(json.dumps({
         "scope": "synthetic endpoint and inventory", "fixture_response": observed, "inventory": categories,
     }, indent=2) + "\n")
+
+    from importlib.util import module_from_spec, spec_from_file_location
+
+    evidence_spec = spec_from_file_location(
+        "saf_0704_004_effective_metadata_evidence",
+        Path(__file__).with_name("effective_metadata_evidence.py"))
+    evidence_gate = module_from_spec(evidence_spec)
+    evidence_spec.loader.exec_module(evidence_gate)
+    evidence_gate.run(lab, Path(__file__).parent, current_result)
