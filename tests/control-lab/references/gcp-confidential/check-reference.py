@@ -52,6 +52,14 @@ def main():
     parser.add_argument("receipt", nargs="?", type=Path, default=Path(__file__).with_name("cpu-reference.json"))
     args = parser.parse_args()
     verify(args.control_id.removeprefix("SAF-K8S-"), json.loads(args.receipt.read_bytes()))
+    gpu_path = Path(__file__).with_name("h100-reference.json")
+    if args.control_id == "SAF-K8S-0804-001" and gpu_path.exists():
+        gpu = json.loads(gpu_path.read_bytes())
+        assert gpu["status"] == "passed"
+        assert gpu["hardware"]["accepted_token_hardware"] == "GCP_INTEL_TDX"
+        assert gpu["hardware"]["gpu_confidential_mode"] == "ON"
+        assert gpu["workload"]["attestation_verified_at_sts"] and gpu["workload"]["challenge_match"]
+        assert gpu["workload"]["protected_marker_matched"] and gpu["workload"]["cuda_vector_add_completed"]
     print("Verified", args.control_id, "reference assertions")
 
 
