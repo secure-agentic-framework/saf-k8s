@@ -23,9 +23,9 @@ SAF-K8S mandates comprehensive production monitoring: audit policies capture AI-
 - Domain: D10 - Observability, Incident Response, and Governance
 - Knowledge Area: 10.1
 - Relation Type: supports
-- Strength: moderate
-- Applicability: required
-- Strength Reason Code: depends-on-adjacent-control
+- Strength: weak
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-1002-001 - Metric endpoint authentication](../../controls/SAF-K8S-1002-001.md)
 
@@ -33,17 +33,17 @@ SAF-K8S mandates comprehensive production monitoring: audit policies capture AI-
 - Knowledge Area: 10.2
 - Relation Type: supports
 - Strength: weak
-- Applicability: required
-- Strength Reason Code: implementation-specific
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-1002-002 - Distributed tracing for ML pipelines](../../controls/SAF-K8S-1002-002.md)
 
 - Domain: D10 - Observability, Incident Response, and Governance
 - Knowledge Area: 10.2
-- Relation Type: partial
-- Strength: moderate
-- Applicability: required
-- Strength Reason Code: partial-coverage
+- Relation Type: supports
+- Strength: weak
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0910-032 - Cross-cluster traffic anomaly monitoring for distributed AI workloads](../../controls/SAF-K8S-0910-032.md)
 

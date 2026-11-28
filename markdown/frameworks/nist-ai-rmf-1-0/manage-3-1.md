@@ -23,9 +23,9 @@ Dependency tracking with SLSA build provenance monitors third-party component ri
 - Domain: D07 - Storage, Multi-tenancy, and Resource Governance
 - Knowledge Area: 7.4
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: exact-text-match
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0905-052 - Approved external model source allowlist definition and maintenance](../../controls/SAF-K8S-0905-052.md)
 
@@ -40,10 +40,10 @@ Dependency tracking with SLSA build provenance monitors third-party component ri
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.5
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0905-057 - External model trust-signal assessment and approval review](../../controls/SAF-K8S-0905-057.md)
 

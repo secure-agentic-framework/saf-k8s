@@ -43,9 +43,9 @@ Core to agent data flow control between trust boundaries
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-006 - Multi-cluster network segmentation for federated AI workloads](../../controls/SAF-K8S-0501-006.md)
 
@@ -87,7 +87,16 @@ Core to agent data flow control between trust boundaries
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.10
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
+
+### [SAF-K8S-0901-008 - Training job network isolation](../../controls/SAF-K8S-0901-008.md)
+
+- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
+- Knowledge Area: 9.1
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage

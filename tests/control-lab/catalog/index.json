@@ -1185,7 +1185,7 @@
     "SAF-K8S-0501-004": {
       "catalog_status": "draft",
       "domain": "D05",
-      "sha256": "0152c3f905267b688ec83e85ca70913617f27c02beeeab9255bd3e35dfad335d",
+      "sha256": "4f6525d9e106fe5fc182c80ba98398be7179efa2378407b7f1d179e702cc111e",
       "title": "CNI-specific network policy extensions"
     },
     "SAF-K8S-0501-006": {
@@ -3572,7 +3572,7 @@
     }
   },
   "path": "saf_k8s_controls.yaml",
-  "revision": "40ca85d0302d523a346d7958c0f2280d5e17ccc4",
-  "sha256": "447cb12ccdce0e5a4bcc9ea89ab82e06538b99fb9190e6fcd45c22d2f8af8701",
+  "revision": "9366873e2a4e4bb6ed8fe12f92c29f138d3f3762",
+  "sha256": "f22ac63bf97577c04a89f43196dc2de2eb4f5a9eeaa472fe2152cbf36c1b213b",
   "source": "https://github.com/secure-agentic-framework/saf-k8s"
 }

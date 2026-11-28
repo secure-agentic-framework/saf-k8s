@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0502-009",
-  "catalog_revision": "892f1ff28c1eb2b4b7d9d2684f1e1ef12d700c15",
-  "catalog_sha256": "1a03ceb6640631ae309f3f6597c1384ee040e1d7141831b96052702b1e653474",
+  "catalog_revision": "3694cdc91a9c6ce6f67fdba1e6410f800deb07ad",
+  "catalog_sha256": "447cb12ccdce0e5a4bcc9ea89ab82e06538b99fb9190e6fcd45c22d2f8af8701",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
   "control_sha256": "f85b269e4db761a9f1fef109aa59bef37489a131b3fcb623f6ef7ead75ee6c1c",
-  "scope": "A single-node local Kind v0.32.0 and Kubernetes v1.36.1 cluster. The API server allocates all remaining addresses in a deliberately small IPv4 ServiceCIDR. A second ServiceCIDR adds capacity, and the original and new ClusterIP Services both serve the same owned marker through cluster DNS. Node PodCIDR containment is inspected. Deployed CNI Pod IPAM sizing, node pool exhaustion, dual-stack, telemetry, and alerts require separate evidence.",
-  "cluster": "saf-lab-45454d3e74de",
+  "scope": "A single-node local Kind v0.32.0 and Kubernetes v1.36.1 cluster. The API server allocates addresses in deliberately small IPv4 ServiceCIDRs. The case reads native ServiceCIDR/IPAddress allocations, reports a synthetic two-address low-spare threshold, and creates case-owned events.events.k8s.io/v1 Warning/Normal records from the test harness. A second ServiceCIDR adds capacity, and both ClusterIP Services serve the same owned marker through cluster DNS. A dedicated IPv4 kindnet host-local /28 Pod range is filled with small owned Pods until one native sandbox event confirms IPAM exhaustion; freeing one holder restores one sentinel Pod. Node-prefix exhaustion is not tested. The Service capacity event producer is modeled, not a deployed monitoring controller. Pod alerting, production telemetry, and alert routing require separate evidence.",
+  "cluster": "saf-lab-057cec865e0b",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -48,11 +48,40 @@
       }
     },
     {
+      "phase": "positive",
+      "claim": "Native ServiceCIDR and IPAddress inventory shows baseline spare capacity above threshold",
+      "matched": true,
+      "observed": {
+        "servicecidrs": [
+          "kubernetes"
+        ],
+        "allocated_ipaddresses": 3,
+        "available_ipaddresses": 11,
+        "low_spare_threshold": 2,
+        "warning_events_at_baseline": 0
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A case-owned Warning Event is recorded at the exact native low-spare threshold",
+      "matched": true,
+      "observed": {
+        "warning_type": "Warning",
+        "warning_reason": "ServiceCIDRLowSpareAddresses",
+        "allocated_ipaddresses": 12,
+        "available_ipaddresses": 2,
+        "warning_event_count": 1,
+        "warning_targets_original_service": true,
+        "reporter": "saf-0502-009-capacity-fixture"
+      }
+    },
+    {
       "phase": "red",
       "claim": "A new Service is rejected after all usable addresses are allocated",
       "matched": true,
       "observed": {
         "all_usable_addresses_allocated": true,
+        "native_ipaddresses_exhaust_pool": true,
         "range_is_full": true,
         "original_service_still_works": true
       }
@@ -67,12 +96,125 @@
       }
     },
     {
+      "phase": "green",
+      "claim": "Native allocation inventory recovers above threshold with a case-owned Normal Event",
+      "matched": true,
+      "observed": {
+        "servicecidrs": [
+          "kubernetes",
+          "saf-capacity-extra"
+        ],
+        "allocated_ipaddresses": 15,
+        "available_ipaddresses": 13,
+        "threshold": 2,
+        "recovery_targets_expanded_service": true,
+        "recovery_reports_native_pools": true,
+        "warning_event_preserved": true,
+        "normal_recovery_event_count": 1
+      }
+    },
+    {
       "phase": "positive",
       "claim": "Both original and expanded ClusterIP Services return the marker through DNS",
       "matched": true,
       "observed": {
         "original_service_route": true,
         "expanded_service_route": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Actual host-local /28 range and kubelet Pod headroom are bounded",
+      "matched": true,
+      "observed": {
+        "allocator": "kindnet-host-local",
+        "podcidr_exact": true,
+        "host_local_addresses": 13,
+        "free_before_test": 8,
+        "kubelet_capacity_exceeds_exhaustion_attempt": true,
+        "case_owned_attempt_cap_respected": true,
+        "existing_case_pods_match_leases": true,
+        "existing_case_pods_use_owned_node": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "Native kubelet event confirms the owned Pod IPAM pool is exhausted",
+      "matched": true,
+      "observed": {
+        "all_host_local_addresses_leased": true,
+        "failed_pod_scheduled_to_owned_node": true,
+        "failed_pod_has_no_ip": true,
+        "native_warning_reason": "FailedCreatePodSandBox",
+        "event_regarding_uid_matches_exact_probe": true,
+        "sanitized_error_class": "host-local-no-addresses"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Deleting one holder restores one in-range sentinel Pod and marker service",
+      "matched": true,
+      "observed": {
+        "one_holder_lease_released": true,
+        "sentinel_reused_released_in_range_address": true,
+        "sentinel_service_uses_expanded_service_pool": true,
+        "sentinel_returns_case_marker": true,
+        "original_marker_service_still_works": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Owned Pod IPAM cleanup restores baseline leases and marker connectivity",
+      "matched": true,
+      "observed": {
+        "owned_host_local_leases_returned_to_baseline": true,
+        "case_marker_service_still_works": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Owned controller-manager is configured for a two-prefix IPv4 pool",
+      "matched": true,
+      "observed": {
+        "native_range_allocator_configured": true,
+        "control_plane_consumes_one_of_two_prefixes": true,
+        "api_and_original_marker_healthy": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "Native NodeIPAM reports CIDRNotAvailable for the exact unschedulable sentinel Node",
+      "matched": true,
+      "observed": {
+        "two_distinct_node_prefixes_already_assigned": true,
+        "sentinel_podcidr_absent": true,
+        "native_event_uid_matches_sentinel": true,
+        "native_reason_is_CIDRNotAvailable": true,
+        "native_event_type_is_Normal": true,
+        "native_allocator_source_matches": true,
+        "no_pods_assigned_to_synthetic_nodes": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Deleting the owned filler releases the same /28 to the waiting sentinel Node",
+      "matched": true,
+      "observed": {
+        "same_node_uid_reused_released_prefix": true,
+        "released_prefix_reassigned": true,
+        "sentinel_remains_unschedulable": true,
+        "no_pods_assigned_to_sentinel": true,
+        "api_and_original_marker_healthy": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Synthetic NodeIPAM objects are removed and the owned control-plane prefix remains healthy",
+      "matched": true,
+      "observed": {
+        "synthetic_nodes_removed": true,
+        "control_plane_prefix_baseline_restored": true,
+        "api_and_original_marker_healthy": true
       }
     }
   ]

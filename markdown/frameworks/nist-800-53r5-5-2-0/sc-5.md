@@ -18,15 +18,6 @@ Scoped quotas, workload priorities, and service monitoring contribute to protect
 - Applicability: conditional
 - Strength Reason Code: framework-language-interpretation
 
-### [SAF-K8S-0703-002 - Pod Disruption Budgets for workload availability](../../controls/SAF-K8S-0703-002.md)
-
-- Domain: D07 - Storage, Multi-tenancy, and Resource Governance
-- Knowledge Area: 7.3
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
 ### [SAF-K8S-0703-005 - AI workload resource exhaustion guardrails](../../controls/SAF-K8S-0703-005.md)
 
 - Domain: D07 - Storage, Multi-tenancy, and Resource Governance
@@ -64,15 +55,6 @@ Scoped quotas, workload priorities, and service monitoring contribute to protect
 - Strength Reason Code: n/a
 
 ### [SAF-K8S-0703-012 - Node affinity rules, taints, and tolerations for AI workload isolation](../../controls/SAF-K8S-0703-012.md)
-
-- Domain: D07 - Storage, Multi-tenancy, and Resource Governance
-- Knowledge Area: 7.3
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: exact-text-match
-
-### [SAF-K8S-0703-014 - EDoS spending guardrails and autoscaling limits for AI resources](../../controls/SAF-K8S-0703-014.md)
 
 - Domain: D07 - Storage, Multi-tenancy, and Resource Governance
 - Knowledge Area: 7.3
