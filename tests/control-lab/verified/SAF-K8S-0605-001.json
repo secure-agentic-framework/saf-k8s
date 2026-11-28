@@ -1,11 +1,11 @@
 {
   "control_id": "SAF-K8S-0605-001",
-  "catalog_revision": "2e5ca172e8fe6836695da7bb5617dfe671f57c05",
-  "catalog_sha256": "a868b4ea141c0e3de49227b6eeabffa4a2330712afd28048221b89ce9b63aa55",
+  "catalog_revision": "22e1e9d6859018643f7f9d7c355edc81f5e58ba4",
+  "catalog_sha256": "a1fc79e8e7d9d10890d573dceb8e1e73ce63a7fb4bb447c914e8d12686939216",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "922107a7471cb33873d4fc159a6263ba783339d73c613d0d7a966b193d32ab1f",
-  "scope": "Kubernetes v1.36.1 and digest-pinned Gatekeeper v3.23.1. A Rego ConstraintTemplate and namespace-selected constraint check aggregate regular-container requests for nvidia.com/gpu and require an approved RuntimeClass for those Pods. A real denied CREATE, actual approved persistence, audit of an existing violation, and a namespace comparison are observed. Fixture classes both use runc; no GPU is allocated. Image provenance, init/sidecar accounting, AI custom resource templates and production release paths remain open.",
-  "cluster": "saf-lab-c46c63b1cec7",
+  "control_sha256": "5690c05dac3dca7439c37531206367d9b0057485196f29fc55fe365f9550cd72",
+  "scope": "Kubernetes v1.36.1 and digest-pinned Gatekeeper v3.23.1. A Rego ConstraintTemplate and namespace-selected constraint check aggregate regular-container requests for nvidia.com/gpu and require an approved RuntimeClass for those Pods. A real denied CREATE, actual approved persistence, audit of an existing violation, and a namespace comparison are observed. Fixture classes use runc and synthetic GPU resources. The extension checks init and sidecar accounting and TrainJob declarations. The same cluster tests Gatekeeper admission with Ratify verification of the approved Cosign signature and a provider outage.",
+  "cluster": "saf-lab-9469a87f1a22",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -156,6 +156,216 @@
             "message": "GPU requests 3 exceed fixture maximum 2"
           }
         ]
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The pinned Gator suite passes seven extended resource comparisons",
+      "matched": true,
+      "observed": {
+        "passed_gator_checks": 7
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Kubernetes serves the pinned Kubeflow TrainJob CRD schema",
+      "matched": true,
+      "observed": {
+        "served_versions": [
+          "v1alpha1"
+        ],
+        "upstream_schema_sha256": "a742cafc5b5582640c7e0b7467c024fc237256fbca5ba0a9f0531dfb66d64416"
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The API accepts pod-init-phase-over-cap before the constraint is installed",
+      "matched": true,
+      "observed": {
+        "accepted_before_constraint": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The API accepts pod-restartable-steady-over-cap before the constraint is installed",
+      "matched": true,
+      "observed": {
+        "accepted_before_constraint": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The API accepts pod-limits-only-wrong-runtime before the constraint is installed",
+      "matched": true,
+      "observed": {
+        "accepted_before_constraint": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The API accepts trainjob-limits-only-over-cap before the constraint is installed",
+      "matched": true,
+      "observed": {
+        "accepted_before_constraint": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The exact Gatekeeper policy rejects pod-init-phase-over-cap",
+      "matched": true,
+      "observed": {
+        "named_constraint_denial": true,
+        "reason": "effective Pod GPU limits 3 exceed fixture maximum 2"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The exact Gatekeeper policy rejects pod-restartable-steady-over-cap",
+      "matched": true,
+      "observed": {
+        "named_constraint_denial": true,
+        "reason": "effective Pod GPU limits 3 exceed fixture maximum 2"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The exact Gatekeeper policy rejects pod-limits-only-wrong-runtime",
+      "matched": true,
+      "observed": {
+        "named_constraint_denial": true,
+        "reason": "GPU Pods require RuntimeClass saf-gpu"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The exact Gatekeeper policy rejects trainjob-limits-only-over-cap",
+      "matched": true,
+      "observed": {
+        "named_constraint_denial": true,
+        "reason": "TrainJob declared GPU limits 4 exceed fixture maximum 2"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The at-cap declaration is accepted for pod-limits-only-at-cap",
+      "matched": true,
+      "observed": {
+        "at_cap_admitted": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The at-cap declaration is accepted for pod-restartable-init-at-cap",
+      "matched": true,
+      "observed": {
+        "at_cap_admitted": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The at-cap declaration is accepted for trainjob-limits-only-at-cap",
+      "matched": true,
+      "observed": {
+        "at_cap_admitted": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Native Pod defaulting fills GPU requests from the declared limits",
+      "matched": true,
+      "observed": {
+        "requests_equal_limits": true,
+        "gpu_requests": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The Ratify provider uses a pinned image and a CA-authenticated HTTPS endpoint",
+      "matched": true,
+      "observed": {
+        "image": "ghcr.io/notaryproject/ratify:v1.4.8@sha256:69d48986d1f120fd62c334eab3a71a85f405aea2e1f9e31df7a3f490852be790",
+        "chart_sha256": "f8b06edb2b1ca7d010ff9d8222bb49ca7db1911462e6284652b8ec97cf051fd2",
+        "provider_url": "https://ratify.gatekeeper-system:6001/ratify/gatekeeper/v1/verify",
+        "tls_ca_configured": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "All exact fixture subjects reach API admission before the signature constraint",
+      "matched": true,
+      "observed": {
+        "before_policy_admitted": {
+          "approved": true,
+          "wrong": true,
+          "unsigned": true
+        }
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Every Gatekeeper webhook Pod starts with the external response cache disabled",
+      "matched": true,
+      "observed": {
+        "webhook_cache_disabled": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Gatekeeper admits and stores the GPU Pod whose digest Ratify verified with the approved key",
+      "matched": true,
+      "observed": {
+        "verified_subject_persisted": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Gatekeeper denies the exact GPU subject signed by the unrelated fixture key",
+      "matched": true,
+      "observed": {
+        "wrong_signer_rejected_by_exact_constraint": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Gatekeeper denies a GPU subject whose repository has no signature",
+      "matched": true,
+      "observed": {
+        "unsigned_subject_denied_and_absent": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The same wrong-signer subject reaches admission outside the selected namespace",
+      "matched": true,
+      "observed": {
+        "admitted_outside_fixture_scope": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "With no running provider Pod or endpoint, Gatekeeper denies the previously admitted GPU subject",
+      "matched": true,
+      "observed": {
+        "rejected_by_signature_constraint_during_outage": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The same subject is admitted when the signature verifier returns",
+      "matched": true,
+      "observed": {
+        "previously_approved_subject_admitted_after_recovery": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The disposable registry container and volume were removed",
+      "matched": true,
+      "observed": {
+        "registry_cleanup": "complete"
       }
     }
   ]

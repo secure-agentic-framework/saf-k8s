@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import platform
+import runpy
 import shutil
 import tarfile
 from pathlib import Path
@@ -36,8 +37,7 @@ SCOPE = (
     "and namespace-selected constraint check aggregate regular-container requests for nvidia.com/gpu "
     "and require an approved RuntimeClass for those Pods. A real denied CREATE, actual "
     "approved persistence, audit of an existing violation, and a namespace comparison "
-    "are observed. Fixture classes both use runc; no GPU is allocated. Image provenance, "
-    "init/sidecar accounting, AI custom resource templates and production release paths remain open."
+    "are observed. Fixture classes use runc and synthetic GPU resources. The extension checks init and sidecar accounting and TrainJob declarations. The same cluster tests Gatekeeper admission with Ratify verification of the approved Cosign signature and a provider outage."
 )
 
 
@@ -88,6 +88,9 @@ def gator_verify(lab, cases):
               {"release": VERSION, "suite_cases": checked, "exit_code": result.returncode})
 
 
+    return binary
+
+
 def install_gatekeeper(lab):
     with urlopen(INSTALL, timeout=30) as response:
         source = response.read(1024 * 1024)
@@ -114,6 +117,10 @@ def install_gatekeeper(lab):
     text = text.replace(raw_image + "\n        imagePullPolicy: Always",
                         f"image: {staged}\n        imagePullPolicy: Never")
     text = text.replace("- --operation=audit", "- --operation=audit\n        - --audit-interval=8")
+    if text.count("- --operation=webhook") != 1:
+        lab.block("Upstream Gatekeeper webhook arguments differ from the reviewed release")
+    text = text.replace("- --operation=webhook",
+                        "- --operation=webhook\n        - --external-data-provider-response-cache-ttl=0s")
     text = text.replace("replicas: 3", "replicas: 1")
     lab.kubectl("-n", "gatekeeper-system", "apply", "-f", "-", payload=text, timeout=85)
     # Gatekeeper can create its initial mount before the rotator publishes the certificate.
@@ -199,7 +206,7 @@ def run(lab):
     if existing.returncode:
         lab.block("The pre-policy violation fixture did not persist")
 
-    gator_verify(lab, (
+    gator = gator_verify(lab, (
         ("checks-aggregate-budget", budget, CAP_DENIAL),
         ("checks-wrong-runtime", wrong_runtime, RUNTIME_DENIAL),
         ("checks-missing-runtime", absent_runtime, RUNTIME_DENIAL),
@@ -262,3 +269,9 @@ def run(lab):
     (lab.evidence / "gatekeeper-audit.json").write_text(json.dumps(raw, indent=2) + "\n")
     lab.check("green", "Gatekeeper audit reports the pre-existing violation with its precise reason",
               selected == expected, {"violations": selected})
+
+    advanced = runpy.run_path(str(HERE / "advanced" / "case.py"))
+    advanced["run"](lab, gator)
+    sibling = HERE.parent / "SAF-K8S-0605-002" / "case.py"
+    provenance = runpy.run_path(str(HERE / "provenance" / "case.py"))
+    provenance["run"](lab, sibling.with_name("image_admission.py"))

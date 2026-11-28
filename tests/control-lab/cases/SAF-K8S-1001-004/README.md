@@ -1,14 +1,11 @@
 # SAF-K8S-1001-004 — Audit volume management
 
-This isolated draft compares a broad audit baseline with a selective policy on two fresh,
+The file-backend fixture compares a broad audit baseline with a selective policy on two fresh,
 single-control-plane Kubernetes v1.36.1 Kind clusters. The existing runner creates the red
 cluster. case.py creates and deletes one green comparison cluster during the same normal
 runner entry point:
 
     python3 lab.py test SAF-K8S-1001-004 --docker-context desktop-linux
-
-The supervisor owns execution and any independent Kind run. This draft has not run the lab.
-The exact control statement reviewed is the supplied control.md.
 
 ## Fixture and expected comparison
 
@@ -90,3 +87,9 @@ fixtures. It does not establish production completeness, cluster-wide audit cove
 service-account exclusion safety, sustained AI training or inference traffic behavior,
 backend capacity, Prometheus scraping, alert correctness, loss-free delivery under failure,
 or any deployed sizing. The generated logs contain synthetic objects only.
+
+The same command also runs a third fresh Kind cluster with a case-owned TLS audit
+webhook. Five measured synthetic events must each arrive once under their observed
+Audit-ID. The receiver returns one HTTP 503 before storing a scoped event, then
+accepts its retry. Evidence includes the effective batching and throttle settings
+and the observed native counter values. See [webhook fixture details](webhook-audit.md).

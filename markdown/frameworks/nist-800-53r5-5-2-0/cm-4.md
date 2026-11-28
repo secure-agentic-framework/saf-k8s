@@ -5,38 +5,27 @@
 
 ## Mapping Notes
 
-Analyzing impact of changes on agent security
-
-10.7 - K8s upgrade planning (impact analysis for version upgrades); 1.4 - Version lifecycle management
+The scoped pre-change assessment supports analysis of security and privacy impacts for the emergency Kubernetes patch.
 
 ## SAF-K8S Controls
-
-### [SAF-K8S-0104-005 - Control plane configuration file permissions](../../controls/SAF-K8S-0104-005.md)
-
-- Domain: D01 - Control Plane and Cluster Hardening
-- Knowledge Area: 1.4
-- Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: exact-text-match
 
 ### [SAF-K8S-0104-007 - Emergency Kubernetes patch deployment procedures](../../controls/SAF-K8S-0104-007.md)
 
 - Domain: D01 - Control Plane and Cluster Hardening
 - Knowledge Area: 1.4
 - Relation Type: supports
-- Strength: strong
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0104-013 - Kubernetes upgrade strategy, validation, and rollback planning](../../controls/SAF-K8S-0104-013.md)
 
 - Domain: D01 - Control Plane and Cluster Hardening
 - Knowledge Area: 1.4
 - Relation Type: supports
-- Strength: strong
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-1007-004 - Continuous security posture management for AI clusters](../../controls/SAF-K8S-1007-004.md)
 

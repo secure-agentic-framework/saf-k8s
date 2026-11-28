@@ -42,37 +42,37 @@ Secure config settings for agent systems
 
 - Domain: D01 - Control Plane and Cluster Hardening
 - Knowledge Area: 1.4
-- Relation Type: direct
-- Strength: strong
+- Relation Type: supports
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: exact-text-match
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0201-005 - Kubelet hostname override governance](../../controls/SAF-K8S-0201-005.md)
 
 - Domain: D02 - Node, Runtime, and OS Security
 - Knowledge Area: 2.1
-- Relation Type: direct
-- Strength: strong
+- Relation Type: supports
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0201-008 - Kubelet configuration and credential file ownership and permissions](../../controls/SAF-K8S-0201-008.md)
 
 - Domain: D02 - Node, Runtime, and OS Security
 - Knowledge Area: 2.1
-- Relation Type: direct
-- Strength: strong
+- Relation Type: supports
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0201-014 - Kubelet serving certificate trust and expiry enforcement](../../controls/SAF-K8S-0201-014.md)
 
 - Domain: D02 - Node, Runtime, and OS Security
 - Knowledge Area: 2.1
-- Relation Type: direct
-- Strength: strong
+- Relation Type: supports
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: exact-text-match
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0606-020 - Helm values override restriction and dependency integrity governance](../../controls/SAF-K8S-0606-020.md)
 

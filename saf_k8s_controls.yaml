@@ -870,10 +870,10 @@
   knowledge_area: '1.4'
   control_seq: '005'
   control_title: Control plane configuration file permissions
-  control_statement: Control plane nodes must enforce restrictive ownership and permissions on static pod manifests, kubeconfig files, certificate key material, and the etcd data directory, following the CIS Kubernetes Benchmark file permission requirements (section 1.1), and must verify compliance on node provisioning and on a recurring schedule.
+  control_statement: Enforce restrictive ownership and file modes for operator-managed control-plane manifests, kubeconfigs, certificate key material and etcd storage. Use the approved CIS Benchmark and profile for the Kubernetes release and distribution. Verify the applicable settings after node provisioning and on a recurring schedule.
   objective: Prevent unauthorized read or modification of control plane configuration, credentials, and cluster state by enforcing file-system-level access controls on control plane nodes.
   rationale: 'Control plane configuration files contain security-sensitive content: static pod manifests reveal API server flags, volume mounts, and host port bindings; kubeconfig files contain client credentials; private keys enable impersonation of cluster components; and the etcd data directory holds all cluster state. Overly permissive file ownership or modes allow local attackers or compromised processes on a control plane node to read credentials, modify component behavior, or tamper with cluster state.'
-  scope: Applies to all self-managed control plane nodes. Covers static pod manifests, component kubeconfig files, PKI key material, and the etcd data directory. For managed Kubernetes services, this control is provider-managed and should be documented as such in the shared responsibility model.
+  scope: Applies to operator-managed control-plane and etcd paths. For other components, record which provider or operator is responsible and retain the applicable evidence or the explicit visibility gap. Identify configured paths for the selected benchmark and deployment.
   primary_enforcement_point: Node Configuration
   implementation_surface: Node provisioning automation (cloud-init, Ansible, Terraform), node image build pipelines, and periodic configuration management scans.
   owner_primary: Platform Engineering
@@ -1130,12 +1130,12 @@
   knowledge_area: '1.4'
   control_seq: '023'
   control_title: Stage-based approval and risk assessment for production feature gates
-  control_statement: Production Kubernetes clusters must govern alpha- and beta-stage feature gate enablement through explicit approval and documented security risk assessment before those gates are allowed in production.
-  objective: Ensure unstable or incompletely assessed feature gates do not enter production clusters without stage-appropriate security review and approval.
-  rationale: Alpha and beta feature gates change cluster behavior in ways that may be unstable, insufficiently reviewed, or unsupported in production. Stage-based approval and documented risk assessment prevent experimental feature behavior from bypassing security review.
+  control_statement: Require stage-appropriate approval and a documented security risk assessment for alpha- or beta-stage behavior allowed in production. Cover explicit enablement and effective behavior inherited from version defaults or provider settings.
+  objective: Ensure applicable alpha- and beta-stage production behavior has an attributable risk assessment and decision for its exact component and version.
+  rationale: Feature gates change component behavior and may have different defaults, maturity and support across versions and providers. Reviewing effective state and planned changes accounts for an active feature that has no explicit enablement setting.
   scope: Applies to all production clusters and all alpha- or beta-stage feature gates on API server, controller-manager, scheduler, kubelet, kube-proxy, and managed service surfaces where feature gate behavior can be influenced or must be tracked.
   primary_enforcement_point: Cluster change approval and security review processes governing production feature gate enablement.
-  implementation_surface: Change approval workflows for production feature gates, documented security risk assessments for alpha or beta gates, prohibition of unapproved alpha gates, and production configuration scans verifying only approved feature gates are active.
+  implementation_surface: Reconcile feature-gate decisions to component identity, release, stage, scope, configured state and effective state. Review explicit changes before deployment and inherited behavior before acceptance. Document managed-service constraints and their risk disposition. Reassess on version, stage, scope or risk changes, and route expired or revoked decisions to the configuration owner.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; Architecture Review
   baseline_or_ai_specific: baseline
@@ -1170,12 +1170,12 @@
   knowledge_area: '2.1'
   control_seq: '006'
   control_title: Node system and kube reserved resource allocations
-  control_statement: Kubernetes nodes must configure system-reserved and kube-reserved resource allocations so that kubelet, the container runtime, and operating system processes retain sufficient CPU, memory, and storage to remain responsive under workload pressure.
-  objective: Prevent user workloads from starving node-level control processes by reserving sufficient capacity for kubelet, runtime, and operating system functions on every production node.
-  rationale: Node stability depends on protecting core system processes from workload contention. Explicit system and kube reservations prevent AI training or inference workloads from consuming the resources needed for health checks, logging, networking, and pod lifecycle operations.
-  scope: Applies to all production cluster nodes, with particular attention to nodes hosting GPU workloads or AI training jobs that can exhibit sudden memory spikes. Managed Kubernetes services that expose allocatable resource configuration must have these values tuned for the node instance type. Exemptions require documented risk acceptance.
+  control_statement: Configure and verify measured kubeReserved and systemReserved headroom for governed node pools. Verify Node Allocatable for the selected resources and independently validate any daemon cgroup placement and enforcement needed by the node baseline.
+  objective: Reserve documented capacity for system and Kubernetes daemons based on measured current and peak demand. Verify effective allocatable, applicable resource enforcement, workload recovery and daemon responsiveness in representative approved tests.
+  rationale: The kubelet accounts for selected reservations when it calculates Node Allocatable, which affects workload placement. Daemon cgroup placement and enforcement require separate settings. Measure contention and approved limits so the reservations and their enforcement support node workload and daemon requirements.
+  scope: Applies to applicable node pools and their OS, runtime and Kubernetes daemons. Review control plane, worker, provider-managed and accelerator node pools according to their supported resources, startup requirements and measured headroom. Review GPU device resources through their own controls.
   primary_enforcement_point: Node provisioning templates and kubelet configuration files specifying systemReserved and kubeReserved settings.
-  implementation_surface: KubeletConfiguration resource reservation settings for systemReserved and kubeReserved, GPU driver and node agent resource accounting, node capacity planning tooling, and node allocatable validation in provisioning pipelines.
+  implementation_surface: KubeletConfiguration systemReserved, kubeReserved and enforceNodeAllocatable settings, approved cgroup paths when used, advertised Node Allocatable, and repeatable measurements of daemon and workload headroom, health and recovery.
   owner_primary: Platform Engineering
   owner_supporting: Workload Teams; Capacity Planning
   baseline_or_ai_specific: baseline
@@ -1183,19 +1183,19 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-13'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0201-007
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
   knowledge_area: '2.1'
   control_seq: '007'
   control_title: Node eviction threshold tuning for workload pressure
-  control_statement: Kubernetes nodes must set hard eviction thresholds that trigger before workload resource exhaustion destabilizes kubelet, the container runtime, or operating system processes, and those thresholds must be tuned for node instance type and workload behavior.
-  objective: Maintain node stability during memory, storage, or other pressure conditions by reclaiming resources before exhaustion and preserving kubelet responsiveness. When a hard threshold is met, the kubelet can immediately terminate selected Pods without honoring the Pod's configured termination grace period or PodDisruptionBudget.
-  rationale: Reserved resources alone do not protect node stability if eviction thresholds are absent or tuned too late. Correct eviction settings let the kubelet reclaim resources before pressure conditions become cascading node failures or denial-of-service events affecting all workloads on the node.
-  scope: Applies to all production cluster nodes, with particular attention to nodes hosting GPU workloads or AI training jobs that can exhibit sudden memory spikes. Managed Kubernetes services that expose allocatable resource configuration must have these values tuned for the node instance type. Exemptions require documented risk acceptance.
+  control_statement: Select, apply and review effective kubelet hard eviction thresholds and shared node resource reservations for each applicable node pool. Use workload headroom and signal availability to reduce pressure-related disruption to the kubelet, runtime and OS.
+  objective: Support node responsiveness and workload recovery under pressure using applicable memory, filesystem space, inode and PID signals. A kubelet hard eviction of a selected Pod does not honor Pod termination grace or a PodDisruptionBudget.
+  rationale: Eviction thresholds and reservations can reduce pressure-related failures. Rapid memory changes can outrun kubelet observation and the kernel can invoke its OOM killer first. Filesystem and PID signal applicability depends on the node's effective configuration and platform.
+  scope: Applies to governed Kubernetes node pools, according to their reachable signals, reservations, runtime, filesystem layout and workload recovery requirements. Record service and pool-specific evidence for provider-operated settings and approved exceptions for unavailable coverage.
   primary_enforcement_point: Node provisioning templates and kubelet configuration files specifying evictionHard and related reclaim thresholds.
-  implementation_surface: KubeletConfiguration evictionHard thresholds, enforceNodeAllocatable behavior, node pressure alerting, memory and ephemeral storage pressure dashboards, and tuning practices validated against workload burst and recovery behavior.
+  implementation_surface: Inventory the full effective evictionHard map and mergeDefaultEvictionSettings per pool. Inspect allocatable capacity, reserved resources, applicable pressure signals and alert ownership. Rehearse workload interruption and recovery, and review operational thresholds after relevant platform or workload changes.
   owner_primary: Platform Engineering
   owner_supporting: Workload Teams; Capacity Planning
   baseline_or_ai_specific: baseline
@@ -1203,19 +1203,19 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-13'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0201-008
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
   knowledge_area: '2.1'
   control_seq: 008
   control_title: Kubelet configuration and credential file ownership and permissions
-  control_statement: Kubelet configuration files, kubeconfig files, and certificate key material on each node must be owned by root with permissions no more permissive than 0644 for configuration files and 0600 for private keys so that unauthorized local users or escaped workloads cannot read or modify kubelet configuration or credential material.
+  control_statement: Apply an approved ownership and permission baseline to the effective kubelet configuration, kubeconfig and referenced private credentials for each applicable node. Apply the version and distribution-specific requirements for each file class. Protect credential-bearing files and resolved key targets from unauthorized access and changes.
   objective: Protect kubelet configuration, kubeconfig material, and node credential files from unauthorized local access or tampering through restrictive ownership and permission settings.
-  rationale: Kubelet configuration and credential files contain authentication material, certificate references, and runtime parameters that control node behavior. This control isolates filesystem protection so teams can independently verify that kubelet-related files are not exposed to local attackers or compromised workloads.
-  scope: Applies to all files in /etc/kubernetes/, /var/lib/kubelet/, and kubelet certificate directories on every cluster node. Managed Kubernetes services where the node filesystem is provider-controlled satisfy this control through provider hardening attestation.
-  primary_enforcement_point: Node image build pipeline, configuration management tooling, and periodic file permission audit scans.
-  implementation_surface: Node image build pipeline, configuration management tooling, file permission auditing, and CIS Benchmark scanning for kubelet file ownership and mode checks.
+  rationale: The kubelet selects configuration and authentication files by its effective settings. Treat a kubeconfig with private credentials and a rotating key target as sensitive files, and use the applicable benchmark and platform baseline for configuration files.
+  scope: Covers the effective kubelet configuration and kubeconfig, active bootstrap material, referenced private keys and their link and directory protections. Resolve responsibility by node pool. For provider-operated scope, require applicable evidence for those protections or record the unverified scope and any approved equivalent.
+  primary_enforcement_point: Effective node file ownership, permissions and access controls, established in approved provisioning and checked through recurring metadata assessment.
+  implementation_surface: Inventory active paths and credential references. Apply file-specific owner and mode baselines, verify ACL and directory access, resolve rotating links, and record bootstrap state. For the CIS Kubernetes 1.12 example, the kubelet configuration and kubeconfig checks 4.1.5, 4.1.6, 4.1.9 and 4.1.10 use 0600 or more restrictive and root:root. Retain assessment, approved deviation and remediation records.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; OS/Infrastructure
   baseline_or_ai_specific: baseline
@@ -1223,7 +1223,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-15'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0201-009
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
@@ -1290,12 +1290,12 @@
   knowledge_area: '2.1'
   control_seq: '013'
   control_title: Kubelet client certificate rotation via TLS bootstrap
-  control_statement: Kubelet instances must use TLS bootstrapping and automatic client certificate rotation so node identities are issued by the cluster certificate authority and renewed before expiry without manual credential reuse.
-  objective: Maintain current kubelet client identity for node-to-API-server authentication.
-  rationale: Kubelet client certificates establish each node's authenticated identity to the API server. TLS bootstrap and automatic rotation prevent expired credentials, reduce manual renewal drift, and ensure node identities remain bound to approved certificate issuance workflows.
-  scope: Applies to all cluster nodes running kubelet, including control-plane nodes where kubelet manages static pods. For managed services that handle certificate lifecycle internally, evidence of provider-managed rotation and TLS enforcement satisfies this control. Environments using external certificate authorities must document their rotation schedule and monitoring.
+  control_statement: Maintain a current, API-server-trusted client certificate for each governed kubelet's node identity. Use an approved enrollment path and renew and activate the replacement before expiry. When using native Kubernetes TLS bootstrap and rotation, verify the effective approver, signer and client trust.
+  objective: Maintain authenticated node-to-API-server communication with attributable enrollment and pre-expiry replacement of each kubelet client certificate.
+  rationale: Node client certificate issuance, approval, API-server trust and activation are related checks. Timely rotation and observable failures help prevent unexpected expiration and loss of node authentication.
+  scope: Applies to all governed kubelets, including initial and joined control-plane nodes and workers. Account for protected initial provisioning, native worker or node bootstrap, external CA, and provider-operated lifecycle. Verify equivalent node identity, trust, replacement and monitoring evidence for each applicable path.
   primary_enforcement_point: Kubelet bootstrap configuration, certificate signing workflow, and client certificate rotation monitoring.
-  implementation_surface: KubeletConfiguration rotateCertificates setting, bootstrap kubeconfig or bootstrap tokens, Kubernetes certificates API, and CSR approval workflow.
+  implementation_surface: Verify node-bound client certificate subject and uses, effective bootstrap or provisioning trust, rotateCertificates when used, scoped CSR approval and signer policy, and API-server client CA trust. Observe expiry, renewal failures and delayed approval, and confirm continued authenticated node activity after replacement.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; PKI/Certificate Management
   baseline_or_ai_specific: baseline
@@ -1303,19 +1303,19 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-16'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0201-014
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
   knowledge_area: '2.1'
   control_seq: '014'
   control_title: Kubelet serving certificate trust and expiry enforcement
-  control_statement: Kubelet HTTPS endpoints must use valid serving certificates issued by a trusted cluster or organizational certificate authority, and expired or self-signed serving certificates must not remain in service.
+  control_statement: Serve a current CA-issued certificate for each scoped kubelet HTTPS endpoint. Require intended clients to verify the trusted CA and matching DNS or IP identity. Renew and verify activation on the endpoint before expiry.
   objective: Maintain trustworthy kubelet HTTPS endpoints for node management traffic, exec, logs, and metrics access.
-  rationale: Expired or self-signed kubelet serving certificates enable man-in-the-middle attacks and break trust in kubelet HTTPS endpoints. Enforcing trusted issuance and expiry replacement preserves authenticated node-management traffic and prevents insecure fallback behavior.
-  scope: Applies to all cluster nodes running kubelet, including control-plane nodes where kubelet manages static pods. For managed services that handle certificate lifecycle internally, evidence of provider-managed rotation and TLS enforcement satisfies this control. Environments using external certificate authorities must document their rotation schedule and monitoring.
-  primary_enforcement_point: Kubelet serving certificate bootstrap configuration, serving CSR approval workflow, and certificate chain or expiry validation.
-  implementation_surface: KubeletConfiguration serverTLSBootstrap setting, kubelet-serving CSR approver, Kubernetes certificates API, and serving certificate chain and expiry validation tooling.
+  rationale: Kubelet TLS depends on both issuance and the consumer's verification of the trusted chain, endpoint identity and validity interval. Scoped approval and timely replacement support authentication and reduce interruptions when certificates approach expiry.
+  scope: Applies to all governed kubelet HTTPS endpoints and intended consumers, including those on control-plane nodes. Support Kubernetes serving CSRs, approved external issuers and documented provider lifecycle. Retain evidence of replacement and client trust for each applicable path.
+  primary_enforcement_point: Effective kubelet serving certificate and client verification settings, approved issuance, and expiry monitoring.
+  implementation_surface: For native serving bootstrap, verify the feature support and effective settings, and restrict the explicit serving CSR approver to valid node identities and SANs. For external issuers, verify configured certificate activation. Observe the actual endpoint, monitor time to expiry and pending renewals, and verify trusted client traffic after replacement.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; PKI/Certificate Management
   baseline_or_ai_specific: baseline
@@ -1323,7 +1323,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-16'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0201-015
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
@@ -1370,12 +1370,12 @@
   knowledge_area: '2.2'
   control_seq: '002'
   control_title: RuntimeClass configuration for workload-appropriate isolation
-  control_statement: Clusters must define RuntimeClass resources that map workloads to appropriate container runtime handlers, ensuring that security-sensitive or AI/ML workloads use sandboxed runtimes (gVisor, Kata Containers) where required, and that GPU-accelerated workloads use validated GPU-compatible runtime configurations.
+  control_statement: Define and enforce approved RuntimeClass assignments for governed workloads. Verify that each class selects the intended configured handler on eligible nodes. Select a supported sandbox where the workload risk requires one, and separately validate the required runtime, driver and device functions for accelerator workloads.
   objective: Enable workload-specific runtime isolation by assigning appropriate container runtime sandboxing levels based on workload risk profile, with particular attention to AI/ML workloads requiring GPU access.
-  rationale: A single default runtime provides uniform isolation regardless of workload risk. Untrusted or multi-tenant AI workloads sharing a standard runc runtime can exploit kernel vulnerabilities to escape container boundaries. Without RuntimeClass configuration, GPU-accelerated workloads may require overly permissive security contexts to function, or sandboxed runtimes may block legitimate GPU device access. Explicit RuntimeClass mapping ensures each workload receives the appropriate isolation level.
+  rationale: RuntimeClass selects a configured CRI handler and can constrain scheduling to eligible nodes. Isolation and device behavior depend on the actual handler, runtime version, node platform and workload settings. Validate those properties using a representative workload and retain evidence of the actual handler selection.
   scope: Applies to all production clusters running mixed workload types or AI/ML workloads requiring GPU access. Clusters running exclusively trusted first-party workloads with homogeneous isolation requirements may document a single-runtime exception. Managed services must configure available RuntimeClass options or document provider-enforced isolation equivalents.
-  primary_enforcement_point: Kubernetes RuntimeClass resource definitions and admission policies enforcing RuntimeClass assignment for designated namespaces or workload labels.
-  implementation_surface: Kubernetes RuntimeClass API resource definitions, runtime handler configuration (nvidia, runsc, kata), node selectors for GPU scheduling, GPU compatibility validation matrix (runtime/driver/CUDA versions), and admission policies enforcing RuntimeClass selection.
+  primary_enforcement_point: RuntimeClass definitions, trusted workload classification, admission policy, node readiness inventory and effective runtime handler configuration.
+  implementation_surface: Verified runtime handlers and approved class assignments, trusted namespace or workload classification, eligible node scheduling and readiness labels, actual Pod-to-CRI runtime evidence, and GPU/runtime compatibility tests where applicable.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Platform; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -1383,19 +1383,19 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-02-28'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0202-003
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
   knowledge_area: '2.2'
   control_seq: '003'
   control_title: Container runtime patching and version management
-  control_statement: Container runtime versions must be tracked against a supported version matrix, patched within defined SLA timelines for security vulnerabilities, and validated for compatibility with the Kubernetes version and workload requirements before deployment to production nodes.
+  control_statement: Inventory runtime versions by node pool against approved vendor support and Kubernetes compatibility sources. Define risk-based patch deadlines, their start events and exception authority. Apply applicable fixes within those deadlines and verify installed state. Validate workload compatibility and recovery on a representative canary before rolling out to production.
   objective: Ensure that known container runtime vulnerabilities are remediated promptly and that runtime updates do not introduce compatibility regressions that could affect workload availability or security posture.
-  rationale: Container runtime vulnerabilities (e.g., CVE-2024-21626 in runc) can enable container escape, host filesystem access, or denial of service. Delayed patching leaves nodes exposed to publicly known exploits. However, untested runtime updates can break container networking, storage drivers, or GPU passthrough, causing workload failures. A structured patching cadence with compatibility validation balances timely remediation against operational stability.
-  scope: Applies to containerd, CRI-O, runc, and any supplementary runtime components (gVisor runsc, Kata Containers runtime) on all cluster nodes. Managed Kubernetes services satisfy this control when the provider documents their runtime patching SLA and the customer validates provider compliance. Version pinning documentation must accompany all production runtime deployments.
+  rationale: Vendor support, advisory applicability, effective installed state and the organization's remediation deadline are distinct facts. Validate updates against the Kubernetes version and required workload, network, storage and device functions before deployment. Retain the canary result and an approved recovery path.
+  scope: Applies to containerd, CRI-O, runc and applicable supplementary runtime components on governed nodes. For provider-operated runtimes, record applicable provider support and patch commitments and corroborate the installed build or remediation status for the affected pool. Record unavailable evidence and approved exceptions.
   primary_enforcement_point: Node image build pipeline, vulnerability scanning integration, and change management process for runtime version updates.
-  implementation_surface: Runtime version tracking matrix (containerd, runc, NVIDIA Container Runtime), CVE monitoring feeds (GitHub advisories, NVIDIA security bulletins), node pool rolling update procedures, and runtime compatibility validation tooling.
+  implementation_surface: Per-pool runtime and node image inventory, dated vendor support and Kubernetes compatibility sources, advisory applicability decisions, approved severity-based deadlines, exception and installed-patch evidence, and the documented canary and recovery procedure.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; Vulnerability Management
   baseline_or_ai_specific: baseline
@@ -1403,7 +1403,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-02-28'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0202-004
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
@@ -1449,7 +1449,7 @@
   domain_name: Node, Runtime, and OS Security
   knowledge_area: '2.2'
   control_seq: 008
-  control_title: Container runtime socket root-only protection
+  control_title: Container runtime socket access protection
   control_statement: Runtime control sockets for rootful daemons must be owned by root and accessible only to authorized host principals. For approved rootless daemons, restrict access to the dedicated daemon identity and explicitly authorized administrators. Prevent workload access to the host socket.
   objective: Prevent unauthorized local access to the container runtime control socket on cluster nodes.
   rationale: The container runtime socket provides full control over container lifecycle operations. If non-root users, compromised workloads, or local processes can reach the socket, they can create privileged containers, escape isolation boundaries, or interfere with other workloads. Socket ownership and permission controls are independently auditable from broader runtime configuration settings.
@@ -1463,7 +1463,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-16'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0202-009
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
@@ -1490,12 +1490,12 @@
   knowledge_area: '2.2'
   control_seq: '010'
   control_title: Node default seccomp profile enforcement
-  control_statement: Nodes must enforce approved default seccomp profiles for container workloads, with policy mechanisms ensuring workloads inherit those seccomp protections by default unless a documented exception exists.
+  control_statement: Supported Linux nodes must apply the container runtime's approved default seccomp profile to eligible unprivileged workloads that omit a profile. Require separate admission rules for explicit overrides and privileged workloads, with documented exceptions.
   objective: Reduce container escape risk by constraining workload system-call access through default seccomp enforcement.
   rationale: Default seccomp profiles reduce the kernel attack surface available to workloads before a runtime vulnerability is exploited. Enforcing seccomp inheritance by default is independently auditable from broader mandatory access control activation because it governs system-call mediation for container processes.
-  scope: Applies to production cluster nodes and the workloads scheduled onto them. Seccomp defaults and AppArmor or SELinux activation must be validated for supported operating systems, node pools, and runtime configurations, with exceptions documented and reviewed.
+  scope: Applies to supported Linux production nodes and their container workloads. Verify each applicable node pool and runtime configuration, including fresh workloads after changing the default and replacement of existing workloads. Evaluate SELinux and AppArmor controls separately under SAF-K8S-0303-003 and SAF-K8S-0303-007 where applicable.
   primary_enforcement_point: Node seccomp default configuration and workload policy enforcement for seccomp profile inheritance.
-  implementation_surface: Default seccomp profile configuration, kubelet or runtime defaults, and admission or policy controls that require approved seccomp settings on workloads.
+  implementation_surface: Verify the effective kubelet seccompDefault setting or the supported platform equivalent, the applied runtime filter and the active admission policy. Confirm the result for omitted profiles, explicit approved profiles, and unauthorized overrides. Check each exception's owner, scope, expiry, and removal.
   owner_primary: Security Engineering
   owner_supporting: Platform Engineering; OS/Infrastructure
   baseline_or_ai_specific: baseline
@@ -1535,7 +1535,7 @@
   rationale: Kubernetes v1.37 enables the beta KubeletInUserNamespace gate by default and can report status.nodeInfo.runningInUserNamespace. The gate does not create a Linux user namespace. The status is a kubelet report, so use independent process observations to confirm effective namespace membership and UID and GID mappings.
   scope: Applies to deployments claiming rootless Kubernetes node components. Verify the kubelet, CRI runtime, kube-proxy when applicable and active node CNI components. Record OS, runtime, network, storage and provider prerequisites and approved exceptions. Pod user namespaces have a separate scope.
   primary_enforcement_point: Effective node process configuration and independently managed workload eligibility policy.
-  implementation_surface: Correlate current Node status with host-side observations of process user namespaces, UID and GID maps, and subordinate mappings. Give centrally managed label writers narrow permissions. For standard node selectors, protect the label with Node authorization and NodeRestriction. Define when eligibility is issued, rechecked or removed and how existing placement is evaluated afterward.
+  implementation_surface: Correlate current Node status with host-side observations of process user namespaces, UID and GID maps, and subordinate mappings. For standard node selectors, verify Node authorization and NodeRestriction on reserved labels. Separately restrict other label writers to approved identities with scoped access. Define when corroborated evidence expires, when eligibility is granted or removed, and how existing placements are reviewed after withdrawal.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; OS/Infrastructure
   baseline_or_ai_specific: baseline
@@ -1550,12 +1550,12 @@
   knowledge_area: '2.3'
   control_seq: '002'
   control_title: Kernel parameter hardening via sysctl
-  control_statement: Kubernetes nodes must apply hardened kernel parameters via sysctl configuration covering network stack protections (IP forwarding restrictions, reverse path filtering, SYN flood mitigation), memory protections (ASLR enforcement, restricted core dumps), and namespace isolation settings appropriate for containerized workloads.
-  objective: Harden the Linux kernel attack surface on cluster nodes by enforcing security-relevant kernel parameters that limit network-level attacks, memory exploitation, and inter-namespace information leakage.
-  rationale: Default kernel parameters are tuned for general-purpose compatibility rather than security. Without hardened sysctl settings, nodes are vulnerable to SYN flood denial-of-service, IP spoofing through disabled reverse path filtering, memory exploitation through disabled ASLR, and cross-namespace information leakage. Container workloads that share the host kernel inherit these weaknesses, making kernel-level hardening a critical defense layer beneath container isolation.
-  scope: Applies to all cluster node kernels in production environments. Specific sysctl values must be validated against workload requirements, as some AI/ML networking configurations (e.g., RDMA, high-performance networking) may require adjusted network stack parameters with documented risk acceptance. Managed services where kernel parameters are provider-controlled require provider hardening attestation.
+  control_statement: Define and enforce a versioned sysctl profile for each governed Linux node role. Record the kernel key, approved value, scope, applicability and exception for each setting. Verify the effective values after provisioning and reboot, and validate required Kubernetes network, workload and device behavior.
+  objective: Apply reviewed kernel settings to the applicable node or Pod namespace while preserving required network and workload functions.
+  rationale: Kernel versions, namespaces and node roles determine the effects of sysctl values. Review IPv4 forwarding and reverse path validation against CNI routing. SYN cookies provide a fallback on backlog overflow. ASLR, privileged-process dump restrictions and kernel-information visibility each address distinct behavior.
+  scope: Applies to applicable Linux Kubernetes node roles and supported Pod namespaces. Review role-specific CNI, asymmetric routing, RDMA and accelerator dependencies. For provider-controlled settings, retain versioned evidence for the affected node pools and approved exceptions.
   primary_enforcement_point: Node provisioning templates applying sysctl configuration via /etc/sysctl.d/ drop-in files or cloud-init scripts.
-  implementation_surface: Sysctl configuration files (/etc/sysctl.d/), kernel parameter hardening values, cloud-init or configuration management provisioning, CIS Benchmark verification, and RDMA/high-performance networking parameter tuning for AI workloads.
+  implementation_surface: Versioned sysctl.d provisioning, effective procfs observations after provisioning and reboot, approved Pod-safe namespaced settings, observable normal-path checks for the affected CNI and workloads, and a pool-specific exception and recovery record.
   owner_primary: Platform Engineering
   owner_supporting: OS/Infrastructure; Security Engineering
   baseline_or_ai_specific: baseline
@@ -1563,7 +1563,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-02-28'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-24'
 - control_id: SAF-K8S-0203-004
   domain_code: D02
   domain_name: Node, Runtime, and OS Security
@@ -2130,12 +2130,12 @@
   knowledge_area: '3.2'
   control_seq: '002'
   control_title: Linux capability drop-all and least-privilege add-back
-  control_statement: All containers must drop ALL Linux capabilities and add back only the specific capabilities required for the workload to function, with GPU workloads documenting which elevated capabilities (e.g., SYS_ADMIN, SYS_RAWIO) are required for device access and whether least-privilege alternatives (device plugins, CDI) can replace them.
+  control_statement: All Linux containers must drop ALL capabilities and add back only the specific capabilities required for the workload to function, with GPU workloads documenting which elevated capabilities (e.g., SYS_ADMIN, SYS_RAWIO) are required for device access and whether least-privilege alternatives (device plugins, CDI) can replace them.
   objective: Minimize the kernel-level privileges available to containers by enforcing a drop-all-then-add-back capability model, preventing unnecessary access to dangerous kernel interfaces including those commonly over-provisioned for GPU workloads.
   rationale: Linux capabilities grant fine-grained kernel privileges that attackers can use for container escape, network manipulation, or host filesystem access. GPU workloads are frequently granted SYS_ADMIN or SYS_RAWIO for device access, but these capabilities also enable mount namespace manipulation and raw I/O to any device. Without a drop-all baseline, containers inherit a default capability set that includes NET_RAW, enabling network-level attacks within the cluster.
-  scope: Applies to all containers in production clusters. GPU and accelerator workloads must document required capabilities and demonstrate that device-plugin or CDI-based alternatives have been evaluated before elevated capabilities are approved.
-  primary_enforcement_point: Pod Security Admission (Restricted level requires drop ALL), policy engine rules validating capabilities.add lists against an approved allowlist per workload class.
-  implementation_surface: 'Container securityContext.capabilities (drop: ALL, add: specific capabilities), Pod Security Admission (Restricted level), policy engine allowlists for per-workload-class capability grants, NVIDIA device plugins with CDI (Container Device Interface) support (--cdi-enabled flag), containerd 1.7+/CRI-O 1.28+ CDI runtime support, strace and seccomp log profiling for capability verification, GPU driver version documentation, and InfiniBand/RDMA capability scoping (IPC_LOCK, NET_RAW) for multi-GPU training pods.'
+  scope: Applies to Linux containers in production clusters. GPU and accelerator workloads must document required Linux capabilities and demonstrate that device-plugin or CDI-based alternatives have been evaluated before elevated capabilities are approved.
+  primary_enforcement_point: Pod Security Admission at the Restricted level requires Linux containers to drop ALL and permits adding only NET_BIND_SERVICE. Use an approved workload-class policy for any Linux capability exception outside Restricted enforcement.
+  implementation_surface: 'Container securityContext.capabilities (drop: ALL, add: specific capabilities), Pod Security Admission (Restricted level), policy engine allowlists for per-workload-class capability grants. For NVIDIA CDI device allocation, use a strategy supported by the pinned device plugin, such as --device-list-strategy=cdi-annotations, with a compatible driver, CDI-enabled runtime and verified device specifications. Verify actual device access and minimum required Linux capabilities for each accelerator workload, including RDMA only where used.'
   owner_primary: Application Development teams
   owner_supporting: Platform Engineering; AI/ML Platform team; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -2230,12 +2230,12 @@
   knowledge_area: '3.3'
   control_seq: '001'
   control_title: Seccomp profile enforcement
-  control_statement: All containers must run with a seccomp profile of at least RuntimeDefault, and workloads with elevated risk or specialized syscall requirements must use custom seccomp profiles that restrict allowed syscalls to the minimum set needed for operation, with profiles audited and version-controlled.
-  objective: Limit the kernel attack surface available to each container by enforcing seccomp system call filtering, preventing exploitation of unused or dangerous syscalls.
-  rationale: The Linux kernel exposes over 300 syscalls, many of which are unnecessary for containerized workloads and have historically been targets for privilege escalation exploits (e.g., keyctl, ptrace, mount). Without seccomp enforcement, a compromised container can invoke any syscall the kernel supports, dramatically expanding the attack surface. The RuntimeDefault profile blocks the most dangerous syscalls, while custom profiles provide workload-specific hardening.
-  scope: Applies to all containers in production clusters. The RuntimeDefault profile is the minimum baseline. Custom profiles are required for workloads that need syscalls blocked by RuntimeDefault or for high- security workloads that should be restricted beyond RuntimeDefault. Unconfined seccomp is prohibited without documented exception.
-  primary_enforcement_point: 'Pod securityContext.seccompProfile field (type: RuntimeDefault or Localhost), enforced by PSA (Restricted level) and policy engine rules.'
-  implementation_surface: Pod securityContext.seccompProfile field (RuntimeDefault, Localhost), Security Profiles Operator (SPO) for custom SeccompProfile CRD deployment and management, seccomp profile JSON files in version control, Pod Security Admission (Restricted level enforces seccomp), policy engine rules denying Unconfined seccomp, container runtimes (containerd, CRI-O) for seccomp enforcement, GKE Sandbox (gVisor) as alternative isolation on GKE Autopilot, and SPO installation on EKS/AKS self-managed node groups.
+  control_statement: Supported unprivileged Linux containers must use an approved RuntimeDefault or Localhost seccomp profile. Where risk or workload syscall requirements justify a custom profile, limit it to the approved operations needed by the workload and audit and version the policy.
+  objective: Reduce the Linux kernel attack surface available to each covered container by enforcing an approved system-call filter.
+  rationale: A seccomp filter limits system-call access. RuntimeDefault behavior varies with runtime and version. A custom profile can enforce workload-specific rules when the filter, architecture and runtime are verified in representative execution.
+  scope: Applies to supported unprivileged Linux containers, including regular, init and ephemeral containers. Document and review applicable exceptions. Verify separate isolation controls for workloads requiring privileged execution.
+  primary_enforcement_point: Use Pod or container securityContext.seccompProfile, Pod Security Admission or an equivalent policy for allowed profile types, and the node runtime for effective filter enforcement.
+  implementation_surface: Inspect the effective Pod and container profile fields and verify Localhost profile installation on every eligible node. Manage versioned custom filters with the Security Profiles Operator or an equivalent distribution mechanism. Verify workload behavior, rollout, replacement, rollback, and provider and architecture support.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; Application Development teams
   baseline_or_ai_specific: baseline
@@ -2495,7 +2495,7 @@
   rationale: Pod-level limits alone do not prevent a team from deploying many bounded pods until a namespace or cluster is exhausted. LimitRange establishes default and maximum values, while ResourceQuota constrains aggregate namespace consumption and prevents one tenant from monopolizing shared capacity.
   scope: Applies to all production namespaces. Accelerator-specific quotas remain applicable where GPU or AI resources are allocated to teams or workloads.
   primary_enforcement_point: LimitRange and ResourceQuota admission controllers plus namespace governance reviews and quota utilization monitoring.
-  implementation_surface: LimitRange objects, ResourceQuota objects, and namespace resource consumption dashboards including accelerator quota usage where applicable.
+  implementation_surface: Inspect the effective Container LimitRange and ResourceQuota in each applicable namespace. A configured container maximum can also set the default limit and request. Review those values to avoid assigning unintended accelerator requests, and keep requests and limits equal for non-overcommittable resources when both are set. Use requests.<extended-resource> quota keys for aggregate extended-resource requests. Check admitted Pod resources and monitor quota accounting and accelerator usage where applicable.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Platform team; Application Development teams
   baseline_or_ai_specific: baseline
@@ -4710,12 +4710,12 @@
   knowledge_area: '6.1'
   control_seq: 008
   control_title: CI/CD build-time container image vulnerability scanning
-  control_statement: All container images must undergo automated vulnerability scanning during the CI/CD build stage before they are pushed to any registry, and images with unmitigated critical or high-severity vulnerabilities must be blocked from promotion unless a documented risk acceptance is approved.
-  objective: Catch known vulnerabilities early in the image lifecycle by enforcing build-time scanning and promotion gates before vulnerable images enter shared registries.
-  rationale: Build-time scanning is the earliest scalable point to stop vulnerable images from propagating downstream. If critical findings are not blocked before push, the same vulnerable image can spread across registries, environments, and workloads. This is a distinct control claim from post-push and runtime exposure monitoring.
-  scope: Applies to all container images built for production and pre-production Kubernetes workloads, including AI/ML images with native CUDA, cuDNN, NCCL, and framework-specific dependency chains.
-  primary_enforcement_point: CI/CD Build Stage
-  implementation_surface: CI pipeline scanning tools, build promotion gates, and pre-push risk acceptance workflow.
+  control_statement: Scan each governed candidate image before registry promotion. Bind trustworthy scan evidence to the exact image manifest digest and fail closed for unavailable, outdated or mismatched evidence and unmitigated findings at the approved severity threshold. Allow only explicitly scoped, authorized and expiring exceptions.
+  objective: Prevent governed build paths from publishing unreviewed images or images with unresolved blocking component findings.
+  rationale: A scanner finding and the promotion decision have distinct responsibilities. The gate requires evidence for the exact artifact, including valid completion and advisory freshness. Restrict other writers independently.
+  scope: Applies to governed image build and import paths and applicable architecture manifests, including native accelerator and model runtime dependencies. Verify actual scanner coverage, evidence carriage and access to the registry.
+  primary_enforcement_point: Trusted build scan evidence, promotion decision and restricted registry push credentials.
+  implementation_surface: Scan packaged images, bind evidence to immutable manifest and scan configuration, validate completeness and age, and reject blocking findings before push. Verify scoped exception expiry, exact manifest publication and absent blocked tags independently.
   owner_primary: DevSecOps / Release Engineering
   owner_supporting: ML Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -4850,12 +4850,12 @@
   knowledge_area: '6.1'
   control_seq: 018
   control_title: Registry push-time container image vulnerability rescanning
-  control_statement: Container images must be rescanned at registry push time so newly built or externally introduced images receive current vulnerability analysis before promotion or deployment decisions are made.
-  objective: Maintain current vulnerability visibility for pushed container images after build completion by rescanning images in registries.
-  rationale: Build-time scanning alone does not cover images introduced outside standard CI paths or vulnerability disclosures that occur between build completion and registry promotion. Registry rescanning provides a current checkpoint at the artifact distribution layer.
-  scope: Applies to container registries and deployed workloads across all Kubernetes clusters, including runtime scanning of AI/ML images and continuous monitoring of native library exposure.
-  primary_enforcement_point: Registry webhook scanning and registry-side rescan configuration.
-  implementation_surface: Registry webhook scanning, registry-native vulnerability scanning services, image push events, and rescan results for pushed images.
+  control_statement: Rescan each governed image after registry admission and refresh the evidence as advisory coverage or policy changes. Require a current disposition bound to the exact registry manifest digest before promotion or deployment.
+  objective: Keep deployed and promoted images subject to current post-push vulnerability evidence for their actual manifest and platform.
+  rationale: Build checks may precede later disclosures or miss imported images. Result age, scanner and feed identity, digest matching and alternate deployment paths need independent controls.
+  scope: Applies to governed registry manifests and promotion or admission. Exercise real import and push events, refresh cadence, multi-architecture coverage and quarantine. Assess vulnerability exposure for already running workloads separately.
+  primary_enforcement_point: Registry-side scan and rescan orchestration, trusted disposition storage and promotion or deployment policy.
+  implementation_surface: Record digest and platform, scanner and advisory revisions and clock. Treat missing, stale or failed evidence as ineligible. Reassess on feed changes, retain decisions and apply approved exceptions to exact artifacts and time windows.
   owner_primary: DevSecOps / Release Engineering
   owner_supporting: ML Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -4910,12 +4910,12 @@
   knowledge_area: '6.1'
   control_seq: '021'
   control_title: Container registry trusted-source network restriction
-  control_statement: Container registries must enforce network restrictions that limit registry access to trusted sources, approved CIDR ranges, private endpoints, or equivalent managed network paths.
-  objective: Prevent registry access from untrusted networks by enforcing trusted-source network boundaries around container registries.
-  rationale: Even when registry users authenticate correctly, broad network exposure increases the opportunity for credential abuse, scanning, and exfiltration. Network restrictions create a separate boundary that reduces the exposed attack surface for registry services.
-  scope: Applies to all container registries used for storing production, staging, and development images, including model-serving image registries and OCI artifact stores. Public mirror registries must be proxied through an authenticated pull-through cache.
-  primary_enforcement_point: Registry network policy, private endpoint, firewall, and CIDR restriction configuration.
-  implementation_surface: Cloud registry network settings, private endpoints, firewall rules, trusted CIDR restrictions, VPC endpoint policies, and reachability validation for registry access paths.
+  control_statement: Restrict container and OCI registry connections to approved network sources using the mechanisms available in the deployed environment. Verify trusted access and effective denial at each registry entry point.
+  objective: Reduce registry network exposure and preserve access through documented approved paths.
+  rationale: Network policy can prevent unapproved sources from reaching the registry. Request authentication and repository authorization are separate controls.
+  scope: Applies to governed registries, mirrors and caches. Inventory private and public resolution, direct endpoints, service paths and management interfaces. Use approved cache and authentication policy where applicable.
+  primary_enforcement_point: Effective ingress or connection policy at each registry endpoint and associated network boundary.
+  implementation_surface: Verify private endpoint, firewall, CIDR or workload-selector enforcement as applicable. Probe both permitted and denied routes and retain exact path evidence.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; DevSecOps / Release Engineering
   baseline_or_ai_specific: baseline
@@ -4970,12 +4970,12 @@
   knowledge_area: '6.1'
   control_seq: '024'
   control_title: Kubelet authorization for cached private images
-  control_statement: Kubelets running private registry images must verify pull authorization before allowing a workload to start from a cached image. Apply AlwaysVerify with the KubeletEnsureSecretPulledImages feature enabled where supported, or demonstrate equivalent enforcement for the deployed platform.
+  control_statement: For images requiring registry credentials, kubelets must verify pull credentials before allowing a workload to start from cache. Apply AlwaysVerify with the KubeletEnsureSecretPulledImages feature enabled where supported, or demonstrate equivalent enforcement for the deployed platform.
   objective: Preserve private image access controls when an eligible node already holds the image.
-  rationale: A previously pulled image can remain available in a node cache. When the image-pull feature is enabled, the upstream default NeverVerifyPreloadedImages exempts images placed on the node outside the kubelet pull path. AlwaysVerify applies credential verification to all cached images. An identity using previously successful pull credentials can be verified from a local record. Verify credential distribution and rotation separately under SAF-K8S-0601-022 and SAF-K8S-0601-023.
+  rationale: A previously pulled image can remain available in a node cache. The upstream default NeverVerifyPreloadedImages exempts images that kubelet classifies as preloaded, including existing cache entries when the feature is first enabled or retained pull records are lost. AlwaysVerify applies verification regardless of image origin. Kubelet can match previously successful pull credentials against its local record without contacting the registry. Registry-side revocation can therefore leave prior credentials usable for cached starts. Verify credential distribution and rotation separately under SAF-K8S-0601-022 and SAF-K8S-0601-023, and verify revocation behavior independently.
   scope: Applies to eligible kubelets in self-managed and managed Kubernetes node pools that run workloads using private registry images. Confirm the supported Kubernetes version, effective feature state and policy for each pool, including replacement nodes.
   primary_enforcement_point: Effective kubelet image pull credential verification policy or a provider control with equivalent observable behavior.
-  implementation_surface: Version-aware kubelet configuration and node-pool inventory. Verify effective AlwaysVerify where supported. With an approved private fixture and exact digest, confirm an authorized pull and cache entry, deny a cached-only workload lacking the required pull identity, and confirm cached use with the authorized identity. Record any provider limitations and equivalent controls. Validate revocation and rotation independently.
+  implementation_surface: Version-aware kubelet configuration and node-pool inventory. Verify effective AlwaysVerify where supported. With an approved private fixture and exact digest, confirm an authorized pull and cache entry, deny a cached-only workload lacking matching credentials, and confirm authorized cached reuse. Check the pull policies and preloaded image paths used by each eligible pool. Record provider limits and equivalent controls. Validate revocation and rotation independently.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; DevSecOps / Release Engineering
   baseline_or_ai_specific: baseline
@@ -5510,12 +5510,28 @@
   knowledge_area: '6.5'
   control_seq: '001'
   control_title: OPA/Gatekeeper policies for Kubernetes and AI workloads
-  control_statement: Kubernetes clusters must deploy OPA/Gatekeeper with constraint templates and constraints that enforce organizational security policies, including AI-workload-specific admission policies for GPU resource request validation, image provenance verification, and runtime class enforcement for GPU-enabled workloads. Constraint templates must be version-controlled and tested before deployment.
-  objective: Enforce Kubernetes security policies at admission time using OPA/Gatekeeper, including AI-specific constraints that govern GPU allocation, image trust, and runtime class selection for ML workloads.
-  rationale: Without admission-time policy enforcement, workloads can be deployed with excessive GPU resource requests (causing resource exhaustion or cost overruns), from untrusted image sources (enabling supply chain attacks), or with incorrect runtime classes (bypassing GPU isolation or security boundaries). OPA/Gatekeeper provides declarative, auditable policy enforcement that prevents non-compliant workloads from entering the cluster.
-  scope: Applies to all Kubernetes clusters running AI/ML workloads. Constraint templates must cover both general Kubernetes security policies and AI-specific policies. Clusters not running AI workloads may omit GPU-specific constraints. Policy exceptions must be namespaced and documented.
+  control_statement: Kubernetes clusters must deploy OPA/Gatekeeper with constraint templates and constraints that
+    enforce organizational security policies, including AI-workload-specific admission policies for GPU resource
+    request validation, image provenance verification, and runtime class enforcement for GPU-enabled workloads.
+    Constraint templates must be version-controlled and tested before deployment.
+  objective: Enforce Kubernetes security policies at admission time using OPA/Gatekeeper, including AI-specific
+    constraints that govern GPU allocation, image trust, and runtime class selection for ML workloads.
+  rationale: Without admission-time policy enforcement, workloads can be deployed with excessive GPU resource requests
+    (causing resource exhaustion or cost overruns), from untrusted image sources (enabling supply chain attacks),
+    or with incorrect runtime classes (bypassing GPU isolation or security boundaries). OPA/Gatekeeper provides
+    declarative, auditable policy enforcement that prevents non-compliant workloads from entering the cluster.
+  scope: Applies to all Kubernetes clusters running AI/ML workloads. Constraint templates must cover both general
+    Kubernetes security policies and AI-specific policies. Clusters not running AI workloads may omit GPU-specific
+    constraints. Policy exceptions must be namespaced and documented.
   primary_enforcement_point: Kubernetes OPA/Gatekeeper validating admission webhook.
-  implementation_surface: OPA/Gatekeeper deployment on Kubernetes clusters, Rego-based constraint templates and constraint resources for AI-specific policies, GPU resource request validation constraints (nvidia.com/gpu resource limits), image provenance verification constraints requiring cosign signatures for GPU pods, RuntimeClass enforcement constraints for nvidia RuntimeClass on GPU workloads, AI CRD resource limit constraints for TrainingJob GPU quotas, gator test CLI for constraint template testing, and version-controlled constraint template Git repositories deployed via GitOps.
+  implementation_surface: Use version-controlled Rego constraints and Gator tests for approved GitOps promotion.
+    Validate effective GPU resource declarations on Pods, including admitted defaults and init and sidecar accounting.
+    Require the RuntimeClass approved for the cluster's configured GPU runtime. For GPU Pod image provenance, have
+    a Gatekeeper constraint require an immutable image digest and verify a trusted Cosign signature through an authenticated
+    verifier. Reject missing or invalid verification and test the verifier failure path. For each supported training
+    API and runtime topology, check the version-specific declared GPU resources and replica or node counts. For
+    example, Kubeflow Trainer v2 uses TrainJob. Use separate evidence for generated workloads, namespace quota,
+    accelerator allocation, and runtime operation.
   owner_primary: Platform Engineering
   owner_supporting: ML Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -5523,7 +5539,7 @@
   status: draft
   superseded_by_control_id: null
   date_created: '2026-02-28'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-23'
 - control_id: SAF-K8S-0605-002
   domain_code: D06
   domain_name: Supply Chain, Images, and Admission Control
@@ -8850,12 +8866,12 @@
   knowledge_area: '9.5'
   control_seq: '033'
   control_title: Pre-load model file structure and metadata validation
-  control_statement: Organizations must validate model file structure, header metadata, and format-specific integrity characteristics before loading model artifacts so malformed, unexpected, or policy-violating model files are rejected prior to deserialization.
-  objective: Detect malformed, deceptive, or policy-violating model artifacts before load by validating file structure and metadata rather than relying only on file extension or claimed format.
-  rationale: Even when a model claims to use an approved format, malformed headers, inconsistent metadata, unsafe operators, or deceptive container structures can still bypass naive controls. Pre-load validation checks the actual file structure and metadata so invalid or suspicious artifacts are rejected before model loading begins.
-  scope: Applies to all model loading operations on Kubernetes, including inference servers, training pipelines loading pretrained weights, and fine-tuning jobs. Covers header and magic-byte checks, metadata validation, size and structure verification, and format-specific policy checks before model load. Excludes the safe-format allowlist and unsafe deserialization enforcement decisions, which are addressed separately.
-  primary_enforcement_point: Model intake validation logic and promotion or admission verification point.
-  implementation_surface: Model file structure validation, header magic-byte checks, size bounds, ONNX operator allowlists, TensorFlow custom-op validation, metadata verification, and pre-load inspection results demonstrating suspicious or malformed artifacts are rejected.
+  control_statement: Validate model bytes before calling the format-specific loader. Require trusted size and format limits, schema and metadata policy, exact data bounds, and any format-specific operation restrictions. Fail closed and record the disposition.
+  objective: Stop unexpected or policy-violating model files at the intake boundary before the loader consumes their data.
+  rationale: A valid filename or supported format leaves the actual contents and application-specific metadata unverified. Early bounded checks reduce invalid and unapproved loading paths.
+  scope: Applies to model intake for serving, fine-tuning and training. Define and test the exact checks and loader versions for formats and routes actually used.
+  primary_enforcement_point: Bounded preflight at the model intake and loader boundary.
+  implementation_surface: Verify format structure, size, types and offsets, expected metadata and any applicable operators against pinned policy. Bind the decision to exact bytes and retain sanitized rejection and approved-load evidence.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -9390,12 +9406,12 @@
   knowledge_area: '9.6'
   control_seq: '002'
   control_title: Large-scale data integrity verification
-  control_statement: Large training datasets must be protected using hierarchical hashing, manifest-based integrity verification, and segmented integrity checking across distributed storage, with resilience strategies (erasure coding or mirroring) selected based on ML data availability and integrity requirements.
-  objective: Detect tampering or corruption in large training datasets efficiently through scalable integrity verification mechanisms that work across distributed storage systems.
-  rationale: Training datasets can be terabytes to petabytes in size, stored across distributed file systems and object stores. Flat hashing of entire datasets is computationally infeasible for verification. Without hierarchical and segmented integrity checking, small targeted modifications (e.g., poisoning a subset of training images) go undetected. Without appropriate resilience strategies, storage failures that corrupt training data are not recoverable, and the wrong resilience choice can trade integrity for availability or vice versa.
-  scope: Applies to all training datasets stored on persistent volumes, distributed file systems, or object storage on Kubernetes that exceed single-node verification capacity. Covers hierarchical hashing, manifest generation, segmented verification, and storage resilience configuration. Excludes small datasets that can be verified with flat hashing.
-  primary_enforcement_point: Data storage configuration, dataset manifest generation tooling, and integrity verification job configurations in data pipeline orchestrators.
-  implementation_surface: Hierarchical hashing with Merkle tree construction over dataset segments, signed dataset manifests listing segment hashes, sizes, and locations, segmented integrity verification jobs in data pipeline orchestrators, storage resilience configuration (erasure coding, mirroring, object versioning) on distributed file systems and object storage, and incremental verification for changed segments.
+  control_statement: Verify the exact approved dataset version before training. Bind the expected inventory, immutable segment identifiers, lengths and digests to an independently trusted manifest. Use a canonical hierarchical commitment for distributed or incremental checks when it fits the verification model. Select and exercise recovery independently.
+  objective: Detect missing, changed or substituted segments before training consumes the dataset and exercise the storage recovery policy.
+  rationale: A validated streaming digest detects changed bytes relative to a trusted expectation. Partitioning and tree commitments support independent and incremental checks. Durability and agreement with an authorized dataset version require separate evidence.
+  scope: Applies to governed datasets on persistent volumes, distributed file systems and object or artifact stores. Set segment size, verification cadence and proof mode based on the workload and storage. Verify the deployment and recovery at operational scale.
+  primary_enforcement_point: Dataset approval and manifest provenance, pre-consumption integrity verification and the storage recovery policy.
+  implementation_surface: Record versioned storage identifiers in an authenticated manifest. Verify exact inventory and bounded streaming segment hashes and validate any tree root or inclusion proofs against the trusted commitment. Fail closed before training and exercise recovery on the real storage.
   owner_primary: Data Engineering
   owner_supporting: Storage Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -9410,12 +9426,12 @@
   knowledge_area: '9.6'
   control_seq: '004'
   control_title: Statistical drift, outlier, and input validation for training data poisoning detection
-  control_statement: Training data pipelines must implement statistical drift detection, outlier analysis, and input validation to detect poisoned, tampered, or anomalous training data before it reaches model training.
-  objective: Detect broad data poisoning attacks in training data pipelines by identifying anomalous patterns, distribution shifts, and schema or value violations before training begins.
-  rationale: Broad data poisoning attacks are often subtle enough to blend into large training corpora unless the pipeline continuously checks distributions, outliers, and input validity. These statistical and validation controls provide the pre-training quality gate that prevents poisoned or corrupted data from silently entering the model-development lifecycle.
-  scope: Applies to all training data ingestion and feature-refresh pipelines on Kubernetes. Covers statistical analysis of incoming training data, schema and value validation, and pre-training quality gates. Excludes annotation-pipeline-specific label integrity controls.
-  primary_enforcement_point: Data ingestion validation stages and pre-training data quality gate configurations.
-  implementation_surface: Statistical drift detection on feature distributions, outlier analysis in feature space, input schema and value-range validation, and pre-training quality gates for incoming datasets and refreshed feature values.
+  control_statement: Before training, verify approved dataset schema, input bounds and selected statistical quality indicators against a representative versioned baseline. Hold invalid data for review and document the limits of those checks.
+  objective: Keep invalid or anomalous data out of the governed training pipeline until reviewed.
+  rationale: Schema, drift and outlier checks detect only defined discrepancies. Establish data provenance, access and integrity alongside statistical screening, and use independent evidence to investigate causes.
+  scope: Applies to governed training intake and feature refresh. Verify deployed datasets, sampling and shifts, configured thresholds, action on invalid data, and relevant integrity controls.
+  primary_enforcement_point: Pre-training quality policy and the durable release gate.
+  implementation_surface: Record the eligible baseline and sampled inputs, schema and bounds, comparison outputs, authorized investigation and release decisions. Evaluate representative deployment coverage, sensitivity and operational limits.
   owner_primary: Data Engineering
   owner_supporting: Security Engineering; ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -9430,12 +9446,12 @@
   knowledge_area: '9.6'
   control_seq: '005'
   control_title: Annotation pipeline integrity and targeted label attack detection
-  control_statement: Training data annotation pipelines must detect label modification attacks through annotation pipeline integrity verification, annotator authentication, inter-annotator agreement monitoring, and targeted label flipping detection using historical label distribution comparison.
-  objective: Detect and prevent targeted label attacks in annotation workflows before compromised labels reach model training.
-  rationale: 'Targeted label attacks differ from general data poisoning because the attacker manipulates labels rather than the underlying feature values. Defending against that threat requires controls tied to the annotation process itself: authenticated annotators, integrity checks on annotation workflows, and analytics that surface suspicious changes in label distributions or reviewer disagreement.'
-  scope: Applies to automated and human-in-the-loop annotation pipelines on Kubernetes. Covers annotator authentication, annotation workflow integrity, inter-annotator agreement monitoring, and targeted label flipping detection. Excludes broader feature-distribution and schema validation for raw training data ingestion.
-  primary_enforcement_point: Annotation platform access controls, workflow integrity checks, and label consistency verification stages.
-  implementation_surface: Annotation platform access logs with annotator identity, annotation API and workflow integrity checks, inter-annotator agreement metrics, historical label distribution comparison, and targeted label-flipping detection logic for training datasets.
+  control_statement: Authenticate annotation contributors and bind each review to an exact dataset version and asset. Require independent approval or authorized adjudication, and hold unresolved records before training. Use agreement and historical label metrics to prioritize independent quality investigations.
+  objective: Prevent unapproved or unverifiable annotations from entering training and identify changes that require review.
+  rationale: Version and actor checks verify custody and review policy. Agreement and distribution checks summarize observed changes and require separate evidence to assess semantic correctness or intent.
+  scope: Applies to governed human and automated annotation inputs, corrections and release workflows. Verify actual identity, labels, review policy, versioned storage, and monitoring accuracy and follow-up.
+  primary_enforcement_point: Annotation access controls, independently authorized workflow decisions and the label release gate.
+  implementation_surface: Record exact dataset and asset identities, trusted reviewers and adjudication, measure agreement and distribution changes, retain review history and block releases with missing, inconsistent or unresolved labels.
   owner_primary: Data Engineering
   owner_supporting: Security Engineering; ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -9450,12 +9466,12 @@
   knowledge_area: '9.6'
   control_seq: '006'
   control_title: Training data provenance tracking from ingestion through model training
-  control_statement: Organizations must maintain end-to-end provenance tracking for training data from ingestion through feature engineering to model training so that the origin and downstream use of training data can be traced.
-  objective: Establish verifiable lineage for training data so that compromised, biased, or recalled data can be traced to impacted models and pipeline outputs.
-  rationale: Without provenance tracking, organizations cannot determine which data was used to train a specific model or which models were affected when a data source is compromised, biased, or subject to regulatory recall.
-  scope: Applies to all training data pipelines on Kubernetes, from initial data ingestion through feature engineering to model training input. Covers data lineage metadata, provenance records, manifests, and queryability across pipeline stages. Excludes transformation-stage integrity verification controls.
-  primary_enforcement_point: Data lineage metadata store and provenance query workflow.
-  implementation_surface: Data lineage metadata stores recording source, timestamp, and lineage identifiers at ingestion and across pipeline stages, immutable provenance manifests, and provenance query tooling for tracing production models back to source data.
+  control_statement: Record authenticated and durable training lineage from approved source through transformation to the produced model. Verify the input, receipt and artifact identities and exact digests before release. Support backward and forward tracing for affected data versions.
+  objective: Trace released models to their approved inputs and identify outputs affected by a source version or transformation.
+  rationale: A successful training job can omit what it consumed. A release gate can require evidence binding source, transformations and the training run to the exact model artifact.
+  scope: Applies to governed training pipelines, metadata stores, receipt producers and model release paths. Verify access, retention, queryability and recall against actual workflows.
+  primary_enforcement_point: Trusted lineage records at stage boundaries and a policy decision on the release path.
+  implementation_surface: Bind source, run and artifact identifiers and digests to authenticated producer receipts. Reject incomplete or inconsistent lineage and test trace queries in both directions.
   owner_primary: Data Engineering
   owner_supporting: ML Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -9470,12 +9486,12 @@
   knowledge_area: '9.6'
   control_seq: '007'
   control_title: Integrity verification at each training data transformation stage
-  control_statement: Organizations must enforce integrity checks at each data transformation stage in the training data pipeline to detect tampering or corruption before altered data propagates downstream.
-  objective: Detect tampering or corruption at each transformation stage in training pipelines before poisoned or corrupted data reaches model training.
-  rationale: Without integrity checks at transformation stages, an attacker can inject poisoned or corrupted data at any point in the pipeline and the corruption propagates undetected through downstream transformations into the trained model.
-  scope: Applies to all training data pipelines on Kubernetes from ingestion through feature engineering to model training input. Covers stage-level integrity verification, hash or manifest comparison, and validation hooks at data transformation steps. Excludes end-to-end provenance recordkeeping.
-  primary_enforcement_point: Integrity verification hooks at pipeline transformation stages.
-  implementation_surface: Integrity check logs at each transformation stage, pipeline configuration showing validation hooks, manifest or hash verification between pipeline stages, and alerting or rejection records for failed stage-integrity checks.
+  control_statement: Verify exact inputs and outputs at governed training transformation boundaries. Bind them to trusted stage identities and expectations, and prevent unverified or inconsistent artifacts from reaching downstream consumers.
+  objective: Reject missing, altered or inconsistent stage artifacts before they propagate to training.
+  rationale: A successful stage and valid schema alone leave output integrity unknown. Verification can bind exact bytes to a trusted stage expectation and gate downstream use.
+  scope: Applies to governed transformations through the input consumed by training. Pin expected hashes where outputs are deterministic and independently approved. Verify provenance and configured invariants for variable outputs.
+  primary_enforcement_point: Stage input and output verification with downstream release or consumption gates.
+  implementation_surface: Record immutable stage artifacts and producer identities, verify digests and applicable invariants, reject incorrect or mislabeled outputs and verify the downstream consumer uses the approved artifact.
   owner_primary: Data Engineering
   owner_supporting: ML Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -9490,12 +9506,12 @@
   knowledge_area: '9.7'
   control_seq: '002'
   control_title: Training data privacy controls
-  control_statement: Training data must be subject to PII handling procedures, data classification, anonymization or pseudonymization where required, and data access audit trails that record who accessed which datasets and when.
-  objective: Protect personal and sensitive information within training datasets through classification, handling controls, and comprehensive access auditing to support regulatory compliance and breach investigation.
-  rationale: Training datasets frequently contain PII, proprietary information, or data subject to regulatory requirements. Without data classification, sensitive data is treated identically to public data, lacking appropriate protections. Without anonymization, PII can be memorized by models and exposed through inference. Without access audit trails, organizations cannot demonstrate compliance with data protection regulations or investigate unauthorized data access during security incidents.
-  scope: 'Applies to all training datasets on Kubernetes, including raw data, processed data, and feature data containing PII or sensitive information. Covers data classification, PII handling, anonymization, and access audit trails. References Appendix A: AI Data Privacy Governance for consent management, privacy notices, and individual data rights. Excludes inference-time data controls.'
-  primary_enforcement_point: Data classification tooling, anonymization pipeline configuration, and storage and compute platform access audit logging settings.
-  implementation_surface: Data classification tooling and labels (public, internal, confidential, restricted), PII detection and scanning at data ingestion, anonymization and pseudonymization pipelines with k-anonymity/l-diversity/t-closeness validation, automated residual PII scanning, data access audit logging (principal, dataset ID, version, timestamp) shipped to centralized SIEM, and storage platform access audit configuration for PersistentVolumes, object storage, and feature stores.
+  control_statement: Classify and approve each training dataset version for its intended use before processing. Minimize direct identifiers and unnecessary fields. Restrict actual data-plane access to approved identities, and retain attributable records of dataset version, operation, decision and time.
+  objective: Limit exposure of personal and sensitive data in training and retain access evidence for investigation and oversight.
+  rationale: Labels express intended handling. Storage and application enforcement determine who can read actual records. Field minimization addresses selected exposure risks and requires separate evaluation of disclosure and re-identification risk.
+  scope: Applies to governed raw, processed and feature data used for training. Review actual authority and intended purpose, access enforcement, de-identification claims, storage and application auditing, and audit retention separately.
+  primary_enforcement_point: Dataset approval and schema validation, actual storage or gateway access policy, and data-access event collection.
+  implementation_surface: Bind approval to the dataset version and use, hold unapproved inputs, enforce a reviewed field schema, restrict storage reads and record scoped data-access decisions. Verify Kubernetes API audits separately from kernel, storage and application reads.
   owner_primary: Data Engineering
   owner_supporting: Privacy Engineering; Security Engineering; Compliance
   baseline_or_ai_specific: ai-specific
@@ -9510,12 +9526,12 @@
   knowledge_area: '9.7'
   control_seq: '004'
   control_title: Feature store access boundary enforcement and serving authentication
-  control_statement: Feature stores must enforce authorization on feature definitions and feature views, maintain distinct access policies for online and offline stores, and authenticate feature serving requests so that only approved workloads and principals can discover or retrieve feature data.
-  objective: Protect feature stores from unauthorized discovery and access by enforcing feature view authorization, online and offline store separation, and authenticated serving paths.
-  rationale: Feature stores centralize reusable features for many models and teams. Without strong access boundaries and serving authentication, unauthorized principals can enumerate schemas, query sensitive feature views, or pivot from real-time serving access into broader historical feature data.
-  scope: Applies to Kubernetes-hosted and managed feature store deployments, including Feast, Tecton, Vertex Feature Store, and equivalent platforms. Covers feature definition authorization, online and offline access separation, and authenticated feature serving requests. Excludes training-data privacy handling and leakage validation controls implemented inside preprocessing jobs.
-  primary_enforcement_point: Feature store RBAC and authorization policies, online and offline store separation controls, and feature serving authentication settings.
-  implementation_surface: Feature store RBAC on feature definitions and views, distinct policies for online and offline stores, workload identity or service-account authentication for serving requests, and tenant-scoped access boundaries for shared feature stores.
+  control_statement: Authenticate feature-serving workloads using short-lived audience-bound credentials. Authorize feature definition discovery and reads by principal, tenant, named view and definition version. Enforce separate least-privilege access policies for online and offline data paths, including direct backend access and materialization identities.
+  objective: Restrict feature definition discovery, online serving and offline historical retrieval to explicitly authorized principals and workloads.
+  rationale: Feature registries, online stores and offline engines expose different data and operations. A successful serving check establishes the behavior of that endpoint. Alternate paths and direct store permissions require their own verification.
+  scope: Applies to Kubernetes-hosted and managed feature stores and their registries, serving endpoints, historical queries, materialization jobs and backing stores. Verify each deployed provider and identity path. The runnable example exercises an owned Kubernetes gateway and synthetic backing objects.
+  primary_enforcement_point: Feature registry and gateway authorization, serving workload authentication and native access policy on each backing store.
+  implementation_surface: Use audience-scoped workload identity, per-tenant and per-view policy, explicit definition versions, independent online and offline store privileges and store-side access evidence. Test both allowed and denied discovery and reads through application and direct backend paths.
   owner_primary: Data Engineering
   owner_supporting: ML Platform Engineering; Security Engineering; Privacy Engineering
   baseline_or_ai_specific: ai-specific
@@ -9530,12 +9546,12 @@
   knowledge_area: '9.7'
   control_seq: '005'
   control_title: Feature engineering privacy controls and leakage validation
-  control_statement: Feature engineering and preprocessing jobs must enforce PII handling controls, validate outputs before publication, and detect feature leakage or target leakage so that sensitive data is protected during feature creation and models are not trained on invalid or future-dependent features.
-  objective: Protect sensitive data during feature engineering and prevent feature or target leakage that undermines model validity and privacy.
-  rationale: Preprocessing and feature engineering pipelines frequently touch raw or derived sensitive data before features are published. Without privacy-aware handling, output validation, and leakage detection, preprocessing jobs can expose PII, publish unsafe features, or introduce target and temporal leakage that invalidates models and leaks sensitive future-state information.
-  scope: Applies to feature engineering and preprocessing jobs that create or update features for training or batch scoring. Covers PII handling controls, preprocessing output validation, and feature leakage or target leakage detection. Excludes feature store access boundaries and serving authentication, which are covered separately.
-  primary_enforcement_point: Preprocessing job security and privacy controls, feature publication validation gates, and leakage-detection pipelines.
-  implementation_surface: Preprocessing job manifests and runtime controls for PII handling, anonymization or pseudonymization where required, validation checks on derived feature outputs, temporal consistency enforcement, and automated feature leakage or target leakage analysis before publication.
+  control_statement: Validate and minimize feature data before publication. Independently check for disallowed identifiers, known target derivations and features unavailable at the intended prediction time. Hold any failed candidate before downstream reads.
+  objective: Limit sensitive exposure and preserve valid training features for the applicable prediction time.
+  rationale: Direct identifiers, target-derived signals and future observations are distinct risks and need independent evidence. An output schema and cutoff can address selected failure modes. Feature lineage and point-in-time joins require separate checks.
+  scope: Applies to preprocessing and feature publication for training and batch scoring. Verify actual source clocks, label availability, joins, producer and consumer paths, and audit retention.
+  primary_enforcement_point: Preprocessing and feature publication gates, downstream reads and approved dataset policy.
+  implementation_surface: Use a versioned feature schema, identifier minimization, verified availability timestamps, feature and label lineage, and point-in-time join checks. Retain sanitized records for rejected and accepted candidates.
   owner_primary: Data Engineering
   owner_supporting: ML Platform Engineering; Security Engineering; Privacy Engineering
   baseline_or_ai_specific: ai-specific
@@ -9550,12 +9566,12 @@
   knowledge_area: '9.7'
   control_seq: '006'
   control_title: Training dataset access restriction across storage backends
-  control_statement: Access to training datasets stored in persistent volumes, object storage, and feature stores must be restricted through Kubernetes-native and external authorization controls so that only approved workloads and principals can read or mount training data for their authorized team, project, or namespace scope.
-  objective: Enforce least-privilege access to training datasets across storage backends used for AI training and preprocessing.
-  rationale: Training datasets contain sensitive data and proprietary information. Without fine-grained access controls on persistent volumes, object stores, and feature stores, any workload or principal with broad cluster access can read or exfiltrate training data across teams or tenants.
-  scope: Applies to training dataset storage used by AI workloads on Kubernetes, including persistent volumes, object storage, and feature stores. Covers Kubernetes RBAC, storage-level access policies, external authorization, and workload identity-based access to data stores. Excludes model registry pull access and namespace deployment authorization for model serving.
-  primary_enforcement_point: Kubernetes RBAC, storage access policies, workload identity authorization, and feature store access policies governing training data access.
-  implementation_surface: Kubernetes RBAC restricting PVC mounts to authorized training namespace service accounts, cloud IAM policies via workload identity federation for object storage access, feature store RBAC for dataset-backed feature views, and external authorization controls for training data access requests.
+  control_statement: Limit governed training data access through the applicable workload identity, API, claim admission and data authorization mechanisms.
+  objective: Enforce and verify least-privilege training data access across the storage and feature backends in use.
+  rationale: Authorization over PVC API objects and admission of Pod references are different decisions. Both are distinct from data and external service access permissions.
+  scope: Applies to training workloads and their persistent volumes, object storage, and feature store access. Include workload identities, claim references, and effective API and data permissions.
+  primary_enforcement_point: The actual workload identity and claim admission policy, scoped API permissions and storage-native authorization.
+  implementation_surface: Use scoped API authorization, verify effective claim admission and approved workload identity assignment, and configure native storage and feature access policies. Observe approved and denied reads and mounts in the deployed environment.
   owner_primary: ML Platform Engineering
   owner_supporting: Data Engineering; Security Engineering; Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -9610,12 +9626,12 @@
   knowledge_area: '9.8'
   control_seq: '002'
   control_title: Inference API information exposure controls
-  control_statement: Inference APIs must be designed to minimize information disclosure by restricting output confidence scores, controlling access to logit and probability distributions, preventing feature leakage, and obfuscating model architecture details at the serving boundary.
-  objective: Reduce the information available to attackers through inference API responses, limiting the effectiveness of model extraction, inversion, and reverse engineering attacks.
-  rationale: Verbose inference API responses that include confidence scores, full probability distributions, or logit values provide attackers with the precise information needed to execute efficient model extraction and inversion attacks. Feature leakage in responses reveals model internals. Exposed architecture details (layer counts, parameter sizes, model family) enable targeted adversarial attacks. Restricting this information significantly increases the cost and difficulty of attacks without degrading legitimate use.
-  scope: Applies to all inference API response configurations on Kubernetes. Covers output field selection, confidence score precision, logit access controls, error message content, and API metadata that reveals model architecture. Excludes internal debugging endpoints that are network-isolated from external access.
-  primary_enforcement_point: Inference API response serialization configuration, API gateway response transformation policies, and model serving endpoint configuration.
-  implementation_surface: Inference API response serialization configuration (top-K only or argmax-only output, confidence score precision rounding), API gateway response transformation policies removing logit/probability distributions, model architecture metadata stripping from API responses, generic error message configuration with server-side-only detailed logging, response time jitter injection, separate internal and external inference API configurations, and API response audit tooling verifying information minimization.
+  control_statement: Enforce reviewed response field and error contracts at the inference API. Release diagnostic outputs such as logits, internal features or model metadata through an explicitly authorized path.
+  objective: Minimize inference response information according to assessed disclosure risk and approved caller needs.
+  rationale: Success bodies, error details and diagnostic metadata can disclose information beyond the public contract. The effective disclosure reduction depends on the model, configuration and served routes. Confirm authorized use and evaluate residual risks independently.
+  scope: Applies to production-facing inference success and error results and the related diagnostic serving paths. Inventory alternate routes and interfaces and verify their effective authorization controls.
+  primary_enforcement_point: The serving response serializer and the actual diagnostic authorization boundary.
+  implementation_surface: Test exact response field allowlists for valid and invalid requests, and verify authentication and authorization for named diagnostic resources. Review errors, logs, route coverage, transport and useful legitimate output according to assessed risks.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; API Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -9630,12 +9646,12 @@
   knowledge_area: '9.8'
   control_seq: '003'
   control_title: Model watermarking and fingerprinting
-  control_statement: Production model serving infrastructure must integrate watermarking or fingerprinting mechanisms that embed verifiable markers in model outputs to enable detection of stolen or unauthorized copies of model outputs.
-  objective: Enable detection and attribution of stolen model outputs by embedding imperceptible but verifiable markers that survive downstream use.
-  rationale: Even with extraction prevention controls, determined adversaries may successfully copy model behavior through distillation or output scraping. Without watermarking or fingerprinting, organizations cannot prove that a competitor's model was derived from their proprietary model, limiting legal and contractual recourse. Output watermarks provide forensic evidence of model theft that persists in downstream applications.
-  scope: Applies to production inference endpoints serving models with significant intellectual property value on Kubernetes. Covers watermark embedding at the serving layer, fingerprint verification tooling, and marker durability testing. Excludes internal-only models where theft attribution is not a concern.
-  primary_enforcement_point: Inference server output postprocessing configuration and watermark embedding middleware deployed as part of the model serving pipeline.
-  implementation_surface: Inference server output postprocessing configuration for watermark embedding (output watermarking for token sequence patterns in LLM output), model weight watermarking integrated into training pipelines, fingerprinting via adversarial example databases, radioactive data marking in training data pipelines, watermark verification key storage in Kubernetes Secrets or external secret stores, and external model output scanning and monitoring services for watermark detection on public platforms.
+  control_statement: Where an assessed provenance need warrants output watermarking or fingerprinting, implement an approved marking and detection scheme for eligible serving paths. Document and verify the detector operating criteria, key custody, acceptable quality impact, and supported content transformations.
+  objective: Provide a measured provenance signal for selected generated content with documented detector limitations.
+  rationale: A detector decision indicates consistency with a particular marking scheme under its tested assumptions. Detection reliability varies with content, length, operating threshold and transformations. Attribution and model derivation require independently corroborated evidence.
+  scope: Applies to the eligible production outputs and deployed detection workflows named by the approved provenance plan. Assess model-weights watermarking and signed content provenance separately.
+  primary_enforcement_point: The actual serving output marker and approved detector workflow.
+  implementation_surface: Define the governed output and detector version, representative positive and negative corpora, measured detection and false-positive rates, approved transformations and quality criteria, keys and audit. Record unresolved detection scope and separate provenance evidence.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; Legal
   baseline_or_ai_specific: ai-specific
@@ -9650,12 +9666,12 @@
   knowledge_area: '9.8'
   control_seq: '005'
   control_title: Model abuse logging and alerting
-  control_statement: Inference platforms must log and alert on model abuse patterns including query volume anomalies, input distribution shifts, coordinated extraction campaigns, and evasion attack detection, and must monitor external sites and channels for leaked or stolen model outputs.
-  objective: Detect ongoing model abuse campaigns and stolen model output distribution through comprehensive monitoring of inference traffic patterns and external exposure.
-  rationale: Model extraction and evasion attacks unfold over time through patterns of queries that individually appear normal. Without behavioral logging and anomaly detection, these campaigns succeed before they are noticed. Without external monitoring, organizations discover model theft only when a competitor publicly deploys a cloned model. Input distribution shifts indicate either data drift or adversarial probing; without detection, both degrade model reliability and security posture.
-  scope: Applies to all production inference endpoints on Kubernetes. Covers inference request logging, query pattern analysis, input distribution monitoring, and external monitoring for model output leakage. Includes evasion attack detection (adversarial inputs designed to cause misclassification). Excludes general application logging and infrastructure monitoring not specific to model abuse.
-  primary_enforcement_point: Inference server access logging configuration, security analytics platform detection rules, and external threat intelligence and brand monitoring service integration.
-  implementation_surface: Inference server access logging configuration (timestamp, principal identity, model ID, input metadata, output metadata, latency), SIEM integration for inference log correlation, anomaly detection rules for query volume anomalies (3x baseline), KL divergence and KS test for input distribution shift detection, coordinated extraction campaign detection across multiple principals, evasion attack correlation with adversarial detection (SAF-K8S-0903-001), external monitoring services for public model hosting platforms and dark web channels, and watermark-based theft attribution investigation procedures.
+  control_statement: Collect scoped and privacy-minimized inference security telemetry, evaluate approved abuse indicators and verify alert delivery and review. Assess separately governed external disclosure monitoring where required by the threat model.
+  objective: Make suspicious serving behavior and applicable external disclosure events observable and actionable under the approved response process.
+  rationale: Telemetry coverage and alert routing are distinct from detection quality and response. Risk and use patterns determine useful indicators, normal comparators and escalation thresholds. External disclosure monitoring has a different collection and review boundary.
+  scope: Applies to governed inference traffic and deployed telemetry and alerting. Include actual identity and model attribution, policy coverage, approved indicators, quality measurements and response evidence. Verify any authorized external collection and correlation separately.
+  primary_enforcement_point: Actual serving telemetry, selected detection rules, protected alert delivery and the accountable review path.
+  implementation_surface: Exercise normal and selected benign control signals, bounded telemetry, correlation and delivery. Test actual thresholds, false-positive and missed-event criteria, owner response, and external monitoring only for approved sources and scope.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; Security Operations
   baseline_or_ai_specific: ai-specific
@@ -9690,12 +9706,12 @@
   knowledge_area: '9.8'
   control_seq: 008
   control_title: Inference output perturbation and privacy-preserving response shaping
-  control_statement: Inference endpoints must apply calibrated output perturbation or response shaping controls to reduce information leakage from model responses, including perturbation of confidence-bearing outputs and other response elements that would otherwise facilitate model extraction, inversion, or membership inference attacks.
-  objective: Reduce exploitable information leakage from inference responses by shaping or perturbing what the endpoint returns to untrusted callers.
-  rationale: 'Some inference privacy protections rely on response shaping rather than formal differential privacy accounting: limiting confidence disclosure, perturbing sensitive scores, and reducing high-fidelity output features that enable repeated extraction or inversion. These controls are distinct from privacy budget governance and must be implemented and validated at the response layer.'
-  scope: Applies to inference endpoints on Kubernetes where model responses expose confidence scores, probabilities, rankings, or other detailed outputs that increase disclosure risk. Covers output perturbation configuration and utility-impact monitoring. Excludes formal differential privacy budget accounting and secure aggregation for aggregate queries.
-  primary_enforcement_point: Inference server response transformation and output perturbation configuration.
-  implementation_surface: Calibrated noise addition to confidence scores or probability distributions, response shaping rules that suppress or coarsen sensitive output features, LLM output-level perturbation settings where applicable, and monitoring of utility degradation caused by privacy-preserving response transformations.
+  control_statement: Select and validate a response shaping or perturbation policy where detailed inference outputs present an assessed disclosure risk. Verify the effective response schema or transform and measure utility under approved criteria.
+  objective: Reduce exposure of governed response detail while preserving approved prediction utility.
+  rationale: Response transforms can suppress or coarsen selected information. Their real disclosure protection depends on the mechanism, supported routes, attacker assumptions and permitted repeated use. Formal differential privacy requires independently verified evidence.
+  scope: Applies to governed inference response paths that expose protected detail. Define output classes, transformation, legitimate uses and measurable utility. Use SAF-K8S-0908-009 for a formal privacy claim and SAF-K8S-0908-010 where releases consume cumulative privacy budget.
+  primary_enforcement_point: Observed transformation and release contract at the served inference response.
+  implementation_surface: Test shaped schema and precision, preserved required semantics or approved utility, legacy and alternate model routes, failure behavior and evaluated actual leakage risk.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; Privacy Engineering
   baseline_or_ai_specific: ai-specific
@@ -9730,12 +9746,12 @@
   knowledge_area: '9.8'
   control_seq: '010'
   control_title: Inference privacy budget tracking and threshold enforcement
-  control_statement: Inference endpoints serving models trained on sensitive data must track cumulative privacy budget consumption per model or principal and enforce privacy-loss thresholds before additional responses are served.
-  objective: Enforce cumulative privacy budget accounting and cutoffs for repeated access to sensitive inference endpoints.
-  rationale: Even when differential privacy parameters are well chosen, repeated queries can exhaust the intended privacy guarantee. Without budget accounting and threshold enforcement, privacy loss accumulates silently and the formal protection bound becomes meaningless in practice.
-  scope: Applies to Kubernetes-hosted inference endpoints serving models trained on sensitive data where formal differential privacy guarantees are required. Covers cumulative privacy budget accounting, spend monitoring, threshold enforcement, and request blocking or equivalent control once the allowable privacy loss is exhausted. Excludes initial parameter selection and guarantee documentation.
-  primary_enforcement_point: Privacy budget accounting middleware and threshold enforcement logic for inference endpoints.
-  implementation_surface: Per-principal or per-model privacy budget accounting middleware, cumulative spend monitoring, threshold enforcement logic, and request blocking or equivalent controls once privacy-loss limits are reached.
+  control_statement: Before serving a fresh differentially private release, enforce an approved cumulative privacy budget for its privacy unit, neighboring relation and composition scope. Coordinate spend across all relevant release paths that share that scope.
+  objective: Keep cumulative privacy loss within the reviewed bound for each governed release history.
+  rationale: Fresh releases that access protected data can compose across callers and models. Post-processing an existing differentially private artifact without additional access to protected data does not incur fresh privacy loss for that artifact's guarantee.
+  scope: Applies to Kubernetes-hosted serving paths that execute new differentially private mechanisms. Define all overlapping protected populations and releases in the accounting scope. Assess pure post-processing and non-private releases separately.
+  primary_enforcement_point: The data-dependent release boundary and its authoritative coordinated privacy accountant.
+  implementation_surface: Bind scope and mechanism to a reviewed accounting contract, including compatible privacy parameters, composition, overlap assumptions and thresholds. Atomically reserve or charge before release, retain durable state across restarts, and deny releases when accounting state is unavailable or the approved budget would be exceeded. Test allowed and denied releases across applicable caller, model and route boundaries.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; Privacy Engineering
   baseline_or_ai_specific: ai-specific
@@ -9750,12 +9766,12 @@
   knowledge_area: '9.9'
   control_seq: '002'
   control_title: Embedding pipeline integrity
-  control_statement: Embedding pipelines that convert documents into vector representations for RAG indexes must verify the integrity and provenance of the embedding model, must validate input documents before processing, and must produce deterministic or reproducible embeddings that can be audited for consistency.
-  objective: Ensure that the embedding model used for RAG indexing is authentic and untampered, that input documents are validated before processing, and that embedding outputs are reproducible for integrity auditing.
-  rationale: The embedding model controls the semantic representation of all indexed documents. A substituted or compromised embedding model can manipulate which documents appear semantically similar, controlling retrieval results without touching the vector database. Unvalidated input documents can exploit parsing vulnerabilities or introduce adversarial content. Non-reproducible embeddings prevent integrity verification and make poisoning detection harder.
-  scope: Applies to all embedding pipelines that generate vector representations for RAG indexes on Kubernetes. Covers embedding model signature verification, input document validation and sanitization, and embedding reproducibility configuration. Excludes training-time embedding generation for model training.
-  primary_enforcement_point: Embedding pipeline job configuration, model signature verification at pipeline startup, and input validation middleware in the document processing pipeline.
-  implementation_surface: Embedding model cryptographic signature verification at pipeline startup (cosign/notation), embedding model version pinning in pipeline configuration, ML-BOM entries for embedding models, input document format validation and size limits, document content sanitization (script/macro removal from HTML/PDF/Office), malware scanning before ingestion, deterministic embedding configuration (fixed random seeds, consistent batching), and embedding pipeline run logging (documents processed, model version, collection version).
+  control_statement: Before generating embeddings, verify the approved identity and integrity of the embedding model and associated runtime and validate governed inputs. Record and evaluate output consistency under the approved reproducibility criteria.
+  objective: Verify that governed indexing uses approved model and document bytes and produces auditable results within verified tolerances.
+  rationale: A substituted model or unverified input can change indexed results. A digest establishes integrity against an approved expected value. Authenticate the model provenance through a trusted signer or equivalent authority, and verify consistency in the supported environment.
+  scope: Applies to Kubernetes embedding workloads for retrieval indexes, including model and runtime identity, input validation and reproducibility evidence. Document the supported formats, numerical tolerances and evaluation conditions.
+  primary_enforcement_point: Model verification at the workload or release boundary, document validation before embedding, and controlled evaluation of emitted vectors.
+  implementation_surface: Verify the approved model digest and trusted signature, pin the preprocessing and runtime versions, use validated parsers and format and size limits, and observe known outputs under the supported environments. Record expected variation, model revision and input decisions.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Data Engineering
   baseline_or_ai_specific: ai-specific
@@ -9770,12 +9786,12 @@
   knowledge_area: '9.9'
   control_seq: '005'
   control_title: RAG prompt injection defense
-  control_statement: RAG systems must implement defenses against indirect prompt injection, where adversarial instructions embedded in retrieved documents manipulate the LLM's behavior, including input sanitization of retrieved chunks, instruction-data separation in prompt templates, and monitoring for prompt injection patterns in retrieval results.
-  objective: Prevent adversarial instructions embedded in retrieved documents from manipulating LLM behavior through indirect prompt injection attacks.
-  rationale: Indirect prompt injection is uniquely dangerous in RAG systems because the attack payload lives in the knowledge base, not in the user's query. An attacker plants a document containing adversarial instructions in a location that the RAG ingestion pipeline will index. When a user's query retrieves that document, the adversarial instructions are injected into the LLM's context. This attack bypasses user-facing input validation because the malicious content enters through the retrieval path rather than the query path.
-  scope: Applies to all RAG systems that assemble LLM prompts from retrieved content on Kubernetes. Covers retrieved chunk sanitization, prompt template design with instruction-data separation, and monitoring for prompt injection indicators. Excludes direct prompt injection via user queries (see inference request validation in KA 9.2).
-  primary_enforcement_point: Retrieval-to-prompt assembly middleware, prompt template configuration, and output validation in the RAG serving pipeline.
-  implementation_surface: Retrieval-to-prompt assembly middleware with chunk sanitization rules (escaping instruction overrides, role-playing triggers, delimiter manipulation), prompt template design with structural instruction-data separation and system/user/assistant message roles, model-specific instruction precedence testing and documentation, output validation rules detecting leaked system prompts and policy violations, and monitoring for prompt injection indicators in retrieved chunks (imperative language, system prompt references).
+  control_statement: Treat retrieved records as untrusted data when assembling model requests. Verify source and record constraints, preserve program-controlled instruction roles, and independently authorize any consequential actions. Evaluate and monitor deployed model and tool behavior.
+  objective: Reduce indirect instruction risks from retrieval and preserve independently enforced limits on downstream actions.
+  rationale: Retrieved content is an additional untrusted input. Structured request assembly and source checks reduce the opportunities to grant it application authority. Model behavior and downstream action safety require separate observations.
+  scope: Applies to retrieval-to-model serialization, model and tool pathways, validation and monitoring for governed Kubernetes-hosted applications. Include alternate request paths and data transformations.
+  primary_enforcement_point: The application request assembly boundary and the independently governed output and action interfaces.
+  implementation_surface: Verify trusted source metadata and exact record validation, keep retrieved data separate where the API supports it, enforce independent authorization for actions, and measure deployment-specific behavior, permitted task quality and actual monitoring outcomes.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Application Security
   baseline_or_ai_specific: ai-specific
@@ -9790,12 +9806,12 @@
   knowledge_area: '9.9'
   control_seq: '006'
   control_title: Vector index lifecycle management
-  control_statement: Vector indexes used for RAG must implement lifecycle controls including versioned index snapshots, integrity verification of index state, controlled rebuild and migration procedures, and secure deletion of retired indexes and their associated embedding data.
-  objective: Ensure that vector indexes can be verified for integrity, rolled back to known-good states after incidents, rebuilt when embedding models change, and securely deleted when retired.
-  rationale: Vector indexes are mutable data structures that change as documents are added, updated, or deleted. Without lifecycle controls, there is no way to detect silent corruption, roll back to a known-good state after a poisoning incident, or ensure that deleted documents are actually removed from the index. Embedding model changes require full index rebuilds; mixing embeddings from different model versions creates retrieval quality and security issues.
-  scope: Applies to all vector indexes used for RAG on Kubernetes. Covers index snapshots, integrity verification, rebuild procedures, migration between embedding model versions, and secure deletion. Excludes general database backup and recovery (see D7).
-  primary_enforcement_point: Vector database snapshot and backup configuration, index integrity verification jobs, and storage lifecycle policies for vector index volumes.
-  implementation_surface: Vector database snapshot and backup configuration with immutable storage, snapshot retention policies, periodic integrity verification jobs (vector count validation, metadata consistency, cryptographic checksums or Merkle trees), documented and tested full index rebuild procedures with recovery time measurement, embedding model version-aware migration requiring full rebuild, secure deletion verification (compaction for soft deletes, PV secure erase or crypto-shredding for retired indexes), and storage lifecycle policies for vector index volumes.
+  control_statement: Maintain versioned recoverable snapshots, observed integrity checks, controlled rebuild and migration procedures, and verified retirement of governed vector indexes and their retained copies.
+  objective: Preserve recoverable and approved vector index state and verify retirement using the applicable data and storage policy.
+  rationale: Structural storage checks alone do not establish approved index contents or correct retrieval. Model changes require a compatibility assessment and may require a controlled rebuild. Logical deletion alone does not establish sanitization of storage or retained copies.
+  scope: Applies to vector index snapshots, approved contents and retrieval semantics, versioned rebuild and migration, and retirement of primary and retained copies. Coordinate general platform backup and incident recovery processes.
+  primary_enforcement_point: The index storage and staging lifecycle, activation checks, and the applicable storage and retention authorities.
+  implementation_surface: Verify an approved manifest, representative known queries, successful recovery and lifecycle state transitions. Assess schema and model compatibility before migration. Apply and verify storage specific retirement and sanitization for applicable volumes, snapshots, replicas and backups.
   owner_primary: ML Platform Engineering
   owner_supporting: Infrastructure Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -9810,12 +9826,12 @@
   knowledge_area: '9.9'
   control_seq: 008
   control_title: Classification-aware chunking and vector collection segregation
-  control_statement: RAG document chunking and indexing pipelines must apply classification-aware chunking strategies, preserve source classification metadata on each chunk, and prevent cross-classification content mixing within the same vector collection or retrieval scope.
-  objective: Preserve document classification boundaries through chunking and indexing so that retrieval cannot silently mix content across classification levels or tenant trust zones.
-  rationale: Chunking is where document-level security boundaries are often lost. If confidential and lower-sensitivity content are mixed in the same collection or retrieval scope, downstream retrieval can leak higher-classification content even when the source repository was properly controlled. Classification-aware chunking and collection segregation preserve those boundaries inside the vector layer.
-  scope: Applies to chunking and indexing pipelines for RAG systems on Kubernetes. Covers chunk boundary strategy, metadata tagging, collection-level separation by classification, and retrieval-scope segregation. Excludes source repository authentication and initial document provenance admission checks.
-  primary_enforcement_point: Chunking configuration, chunk metadata tagging, vector collection design, and retrieval scope enforcement in the vector database.
-  implementation_surface: Classification-aware chunking configuration, chunk metadata tagging with source document classification, separate vector collections or equivalent retrieval scopes per classification level, and chunk overlap controls that avoid mixing differently classified content.
+  control_statement: Derive chunk labels from approved source or section classification before indexing. Preserve the labels and retain provenance when routing vectors into approved collections or equivalent enforced retrieval scopes.
+  objective: Keep each chunk and its vector inside the classifications authorized for indexing and retrieval.
+  rationale: Chunks or overlaps that span incompatible sections can carry higher classification data into other scopes. Both the write path and the read path require enforceable classification rules and observable acceptance and denial evidence.
+  scope: Applies to classification assignment, chunk boundaries and overlap, metadata propagation, collection selection and authorization on deployed retrieval paths. Coordinate separately with source identity and provenance validation.
+  primary_enforcement_point: Trusted classification input, chunk boundary and storage admission checks, and authorization on actual retrieval.
+  implementation_surface: Use authoritative classification metadata and an approved rule for mixed sections, reject missing labels and wrong destination writes, and verify scoped retrieval for independently authenticated principals. Confirm alternate indexes, caches and update paths preserve the same policy.
   owner_primary: Data Engineering
   owner_supporting: Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -9830,12 +9846,12 @@
   knowledge_area: '9.9'
   control_seq: 009
   control_title: Vector database authentication and collection-level access control
-  control_statement: Vector databases used for RAG retrieval must enforce authentication for all client connections and implement collection-level access controls that restrict which applications and principals can read from or write to each vector collection.
-  objective: Prevent unauthorized access to vector embeddings and unauthorized modification of vector collections by enforcing authenticated client identity and collection-scoped authorization.
-  rationale: RAG vector databases expose high-value embeddings that encode organizational knowledge. Without authenticated client identity and collection-level authorization, unauthorized principals can enumerate, read, or poison vector collections across applications or tenants.
-  scope: Applies to vector database instances used for RAG retrieval on Kubernetes, including Milvus, Weaviate, Qdrant, pgvector, Chroma, and equivalent managed services. Covers client authentication, RBAC or equivalent collection-level authorization, and tenant- or application-scoped access boundaries. Excludes encryption at rest and in transit.
-  primary_enforcement_point: Vector database authentication and collection-level authorization configuration.
-  implementation_surface: Vector database authentication enablement, Kubernetes ServiceAccount tokens or mTLS for service identity, collection-level RBAC or equivalent authorization policies, and tenant- or application-scoped collection access restrictions.
+  control_statement: Require approved client authentication and enforce read, write and administrative permissions for each governed collection or equivalent scope. Verify controls on the effective listeners and API paths for the selected backend.
+  objective: Authorize each governed principal to perform only the approved vector data operations within its assigned scope.
+  rationale: Authentication establishes a caller or credential identity. Access to embeddings, metadata and mutations depends on separate operation and collection authorization. The available authorization surfaces differ by backend and deployment.
+  scope: Applies to client vector database interfaces and their applicable administration and service identity boundaries. Assess peer authentication in distributed deployments and encryption in their applicable controls.
+  primary_enforcement_point: The live vector backend or an enforced approved authorization boundary for each client path.
+  implementation_surface: Enable approved authentication and define collection permissions for read, write and administration. Exercise unauthenticated and out-of-scope denials and in-scope access on the actual interfaces, including direct and proxy routes. Verify credential lifecycle and any privileged exceptions.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Infrastructure Engineering
   baseline_or_ai_specific: ai-specific
@@ -9850,12 +9866,12 @@
   knowledge_area: '9.9'
   control_seq: '010'
   control_title: Vector database encryption in transit and at rest
-  control_statement: Vector databases used for RAG retrieval must encrypt client connections in transit and encrypt vector storage at rest so embeddings and metadata remain protected on the network and on persistent storage volumes.
-  objective: Protect vector embeddings and related metadata from interception and storage compromise through transport and storage encryption.
-  rationale: Even when access is restricted, embeddings and metadata remain exposed if vector databases do not use TLS for client connections or storage-layer encryption for persistent volumes. Encryption reduces disclosure risk from network interception, stolen disks, snapshots, and underlying storage exposure.
-  scope: Applies to vector database instances used for RAG retrieval on Kubernetes, including self-managed and managed vector database services. Covers TLS for client connections and encryption at rest for vector storage volumes or equivalent managed storage layers. Excludes authentication and collection-level authorization.
-  primary_enforcement_point: TLS configuration for vector database client connections and storage-layer encryption for vector persistence.
-  implementation_surface: TLS certificate configuration for vector database client connections, encryption-at-rest settings for persistent volumes or managed vector storage, and verification that vector storage volumes inherit approved encryption controls.
+  control_statement: Encrypt governed vector database transport and persisted vector and metadata storage, including applicable replicas, snapshots and backups. Verify the effective client and storage boundaries and approved key management.
+  objective: Protect vector content and metadata on the governed network and storage paths and verify authorized recovery.
+  rationale: TLS can authenticate and encrypt the selected connections when endpoint identity is verified. Storage protections depend on the actual provider, covered volumes or exports and separate key custody. Successful persistence or restart alone cannot establish encryption.
+  scope: Applies to governed network listeners and internal paths, active storage, retained snapshots and backups. Use the applicability and evidence required by the deployed engine and provider.
+  primary_enforcement_point: The verified transport endpoint and the active and retained storage layers that provide encryption.
+  implementation_surface: Check trusted certificate chains and server identity, expected plaintext and untrusted denials, enabled encryption on the attached storage and retained copies, key custody and recovery, and positive observations using authorized requests and recovery workflows.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Infrastructure Engineering
   baseline_or_ai_specific: ai-specific
@@ -9870,12 +9886,12 @@
   knowledge_area: '9.9'
   control_seq: '011'
   control_title: Retrieved context integrity validation and relevance threshold enforcement
-  control_statement: RAG retrieval services must validate retrieved context before prompt assembly by enforcing chunk metadata integrity checks, source attribution or provenance verification, retrieval audit logging, and relevance thresholds that prevent low-confidence or malformed results from entering the LLM prompt.
-  objective: Ensure that only high-integrity, sufficiently relevant retrieved context reaches prompt assembly in RAG systems.
-  rationale: Retrieval integrity failures do not always require a poisoned index; weak chunk validation, absent provenance checks, or permissive similarity thresholds can allow malformed, stale, or low-confidence content into the prompt even when the vector index itself has not been maliciously altered.
-  scope: Applies to RAG retrieval services on Kubernetes. Covers chunk metadata validation, source attribution or provenance verification at retrieval time, similarity threshold enforcement, top-K result limiting, and retrieval audit logging. Excludes vector index monitoring and incident response for poisoning events.
-  primary_enforcement_point: Retrieval service context validation and relevance-threshold configuration before prompt assembly.
-  implementation_surface: Retrieval service similarity-threshold configuration, chunk metadata validation logic, source attribution or provenance verification checks, top-K result limiting, and retrieval audit logging for prompt assembly.
+  control_statement: Before assembling retrieved context, verify approved source and chunk identity, version and integrity. Apply documented relevance and result count limits to eligible results and retain the acceptance and denial evidence.
+  objective: Deliver only authorized, intact and sufficiently relevant retrieved material to the approved context consumer.
+  rationale: Retrieval integrity, relevance and downstream semantic safety require separate observations. The relevance score depends on the selected method and calibration; it does not establish provenance or the behavior of prompt processing.
+  scope: Applies to governed retrieval, reranking and context forwarding routes and their audit records. Include metadata validation, approved references and actual model-context integration.
+  primary_enforcement_point: The retrieval result gate before the governed context consumer.
+  implementation_surface: Bind retrieved results to trusted metadata and content digests. Measure and calibrate relevance thresholds and count limits against approved results. Verify the actual downstream output and absence of rejected content, with audit records for alternate and ordinary routes.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Security Operations
   baseline_or_ai_specific: ai-specific
@@ -9890,12 +9906,12 @@
   knowledge_area: '9.9'
   control_seq: '012'
   control_title: Context poisoning monitoring and incident response for RAG retrieval
-  control_statement: RAG platforms must monitor vector index changes for unauthorized or anomalous insertions and modifications, generate alerts for suspected context poisoning, and investigate or contain poisoning events before manipulated retrieval results can influence LLM responses.
-  objective: Detect, investigate, and contain context poisoning attacks that manipulate RAG retrieval outputs through compromised or tampered vector index state.
-  rationale: Context poisoning is an operational detection and response problem as much as a retrieval-quality problem. Even with retrieval validation, poisoned indexes can continue to influence responses unless index changes are monitored, alerts are triaged, and suspicious insertions or modifications are investigated and contained.
-  scope: Applies to RAG retrieval platforms on Kubernetes. Covers vector index change monitoring, poisoning alert generation, alert triage, and incident investigation or containment records for suspected poisoned retrieval state. Excludes generic retrieval relevance threshold tuning and chunk-level prompt assembly validation.
-  primary_enforcement_point: Vector index monitoring, poisoning alerting, and incident investigation workflow.
-  implementation_surface: Vector index snapshot or diff monitoring, alert rules for unauthorized insertions or modifications, retrieval integrity monitoring dashboards, and incident handling records for suspected context poisoning events.
+  control_statement: Monitor governed vector index and retrieval state against approved integrity and change evidence. Alert on applicable discrepancies and verify containment, investigation and authorized recovery at the affected release boundaries.
+  objective: Detect unexpected retrieval state and contain the affected scope while preserving approved retrieval and incident evidence.
+  rationale: Index changes can persist across releases and affect retrieval. Detection alone does not establish that suspicious state was quarantined, that downstream release was blocked, or that recovery was authorized.
+  scope: Applies to approved integrity monitors, alert routing, scoped containment and investigation, and independently verified restoration. Account for monitoring timing and all affected consumption paths.
+  primary_enforcement_point: The vector integrity monitor, incident receiver and actual quarantine and release enforcement.
+  implementation_surface: Verify approved change and digest references, alert receipt and triage, scoped hold or rollback, downstream rejection and approved recovery. Preserve enough minimal evidence to reconstruct the event and measure approved operating tolerance.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Security Operations
   baseline_or_ai_specific: ai-specific
@@ -9910,12 +9926,12 @@
   knowledge_area: '9.9'
   control_seq: '013'
   control_title: Approved source repository access control and allowlist enforcement for RAG ingestion
-  control_statement: Document ingestion pipelines for RAG must restrict ingestion to approved source repositories and enforce access controls and allowlists that prevent unapproved repositories, publishers, or paths from being read into the ingestion workflow.
-  objective: Prevent unauthorized or out-of-scope content sources from entering the RAG ingestion pipeline by enforcing approved-source access boundaries.
-  rationale: RAG knowledge-base poisoning often begins before document validation, when ingestion workers can read from repositories or paths that were never approved for inclusion. Approved-source access boundaries and allowlists create the admission perimeter for ingestion before any document-level validation occurs.
-  scope: Applies to document ingestion pipelines for RAG systems on Kubernetes. Covers source repository authentication, read-scope restriction, approved-source allowlists, and ingestion service-account permissions. Excludes document-level provenance and integrity validation after a source has been admitted.
-  primary_enforcement_point: Ingestion pipeline repository access control and approved-source allowlist enforcement.
-  implementation_surface: Ingestion pipeline service-account permissions, source repository authentication, repository or path allowlists, and controls restricting ingestion workers to approved document sources only.
+  control_statement: Authenticate governed ingestion workers to approved repositories and verify the repository, publisher and path against a trusted source policy before reading or accepting documents.
+  objective: Permit ingestion only from the source and paths approved for the worker and workflow.
+  rationale: A reachable repository or valid credential does not establish the approved ingestion scope. Verify repository identity, applicable allowed paths and actual destination behavior before producing derived data.
+  scope: Applies to repository identity, ingestion credentials, approved source and path policies and all intake routes. Verify document-level integrity and provenance under the applicable control.
+  primary_enforcement_point: Repository read authorization and intake admission before source retrieval.
+  implementation_surface: Pin approved identities and paths, use scoped credentials, verify effective destinations and applicable redirects, and observe permitted and denied fetches and downstream writes. Monitor policy changes and alternate intake paths.
   owner_primary: Data Engineering
   owner_supporting: Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -9930,12 +9946,12 @@
   knowledge_area: '9.9'
   control_seq: '014'
   control_title: Document provenance and integrity validation before RAG chunking and indexing
-  control_statement: Document ingestion pipelines for RAG must validate document provenance and integrity before chunking or indexing by recording source metadata and verifying document hashes, signatures, or equivalent integrity signals for accepted source documents.
-  objective: Ensure that documents accepted from approved sources retain verifiable provenance and integrity before they are transformed into chunks or vector index entries.
-  rationale: Approved-source access alone does not prove that an individual document is authentic, current, or untampered. Provenance and integrity validation provide the document-level trust decision before chunking and indexing turn a bad artifact into persistent retrieval state.
-  scope: Applies to document ingestion pipelines for RAG systems on Kubernetes. Covers document provenance metadata capture, document hash or signature validation, and integrity verification before chunking or indexing. Excludes source repository allowlist governance and classification-aware chunking layout decisions.
-  primary_enforcement_point: Document-level provenance capture and integrity validation before chunking or indexing.
-  implementation_surface: Document hash verification, document signature or equivalent integrity checks, provenance metadata capture including source URL and retrieval timestamp, and validation middleware that blocks unverified documents before chunking begins.
+  control_statement: Verify governed document provenance and integrity before chunking and indexing. Bind the exact document to an approved source and version using an authenticated manifest or equivalent approved evidence. Persist the applicable provenance record with the derived data.
+  objective: Accept only approved document bytes and preserve their verifiable provenance during retrieval data preparation.
+  rationale: Source access and a computed digest alone do not establish a document's provenance. Compare with a trusted binding and assess the applicable version and freshness before any derived data is written.
+  scope: Applies to document acceptance, chunking and index writes across ingestion routes, updates and retries. Assess repository access and classification separately.
+  primary_enforcement_point: The document approval and byte verification gate before any chunk or index write.
+  implementation_surface: Verify the trusted issuer, document bytes and approved source or revision, and any applicable freshness rule. Observe that denied inputs do not progress to chunking or index writes. Link the source receipt and valid derived artifacts on the approved path.
   owner_primary: Data Engineering
   owner_supporting: Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -10010,12 +10026,12 @@
   knowledge_area: '9.10'
   control_seq: 019
   control_title: Centralized audit logging for cross-cluster orchestration actions
-  control_statement: Multi-cluster AI workload orchestration control planes must centralize audit logs for cross-cluster placement, routing, and scheduling decisions so orchestration actions remain attributable and reviewable after compromise or failure of an individual member cluster.
-  objective: Preserve traceability of cross-cluster orchestration actions through centralized audit collection and review.
-  rationale: Logs stored only on the orchestrating cluster or a member cluster can be destroyed, altered, or made unavailable during compromise. Centralized audit logging preserves the evidence needed to reconstruct cross-cluster placement and routing decisions and to investigate orchestration abuse after an incident.
-  scope: Applies to organizations operating AI workloads across multiple Kubernetes clusters, whether on-premises, multi-cloud, or hybrid. Covers centralized audit log collection for cross-cluster placement, routing, and scheduling decisions. Excludes federated identity issuance and authorization enforcement for cross-cluster APIs.
-  primary_enforcement_point: Centralized collection of orchestration audit logs for cross-cluster actions.
-  implementation_surface: Centralized audit logging pipelines, orchestration audit events recording requesting principal identity and target-cluster action, and log collection or retention settings for cross-cluster placement, routing, and scheduling decisions.
+  control_statement: Collect orchestration audit records from each governed cluster in a separately operated store. Preserve authenticated source, actor, action, result and time. Test authorized retrieval, delivery gaps and retention when a source becomes unavailable.
+  objective: Keep enough independently retained evidence to reconstruct actual cross-cluster orchestration decisions.
+  rationale: Source-local records can become inaccessible. Central collection adds a distinct custody and review path, which depends on source registration, trustworthy transport, integrity and retention.
+  scope: Applies to governed cluster placement, routing and scheduling decisions and related central audit workflows. Establish effective event coverage and collector independence, time correlation and incident access in the actual deployment.
+  primary_enforcement_point: Audited orchestration events, independently operated collection and protected retention and review.
+  implementation_surface: Inventory sources and required events, validate source and actor attribution, protect forwarding and stored records, verify authorized and denied reads, and test loss and delayed delivery with actionable alerts.
   owner_primary: Platform Engineering
   owner_supporting: ML Platform Engineering; Security Engineering; SRE
   baseline_or_ai_specific: ai-specific
@@ -10050,12 +10066,12 @@
   knowledge_area: '9.10'
   control_seq: '021'
   control_title: Compromised-cluster federation isolation and re-admission governance
-  control_statement: Multi-cluster AI workload orchestration control planes must implement circuit-breaker controls that isolate compromised clusters from the federation, prevent new placement or continued execution where required, and require governed approval before isolated clusters are re-admitted.
-  objective: Contain compromised member clusters before they can continue receiving workloads or influencing the wider federation, and ensure controlled re-entry after remediation.
-  rationale: Even with strong placement gating, a cluster can become unsafe after admission to the federation. Circuit-breaker isolation limits blast radius by stopping further placement and federation participation, while governed re-admission ensures clusters do not silently rejoin before remediation and review are complete.
-  scope: Applies to organizations operating AI workloads across multiple Kubernetes clusters, whether on-premises, multi-cloud, or hybrid. Covers circuit-breaker isolation triggers, federation removal or workload draining actions, and approval-based re-admission of previously isolated clusters. Excludes placement-time posture verification before initial workload routing.
-  primary_enforcement_point: Federation isolation trigger configuration, compromised-cluster isolation actions, and re-admission approval workflow.
-  implementation_surface: Circuit-breaker isolation triggers, federation credential revocation or workload draining workflows, compromised-cluster quarantine controls, manual override handling, and re-admission approval records for isolated clusters.
+  control_statement: Define an approved circuit-breaker workflow for a governed member cluster that requires isolation. Prevent new placements, revoke applicable access and handle existing workloads as the policy requires. Require independently authorized readmission tied to the exact member and isolation decision.
+  objective: Contain an affected member and restore only approved federation functions following verified remediation.
+  rationale: Placement-time screening cannot guarantee ongoing trust. Isolation and readmission require exact member identity, measured effect, explicit restoration and written approval.
+  scope: Applies to governed member clusters and existing orchestration paths. Verify signal authority, isolation delivery, drain and continuing workload exceptions, and recovery policy in the actual deployment.
+  primary_enforcement_point: Federation membership and placement authorization, active-workload containment and independent readmission approval.
+  implementation_surface: Record the triggering decision and exact member identity. Verify new placement denial and documented runtime handling. Require authenticated independent approval and reassess the member before restoring least-privilege access.
   owner_primary: Platform Engineering
   owner_supporting: ML Platform Engineering; Security Engineering; SRE
   baseline_or_ai_specific: ai-specific
@@ -10070,12 +10086,12 @@
   knowledge_area: '9.10'
   control_seq: '022'
   control_title: Cross-cluster transport encryption for distributed AI traffic
-  control_statement: Cross-cluster network communication for distributed AI workloads must use encrypted transport channels so gradient exchange, inference routing, and pipeline data transfer cannot be intercepted or tampered with across cluster boundaries.
-  objective: Protect cross-cluster AI data in transit from interception and tampering by enforcing encrypted transport across federated clusters.
-  rationale: Distributed AI traffic often crosses network paths and trust boundaries that single-cluster controls cannot protect. Transport encryption prevents eavesdropping and tampering on cross-cluster links before higher-level identity, authorization, or workload logic is evaluated.
-  scope: Applies to all cross-cluster network communication for AI workloads, including distributed training gradient exchange, multi-cluster inference routing, and cross-cluster pipeline data transfer. Covers encrypted transport channels across cluster boundaries. Excludes endpoint identity authentication and authorization decisions for those channels.
-  primary_enforcement_point: Encrypted transport configuration for cross-cluster links.
-  implementation_surface: Multi-cluster service mesh mTLS encryption, VPN or WireGuard tunnel encryption, certificate-based transport protection for cross-cluster AI data paths, and verification of encrypted transport on cross-cluster links.
+  control_statement: Require approved encryption and integrity protection across every governed cross-cluster AI data path. Define required transport modes and terminate encryption only at documented trusted boundaries.
+  objective: Protect cross-cluster transfers from unauthorized observation or alteration along the actual data routes.
+  rationale: A protected hop proves its specific session and keying. Separately verify all routed, fallback and forwarded paths and any intermediate termination.
+  scope: Applies to governed cross-cluster training, serving and data pipeline transports. Verify algorithms and versions, routing and fallback, intermediary termination, and operational scope independently from workload authorization.
+  primary_enforcement_point: Effective transport policy and configuration at source, destination and any approved intermediary.
+  implementation_surface: Inventory paths, set a protocol and cryptographic baseline, deny cleartext fallback where required and retain negotiated and end-to-end observations from the actual routes.
   owner_primary: Network Engineering
   owner_supporting: Platform Engineering; Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -10090,12 +10106,12 @@
   knowledge_area: '9.10'
   control_seq: '023'
   control_title: Cross-cluster endpoint and workload authentication for AI communication
-  control_statement: Cross-cluster network communication for distributed AI workloads must authenticate workload-to-workload or cluster-to-cluster endpoints using strong federated identity so cross-cluster AI links cannot be spoofed by unauthorized endpoints.
-  objective: Prevent endpoint impersonation on cross-cluster AI communication paths by enforcing authenticated endpoint identity across federated clusters.
-  rationale: Encrypted channels alone do not prove that the remote endpoint is legitimate. Cross-cluster AI systems need authenticated workload or cluster identities so spoofed routing components, training workers, or pipeline endpoints cannot participate in distributed AI traffic flows.
-  scope: Applies to all cross-cluster network communication for AI workloads, including distributed training gradient exchange, multi-cluster inference routing, and cross-cluster pipeline data transfer. Covers endpoint or workload authentication for cross-cluster links. Excludes transport-channel encryption itself.
-  primary_enforcement_point: Endpoint and workload authentication for cross-cluster communication links.
-  implementation_surface: Service mesh endpoint authentication, VPN or tunnel endpoint identity validation, SPIFFE-based authenticated endpoint identity for cross-cluster links, and certificate issuance, rotation, and validation for authenticated cross-cluster endpoints.
+  control_statement: Authenticate the exact workload or cluster endpoint identities for governed cross-cluster connections. Validate the expected name or workload identifier, credential validity and appropriate issuer and trust domain at the accepting components.
+  objective: Admit only the expected endpoint and peer identities on governed cross-cluster communications.
+  rationale: Transport encryption and a trusted issuer alone do not establish the exact service that connects. Validate the intended identity for each direction and scope its authorization separately.
+  scope: Applies to governed workload and cluster links. Verify identity issuance and validation, trust relationships, names, session lifetime, renewal and failure behavior for actual endpoints.
+  primary_enforcement_point: Effective peer identity validation at actual service, mesh or transport termination points.
+  implementation_surface: Record expected endpoint identities, approved trust roots and namespaces, peer matching and certificate lifecycle. Verify refusal of another eligible issuer identity and an unexpected destination where relevant.
   owner_primary: Network Engineering
   owner_supporting: Platform Engineering; Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -10110,12 +10126,12 @@
   knowledge_area: '9.10'
   control_seq: '024'
   control_title: Cross-cluster communication authorization policy enforcement
-  control_statement: Cross-cluster network communication for distributed AI workloads must enforce authorization policies that restrict communication to explicitly authorized workload pairs, services, and cluster endpoints across federated clusters.
-  objective: Prevent unauthorized cross-cluster AI communication by enforcing explicit peer authorization across federated cluster boundaries.
-  rationale: Encrypted transport and authenticated endpoints do not prevent any federated workload from talking to every other remote workload. Cross-cluster authorization policies constrain reachable peers and limit misuse if an otherwise legitimate federated identity attempts unauthorized communication.
-  scope: Applies to all cross-cluster network communication for AI workloads, including distributed training gradient exchange, multi-cluster inference routing, and cross-cluster pipeline data transfer. Covers authorization rules and explicit allowlists for workload pairs, services, and endpoints across clusters. Excludes traffic anomaly detection and monitoring after communication is permitted.
-  primary_enforcement_point: Cross-cluster authorization policy enforcement and default-deny peer restrictions.
-  implementation_surface: Cross-cluster AuthorizationPolicy or Cilium ClusterMesh network policies with default-deny and explicit allow rules, service-identity-based allowlists for authorized workload pairs, and policy definitions governing allowed cross-cluster communication paths.
+  control_statement: Default-deny cross-cluster AI workload traffic and explicitly authorize the authenticated source identity, destination service or endpoint, and allowed operation where the service exposes separately governed operations.
+  objective: Allow a federated workload to reach only its approved peers, destinations and operations.
+  rationale: Authenticated encrypted transport can carry requests outside a peer's authorized scope. Bind authorization to the verified caller and evaluate it at a component that can distinguish the governed destination or operation.
+  scope: Applies to cross-cluster training, inference and pipeline traffic. Verify the network paths and the application operations governed by each policy, including actions attempted by an authenticated peer outside its scope.
+  primary_enforcement_point: Cross-cluster network enforcement and the receiving mesh, gateway or application policy for authenticated operation authorization.
+  implementation_surface: Apply compatible default-deny network rules for allowed peers and endpoints. Where operations are separately scoped, enforce exact caller and operation rules at a service mesh or application that can verify the caller and inspect that operation. Test the approved and disallowed operations with the same authenticated peer.
   owner_primary: Network Engineering
   owner_supporting: Platform Engineering; Security Engineering; ML Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -11609,21 +11625,36 @@
   domain_name: Observability, Incident Response, and Governance
   knowledge_area: '10.6'
   control_seq: 009
-  control_title: Continuous policy decision evidence generation and export for AI workload compliance
-  control_statement: Organizations must continuously generate, retain, and export compliance evidence from policy-as-code enforcement decisions for Kubernetes AI workloads, including policy reports, admission allow and deny events, and policy version history.
-  objective: Produce audit-ready evidence of policy enforcement outcomes so compliance and control effectiveness can be demonstrated without manual reconstruction.
-  rationale: Without retained decision evidence and policy history, organizations cannot prove that policy-as-code controls were operating as intended at the time of deployment or admission. Continuous evidence generation supports audit readiness, investigations, and ongoing governance assurance.
-  scope: Applies to policy-enforced Kubernetes AI workloads and the associated evidence pipelines that capture, retain, and export policy decision records.
+  control_title: Policy decision evidence and export
+  control_statement: Define and operate evidence collection for in-scope Kubernetes policy paths. Inventory policies,
+    admission decisions, and resource classes, including AI workload and policy classes where deployed. Capture
+    outcomes from sources that can observe them. Record the event time, cluster, affected resource, policy and rule,
+    outcome, and a trusted revision or content digest matched to the policy actually applied. Assign a review cadence
+    and maximum export delay. Protect retained evidence against unauthorized changes, detect delivery failures,
+    preserve unacknowledged records for retry or reconciliation, and report unresolved gaps.
+  objective: Produce audit-ready evidence of policy enforcement outcomes so compliance and control effectiveness
+    can be demonstrated without manual reconstruction.
+  rationale: A policy report describes evaluated resource state and may disappear when the resource is deleted.
+    Admission audit coverage depends on the configured recording scope and export behavior. A source commit alone
+    cannot establish the live policy at decision time. Correlating applied policy, policy reports and admission
+    records supports accountability and helps detect evidence gaps.
+  scope: Applies to in-scope policy-enforced Kubernetes workloads and their evidence pipelines. Include AI resource
+    classes and their applicable policies in the inventory where deployed. Apply the organization's retention, integrity
+    and delivery requirements, including SAF-K8S-1001-024, SAF-K8S-1001-026, SAF-K8S-1001-033, SAF-K8S-1001-034
+    and SAF-K8S-1001-038 where applicable.
   primary_enforcement_point: Policy reporting pipelines, admission decision logs, and evidence export integrations.
-  implementation_surface: PolicyReport and Gatekeeper audit outputs, admission controller decision logs, policy source control history, SIEM exports, and GRC evidence repositories.
+  implementation_surface: Policy reports or scans for resource evaluations and Kubernetes audit or engine decision
+    events for admission. Compare approved source with the live policy and correlate that evidence to distinct decision
+    records. Run a periodic coverage and lag check, minimize recorded payloads, and use protected evidence storage
+    with acknowledgments, retries or reconciliation, and gap alerts.
   owner_primary: GRC/Compliance
   owner_supporting: Platform Engineering; AI/ML Engineering; Security Engineering
-  baseline_or_ai_specific: ai-specific
+  baseline_or_ai_specific: baseline
   maturity: Practitioner
   status: draft
   superseded_by_control_id: null
   date_created: '2026-03-17'
-  date_modified: '2026-03-17'
+  date_modified: '2026-11-23'
 - control_id: SAF-K8S-1006-010
   domain_code: D10
   domain_name: Observability, Incident Response, and Governance
@@ -11733,7 +11764,7 @@
   control_statement: Organizations must perform compatibility testing against the target Kubernetes version for AI operators, custom resources, training workflows, and inference services before production upgrades, and must block production upgrades until test results confirm removed or changed APIs will not break required workload behavior.
   objective: Validate AI workloads and platform components against upcoming Kubernetes versions before production upgrades are approved.
   rationale: Even when deprecated API usage is identified, production failures still occur if teams do not verify migrated manifests, operators, admission webhooks, and workload flows against the target Kubernetes version. Pre-upgrade compatibility testing catches API removal breakage before upgrades impact production AI services.
-  scope: Applies to all Kubernetes clusters scheduled for version upgrades. Testing must validate AI-specific operators, CRDs, training jobs, inference serving paths, GPU scheduling behavior, policy enforcement, and admission workflows against the target version.
+  scope: Applies to all Kubernetes clusters scheduled for version upgrades. Validate the applicable AI operators, CRDs, training jobs, inference serving, accelerator scheduling, policy enforcement and admission workflows against the exact target. Record any capability that is unavailable or outside verified coverage before authorizing an upgrade.
   primary_enforcement_point: Pre-upgrade compatibility test gates and upgrade approval checklists.
   implementation_surface: Target-version test clusters such as kind or minikube, CI-based compatibility suites that deploy AI operators and workloads against the target Kubernetes version, integration tests for training job creation, inference service deployment, GPU allocation, policy enforcement, and admission webhook validation, and upgrade readiness gates tied to test outcomes.
   owner_primary: Platform Engineering
@@ -11750,12 +11781,12 @@
   knowledge_area: '10.7'
   control_seq: '011'
   control_title: Kubernetes cluster upgrade planning, sequencing, and rollback governance
-  control_statement: Organizations must maintain documented Kubernetes cluster upgrade plans that enforce version skew policy compliance, component-by-component upgrade sequencing, and tested rollback procedures for control plane, node, and add-on changes affecting AI workload environments.
-  objective: Ensure Kubernetes platform upgrades are executed safely with version-skew discipline, ordered sequencing, and tested rollback paths that reduce service disruption and security regression risk.
-  rationale: Kubernetes upgrades that violate version-skew rules, skip sequencing, or lack tested rollback procedures can leave clusters in partially upgraded and insecure states. Formal upgrade planning reduces outage risk and supports controlled recovery when upgrades fail.
+  control_statement: Organizations must maintain documented Kubernetes upgrade plans that enforce supported version skew and component sequencing. For control-plane, node and add-on changes affecting AI workloads, rehearse the applicable recovery path and document which rollback, replacement or restore operations the distribution supports.
+  objective: Reduce service disruption and security regression during upgrades through version-skew discipline, ordered sequencing and a tested component-specific recovery plan.
+  rationale: Unsupported version combinations, incorrect sequencing and untested recovery increase the risk of partial upgrades and prolonged outages. Workload rollback, node replacement and control-plane or data restoration address different failure modes.
   scope: Applies to Kubernetes clusters hosting AI workloads, including control plane, worker node, and cluster add-on upgrades managed directly or through managed-service coordination.
   primary_enforcement_point: Cluster lifecycle management tooling, change management approval process, and upgrade testing pipeline.
-  implementation_surface: Kubernetes version skew verification, control plane and node upgrade sequencing documentation, add-on upgrade runbooks, rollback procedures, and non-production validation environments.
+  implementation_surface: Verify the applicable skew policy and effective component versions at each stage, rehearse disruption-aware worker maintenance and health gates, and test compatible add-on and workload recovery. Follow the approved distribution or provider procedure for control-plane recovery. Use SAF-K8S-0102-008 and SAF-K8S-1005-030 when recovery depends on etcd backups.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Engineering; Security Engineering; SRE
   baseline_or_ai_specific: ai-specific
@@ -11770,12 +11801,12 @@
   knowledge_area: '10.7'
   control_seq: '012'
   control_title: AI infrastructure compatibility matrix and coordinated component upgrade governance
-  control_statement: Organizations must maintain an AI infrastructure compatibility matrix and coordinate updates across GPU drivers, CUDA toolkits, AI operators, device plugins, and model serving frameworks so that component upgrades preserve compatibility and avoid AI workload security or reliability regressions.
+  control_statement: Organizations must maintain a current, source-backed AI infrastructure compatibility matrix for applicable hardware and platform combinations. Coordinate updates across drivers, CUDA or equivalent runtimes, AI operators, device plugins and model serving frameworks. Require evidence from named functional, security and reliability checks before approving a candidate component tuple.
   objective: Ensure AI-specific infrastructure components are upgraded with validated dependency awareness so GPU, CUDA, operator, and serving-framework changes do not introduce incompatible or insecure runtime states.
   rationale: AI infrastructure components have tightly coupled version dependencies. Uncoordinated updates across GPU drivers, CUDA toolkits, AI operators, or model serving frameworks can break workloads, bypass security assumptions, or leave unsupported components in production. Compatibility governance makes these dependencies auditable and enforceable.
   scope: Applies to AI-specific infrastructure components and their dependency relationships across Kubernetes environments hosting training or inference workloads.
   primary_enforcement_point: AI component lifecycle governance, compatibility review, and coordinated upgrade approval workflows.
-  implementation_surface: AI infrastructure compatibility matrices, GPU driver and CUDA dependency tracking, AI operator and device plugin version governance, serving framework compatibility validation, and change records for coordinated component updates.
+  implementation_surface: Record the applicable vendor and runtime support sources, exact current and proposed component versions, and approved sequencing. Keep hardware and workload validation evidence tied to the same release candidate and record owners, unresolved or accepted exceptions, and recovery criteria.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Engineering; Security Engineering; SRE
   baseline_or_ai_specific: ai-specific
@@ -11790,12 +11821,12 @@
   knowledge_area: '10.7'
   control_seq: '013'
   control_title: Automated AI infrastructure asset discovery and continuously updated inventory
-  control_statement: Organizations must maintain an automated, continuously updated inventory of AI infrastructure assets running on Kubernetes, including models, datasets, ML pipelines, inference endpoints, and GPU allocations.
+  control_statement: Organizations must maintain an automated inventory of applicable AI infrastructure assets, including models, datasets, ML pipelines, inference endpoints and GPU allocations. Define the authoritative sources, approved collection scope and measurable freshness thresholds for each asset class. Reconcile observed changes and deletions and surface unknown or stale sources.
   objective: Provide current visibility into AI assets on Kubernetes so security, operations, and governance teams can discover what exists and where it resides.
   rationale: Without automated discovery and current inventory records, organizations lose track of deployed models, datasets, pipelines, endpoints, and GPU allocations. That creates blind spots for security monitoring, incident response, and operational ownership.
   scope: Applies to Kubernetes clusters hosting AI workloads and covers automated discovery and inventory maintenance for AI infrastructure assets.
   primary_enforcement_point: Asset inventory automation tooling, Kubernetes resource discovery agents, and registry or metadata integrations.
-  implementation_surface: Automated asset discovery controllers, model registry integrations, PVC and object storage discovery, GPU allocation tracking, asset registry storage, and reconciliation workflows.
+  implementation_surface: Use scoped source collectors for Kubernetes resources, registries, storage and accelerator allocation evidence. Persist asset identifiers and source cursors with capture times. Reconcile missed events and removed assets, compare actual coverage against the intended inventory, and evaluate source lag and failures against approved thresholds.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Engineering; Security Operations; GRC/Compliance
   baseline_or_ai_specific: ai-specific
@@ -11872,10 +11903,10 @@
   control_title: Kubernetes release-channel and changelog monitoring for API deprecations
   control_statement: Organizations must monitor official Kubernetes release channels, changelog entries, and deprecation notices for API removals that affect cluster services, AI operators, custom resources, manifests, and workload dependencies, and must translate those upstream notices into tracked internal impact alerts before planned cluster upgrades.
   objective: Identify Kubernetes API deprecations and removals affecting AI workloads early enough to begin impact review before upgrade execution and compatibility validation windows.
-  rationale: Kubernetes publishes API deprecation and removal timelines before enforcement. Tracking those upstream notices early gives platform teams time to assess which AI operators, CRDs, and workload manifests may be affected before upgrade preparation begins.
+  rationale: Kubernetes documents deprecation and removal by API maturity, with release-specific notices where applicable. Alpha APIs can be removed without prior notice. Monitor the target release and review actual API discovery and usage alongside upstream notices to identify affected AI operators, CRDs, workload manifests and clients.
   scope: Applies to Kubernetes release streams, changelogs, and deprecation notices that affect clusters running AI training, inference, platform, and operator workloads.
   primary_enforcement_point: Release-note monitoring workflows, changelog review checkpoints, and deprecation alert triage processes.
-  implementation_surface: Monitoring official Kubernetes release notes and changelog entries, tracking API deprecation announcements, maintaining internal review tickets or alerts for affected clusters and AI platform components, and distributing upcoming deprecation impact notices to platform owners before upgrade planning or compatibility testing begins.
+  implementation_surface: Monitor the relevant official release streams and changelogs on an assigned cadence. Record upstream sources, the exact upgrade target, served APIs and observed use. Maintain tracked impact notices for affected clusters and AI platform components with an assigned owner, confirmed delivery and review before the target upgrade.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Engineering; DevOps; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -11895,7 +11926,7 @@
   rationale: Upstream deprecation awareness alone is insufficient unless teams know exactly which workloads and controllers still depend on deprecated APIs. Inventorying that usage and tracking migration completion prevents removed APIs from causing upgrade failures in AI platforms.
   scope: Applies to all Kubernetes clusters scheduled for version upgrades. Discovery must cover AI workload namespaces, operator deployments, Helm chart templates, and custom resource definitions used by AI platforms and services.
   primary_enforcement_point: Deprecation scanning tools in CI/CD pipelines, manifest and cluster scan workflows, and migration tracking dashboards.
-  implementation_surface: API deprecation scanning tools such as kubent, pluto, kubepug, or kubectl deprecations; manifest and Helm chart scanning for deprecated APIs; CRD deprecated field detection; deprecated API inventory generation; team notification workflows; and migration completion tracking before upgrade approval.
+  implementation_surface: Use version-aware Kubernetes API assessment tools, rendered manifest and Helm inventory, and observed deprecated API requests. Assess CRD served and storage versions, deprecation flags and stored data separately. Record the exact target, responsible owner, notification delivery and verified migration before upgrade approval.
   owner_primary: Platform Engineering
   owner_supporting: AI/ML Engineering; DevOps; Security Engineering
   baseline_or_ai_specific: ai-specific
