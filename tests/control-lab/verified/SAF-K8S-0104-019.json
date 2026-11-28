@@ -1,0 +1,113 @@
+{
+  "control_id": "SAF-K8S-0104-019",
+  "catalog_revision": "7e2e05c327f54bcc2c6aefd64c255880a81ce7c9",
+  "catalog_sha256": "df105e4d2453b18902086552ec1bae50b698ff889053abd168a340c3f200169b",
+  "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+  "control_sha256": "c7d6e470a5d64df9c0f56a91bc2390914f79e46f9275f0cc70d5c615ae0c6357",
+  "scope": "Kubernetes Jobs assess inert advisory metadata and synthetic inventory through ranking and build-specific evidence rules. The case retains unresolved cases with assigned review and a fixture deadline. Production inventory, advisories and response workflow remain open.",
+  "cluster": "saf-lab-4b9e6b7dabd9",
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "darwin/arm64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:51:34Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "linux/arm64"
+    }
+  },
+  "status": "passed",
+  "cleanup": "deleted",
+  "checks": [
+    {
+      "phase": "red",
+      "claim": "A completed severity-only Job ranks a different affected record first",
+      "matched": true,
+      "observed": {
+        "identical_candidates": true,
+        "severity_order": [
+          "CVE-2099-00002",
+          "CVE-2099-00001"
+        ]
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The completed contextual Job ranks the exposed KEV fixture first",
+      "matched": true,
+      "observed": {
+        "contextual_order": [
+          "CVE-2099-00001",
+          "CVE-2099-00002"
+        ],
+        "range": {
+          "versionEndExcluding": "1.35.3",
+          "versionStartIncluding": "1.34.0"
+        },
+        "known_exploited": true,
+        "internet_exposed": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The version at the exclusive upper bound is absent from the findings",
+      "matched": true,
+      "observed": {
+        "upper_boundary_excluded": true
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "The generic summary marks all four builds affected",
+      "matched": true,
+      "observed": {
+        "matched_inventory": true,
+        "backport_marked_affected": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The exact-build advisory supports a traceable closure decision",
+      "matched": true,
+      "observed": {
+        "matching_evidence_and_build": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Conflicting or missing applicability evidence stays open for assigned review",
+      "matched": true,
+      "observed": {
+        "conflict_retained": true,
+        "missing_build_retained": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "An affected record retains its owner, deadline and inference impact",
+      "matched": true,
+      "observed": {
+        "owner_deadline_impact_retained": true
+      }
+    }
+  ]
+}

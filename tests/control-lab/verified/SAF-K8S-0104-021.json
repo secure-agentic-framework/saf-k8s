@@ -1,0 +1,155 @@
+{
+  "control_id": "SAF-K8S-0104-021",
+  "catalog_revision": "4961d5515b66462382e5403c5640c1965b451eef",
+  "catalog_sha256": "4c894c901242afc4d2a25f8ebaa77085e3c1a94a50cc1ede5866d5381e4bb0cd",
+  "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+  "control_sha256": "386539c0738c9a7aedabb0fa936a3e2308d459f3d32c1cfa317c5b020a883152",
+  "scope": "Synthetic Kubernetes v1.36 policy cases for mixed API server endpoints and the optional cloud-controller-manager, plus read-only inventory on one disposable v1.36.1 kind cluster. Actual managed-provider endpoints and mixed-version upgrades require their own evidence.",
+  "cluster": "saf-lab-dadff55d056e",
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "darwin/arm64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:51:34Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "linux/arm64"
+    }
+  },
+  "status": "passed",
+  "cleanup": "deleted",
+  "checks": [
+    {
+      "phase": "red",
+      "claim": "One-beyond synthetic samples are rejected for a policy violation",
+      "matched": true,
+      "observed": {
+        "rejected_samples": [
+          "kubelet-one-beyond-oldest",
+          "kubelet-one-newer-than-api-server",
+          "kubectl-one-beyond-newest",
+          "kubectl-one-beyond-oldest",
+          "controller-manager-and-scheduler-one-beyond-oldest",
+          "controller-manager-and-scheduler-one-newer-than-api-server",
+          "kube-proxy-one-beyond-oldest-against-api-and-kubelet",
+          "kube-proxy-one-beyond-kubelet-distance",
+          "ha-api-spread-one-beyond",
+          "ha-kubectl-one-beyond-the-intersection",
+          "ha-controller-one-beyond-the-intersection",
+          "legacy-node-components-three-minors-behind"
+        ],
+        "violation_codes": [
+          "api_server_ha_spread",
+          "newer_than_api_server",
+          "outside_api_server_distance",
+          "outside_kubelet_distance",
+          "too_old_for_api_server"
+        ]
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Supported synthetic boundaries are accepted",
+      "matched": true,
+      "observed": {
+        "accepted_samples": [
+          "kubelet-oldest-supported",
+          "kubectl-newest-supported",
+          "controller-manager-and-scheduler-oldest-supported",
+          "kube-proxy-api-and-kubelet-boundaries",
+          "kube-proxy-oldest-supported-against-api-and-kubelet",
+          "ha-intersection-allows-shared-components-at-1-35",
+          "legacy-node-components-two-minors-behind"
+        ]
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Cloud controller skew decision for shared-controller",
+      "matched": true,
+      "observed": {
+        "decisions": []
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "Cloud controller skew decision for newer-endpoint-only",
+      "matched": true,
+      "observed": {
+        "decisions": []
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "Cloud controller skew decision for shared-controller-too-new",
+      "matched": true,
+      "observed": {
+        "decisions": [
+          [
+            "newer_than_api_server",
+            "older-api"
+          ]
+        ]
+      }
+    },
+    {
+      "phase": "red",
+      "claim": "Cloud controller skew decision for shared-controller-too-old",
+      "matched": true,
+      "observed": {
+        "decisions": [
+          [
+            "too_old_for_api_server",
+            "newer-api"
+          ]
+        ]
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Pinned lab components and the active kubectl client satisfy the version policy",
+      "matched": true,
+      "observed": {
+        "server_version": "1.36.1",
+        "client_version": "1.36.1",
+        "node_count": 1,
+        "kubelet_versions": [
+          "1.36.1"
+        ],
+        "controller_manager_versions": [
+          "1.36.1"
+        ],
+        "scheduler_versions": [
+          "1.36.1"
+        ],
+        "proxy_versions": [
+          "1.36.1"
+        ],
+        "all_observed_versions": [
+          "1.36.1"
+        ],
+        "missing_components": [],
+        "skew_violations": []
+      }
+    }
+  ]
+}

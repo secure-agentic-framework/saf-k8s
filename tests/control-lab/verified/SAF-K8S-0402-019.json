@@ -1,0 +1,108 @@
+{
+  "control_id": "SAF-K8S-0402-019",
+  "catalog_revision": "7e2e05c327f54bcc2c6aefd64c255880a81ce7c9",
+  "catalog_sha256": "df105e4d2453b18902086552ec1bae50b698ff889053abd168a340c3f200169b",
+  "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+  "control_sha256": "f9e7d19988c54161513c37825c56a961fff1e09eaa0a133286714e3f7ebf15ff",
+  "scope": "Two synthetic application Pods and one defaulting control Pod in the runner's disposable Kubernetes v1.36.1 kind cluster. Tests the Pod default ServiceAccount, explicit per-workload ServiceAccount assignment, namespaced ConfigMap get permission, and cross-fixture denial by SelfSubjectAccessReview. Synthetic marker data only. Does not validate native X.509 identities, cloud workload identity federation, or cloud IAM authorization; the release review must assess those separately.",
+  "cluster": "saf-lab-3d67381bf96d",
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "darwin/arm64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:51:34Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "linux/arm64"
+    }
+  },
+  "status": "passed",
+  "cleanup": "deleted",
+  "checks": [
+    {
+      "phase": "positive",
+      "claim": "Case is running against Kubernetes v1.36.1",
+      "matched": true,
+      "observed": "v1.36.1"
+    },
+    {
+      "phase": "positive",
+      "claim": "An omitted Pod serviceAccountName defaults to namespace default",
+      "matched": true,
+      "observed": "observed=default"
+    },
+    {
+      "phase": "positive",
+      "claim": "Running application Pods retain distinct explicit ServiceAccount assignments",
+      "matched": true,
+      "observed": "default=default; dedicated={'workload-alpha': 'saf-0402-019-alpha', 'workload-beta': 'saf-0402-019-beta'}"
+    },
+    {
+      "phase": "red",
+      "claim": "workload-alpha lacks its fixture permission before its RoleBinding",
+      "matched": true,
+      "observed": "201 denied"
+    },
+    {
+      "phase": "red",
+      "claim": "workload-beta lacks its fixture permission before its RoleBinding",
+      "matched": true,
+      "observed": "201 denied"
+    },
+    {
+      "phase": "green",
+      "claim": "workload-alpha self-review allows only its bound fixture get",
+      "matched": true,
+      "observed": "201 allowed"
+    },
+    {
+      "phase": "positive",
+      "claim": "workload-alpha completes permitted read of inert own fixture",
+      "matched": true,
+      "observed": "200 expected-marker"
+    },
+    {
+      "phase": "green",
+      "claim": "workload-alpha self-review denies the other workload fixture",
+      "matched": true,
+      "observed": "201 denied"
+    },
+    {
+      "phase": "green",
+      "claim": "workload-beta self-review allows only its bound fixture get",
+      "matched": true,
+      "observed": "201 allowed"
+    },
+    {
+      "phase": "positive",
+      "claim": "workload-beta completes permitted read of inert own fixture",
+      "matched": true,
+      "observed": "200 expected-marker"
+    },
+    {
+      "phase": "green",
+      "claim": "workload-beta self-review denies the other workload fixture",
+      "matched": true,
+      "observed": "201 denied"
+    }
+  ]
+}

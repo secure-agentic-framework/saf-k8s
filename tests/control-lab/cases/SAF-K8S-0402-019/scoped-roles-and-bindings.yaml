@@ -1,0 +1,67 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: saf-0402-019-alpha-fixture-reader
+  namespace: saf-test
+  labels:
+    app.kubernetes.io/managed-by: saf-k8s-control-lab
+  annotations:
+    saf-k8s.example/fixture: synthetic-only
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["saf-0402-019-alpha-fixture"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: saf-0402-019-beta-fixture-reader
+  namespace: saf-test
+  labels:
+    app.kubernetes.io/managed-by: saf-k8s-control-lab
+  annotations:
+    saf-k8s.example/fixture: synthetic-only
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["saf-0402-019-beta-fixture"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: saf-0402-019-alpha-fixture-reader
+  namespace: saf-test
+  labels:
+    app.kubernetes.io/managed-by: saf-k8s-control-lab
+  annotations:
+    saf-k8s.example/fixture: synthetic-only
+subjects:
+  - kind: ServiceAccount
+    name: saf-0402-019-alpha
+    namespace: saf-test
+    apiGroup: ""
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: saf-0402-019-alpha-fixture-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: saf-0402-019-beta-fixture-reader
+  namespace: saf-test
+  labels:
+    app.kubernetes.io/managed-by: saf-k8s-control-lab
+  annotations:
+    saf-k8s.example/fixture: synthetic-only
+subjects:
+  - kind: ServiceAccount
+    name: saf-0402-019-beta
+    namespace: saf-test
+    apiGroup: ""
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: saf-0402-019-beta-fixture-reader
