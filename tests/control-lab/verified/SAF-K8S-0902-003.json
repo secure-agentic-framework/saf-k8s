@@ -1,17 +1,11 @@
 {
   "control_id": "SAF-K8S-0902-003",
-  "catalog_revision": "133a8698a45e2b335b51728bf4c62f7bda98d15f",
-  "catalog_sha256": "8b5d5d3953fe7609345314925fca4f692357e0cf1d451d66381b5845fc175186",
+  "catalog_revision": "441774723541a1308512fcb0152d148e94c5c0a6",
+  "catalog_sha256": "b83ac9038446573762aca936c7046a45989069b1ebe83a7a085b1cabd514e9a3",
   "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
-  "control_sha256": "17dc2843caf5bda45734a88ebcec476c3d1d8cf66980796a4fd471a399eb613a",
+  "control_sha256": "80d96812fd6562fa377c475c63513062c135b317ff416a61f78f398e24848207",
   "scope": "One disposable Kind v1.36.1 cluster runs case-owned gateway, model, and backend mock processes from a digest-pinned official Python image. The gateway and mock model each enforce the exact two-field JSON object schema and a 128-byte request-body limit. Benign typed fixtures test one schema-invalid object and one otherwise-valid object exactly one byte over the limit; valid requests must return the exact mock marker. With checks disabled, both benign comparators reach the recorder. An independently queried backend counter and request ID establish which requests reached the local backend. No external targets, feeds, model, gateway product, injection content, adversarial input, exploit, or production workload is used. This does not establish adversarial detection, sanitization, injection prevention, model robustness, batch/gRPC/streaming coverage, or organization-wide deployment.",
-  "review_timing": {
-    "queued_at": "2026-11-22T20:48:28.993971+00:00",
-    "cluster_ready_at": "2026-11-22T20:49:04.006311+00:00",
-    "approval_at": "2026-11-22T20:51:29.930827+00:00",
-    "case_loaded_at": "2026-11-22T20:51:30.061884+00:00"
-  },
-  "cluster": "saf-lab-37e6a4da998a",
+  "cluster": "saf-lab-b295bb64af6f",
   "kubernetes": {
     "clientVersion": {
       "major": "1",
@@ -41,7 +35,6 @@
       "platform": "linux/arm64"
     }
   },
-  "approved_case_sha256": "c0ed955d656e4d49d0841a5947a47394c5152616278a30518a40e7dd2382aa2d",
   "status": "passed",
   "cleanup": "deleted",
   "checks": [
@@ -186,6 +179,44 @@
           "accepted_calls": 2,
           "last_request_id": "fixture-0902-003"
         }
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "A fresh running fixture Pod has gateway validation on and model validation off",
+      "matched": true,
+      "observed": {
+        "ready_pod_count": 1,
+        "gateway_enforcement": "true",
+        "model_enforcement": "false"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "With downstream model validation disabled, gateway rejects the fixed schema-invalid object before forwarding",
+      "matched": true,
+      "observed": {
+        "http_status": 422,
+        "schema_error": {
+          "status": "schema_invalid"
+        },
+        "backend_calls_before": 0,
+        "backend_calls_after": 0
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "With downstream model validation disabled, gateway rejects the fixed 129-byte object before forwarding",
+      "matched": true,
+      "observed": {
+        "http_status": 413,
+        "size_error": {
+          "status": "body_too_large"
+        },
+        "body_bytes": 129,
+        "limit_bytes": 128,
+        "backend_calls_before": 0,
+        "backend_calls_after": 0
       }
     }
   ]

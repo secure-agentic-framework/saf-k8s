@@ -5,9 +5,7 @@
 
 ## Mapping Notes
 
-Network boundary protection isolates agent systems and controls data flows
-
-5.1 - Implement network policies (default deny, boundary protection for pods and namespaces)
+The case demonstrates one internal workload boundary enforced by NetworkPolicy. It does not test external managed interfaces, node or hostNetwork traffic, or production network boundaries.
 
 ## SAF-K8S Controls
 
@@ -15,10 +13,10 @@ Network boundary protection isolates agent systems and controls data flows
 
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-002 - Namespace network isolation patterns](../../controls/SAF-K8S-0501-002.md)
 
@@ -33,10 +31,10 @@ Network boundary protection isolates agent systems and controls data flows
 
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
-- Relation Type: direct
-- Strength: strong
+- Relation Type: supports
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-004 - CNI-specific network policy extensions](../../controls/SAF-K8S-0501-004.md)
 
@@ -51,19 +49,19 @@ Network boundary protection isolates agent systems and controls data flows
 
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-007 - East-west AI workload traffic monitoring](../../controls/SAF-K8S-0501-007.md)
 
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: framework-language-interpretation
 
 ### [SAF-K8S-0501-008 - AI workload type network microsegmentation](../../controls/SAF-K8S-0501-008.md)
 
@@ -73,3 +71,12 @@ Network boundary protection isolates agent systems and controls data flows
 - Strength: strong
 - Applicability: required
 - Strength Reason Code: n/a
+
+### [SAF-K8S-0704-002 - Cloud network, Kubernetes API endpoint and Pod traffic boundaries](../../controls/SAF-K8S-0704-002.md)
+
+- Domain: D07 - Storage, Multi-tenancy, and Resource Governance
+- Knowledge Area: 7.4
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage

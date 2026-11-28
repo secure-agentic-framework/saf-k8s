@@ -41,18 +41,18 @@ Verified collection and health for selected runtime signals support documented s
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.5
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: weak
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0905-036 - Automated AI workload circuit-breaker threshold enforcement](../../controls/SAF-K8S-0905-036.md)
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.5
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0910-004 - Federated learning cross-cluster coordination security](../../controls/SAF-K8S-0910-004.md)
 
@@ -81,15 +81,6 @@ Verified collection and health for selected runtime signals support documented s
 - Applicability: required
 - Strength Reason Code: n/a
 
-### [SAF-K8S-1001-007 - Supplemental application-level telemetry for AI workload events](../../controls/SAF-K8S-1001-007.md)
-
-- Domain: D10 - Observability, Incident Response, and Governance
-- Knowledge Area: 10.1
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
 ### [SAF-K8S-1001-008 - Permitted responses to audit findings](../../controls/SAF-K8S-1001-008.md)
 
 - Domain: D10 - Observability, Incident Response, and Governance
@@ -98,3 +89,12 @@ Verified collection and health for selected runtime signals support documented s
 - Strength: strong
 - Applicability: required
 - Strength Reason Code: n/a
+
+### [SAF-K8S-0606-007 - CI/CD build activity monitoring](../../controls/SAF-K8S-0606-007.md)
+
+- Domain: D06 - Supply Chain, Images, and Admission Control
+- Knowledge Area: 6.6
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage

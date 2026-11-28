@@ -27,7 +27,7 @@ See [`LICENSE`](LICENSE) for the summary.
 - Domains: 10
 - Knowledge areas: 55
 - Controls: 595
-- Crosswalk rows: 3624
+- Crosswalk rows: 2409
 
 ## YAML Files
 
@@ -120,7 +120,7 @@ See [`LICENSE`](LICENSE) for the summary.
 
 ### Description
 
-This knowledge area focuses on: Encryption at rest for Secrets and sensitive API resources, Streaming connection idle timeout enforcement, API server request rate limiting and API Priority and Fairness, API server audit policy coverage and event detail, and API server TLS enforcement. Additional controls in the table below extend this coverage.
+This knowledge area focuses on: Encryption at rest for Secrets and sensitive API resources, Streaming connection idle timeout enforcement, API server request concurrency and API Priority and Fairness, API server audit policy coverage and event detail, and API server TLS enforcement. Additional controls in the table below extend this coverage.
 
 ### Controls
 
@@ -128,7 +128,7 @@ This knowledge area focuses on: Encryption at rest for Secrets and sensitive API
 | --- | --- | --- | --- |
 | [SAF-K8S-0101-003](markdown/controls/SAF-K8S-0101-003.md) | Encryption at rest for Secrets and sensitive API resources | Foundational | baseline |
 | [SAF-K8S-0101-005](markdown/controls/SAF-K8S-0101-005.md) | Streaming connection idle timeout enforcement | Foundational | baseline |
-| [SAF-K8S-0101-007](markdown/controls/SAF-K8S-0101-007.md) | API server request rate limiting and API Priority and Fairness | Practitioner | ai-specific |
+| [SAF-K8S-0101-007](markdown/controls/SAF-K8S-0101-007.md) | API server request concurrency and API Priority and Fairness | Practitioner | ai-specific |
 | [SAF-K8S-0101-008](markdown/controls/SAF-K8S-0101-008.md) | API server audit policy coverage and event detail | Foundational | baseline |
 | [SAF-K8S-0101-012](markdown/controls/SAF-K8S-0101-012.md) | API server TLS enforcement | Foundational | baseline |
 | [SAF-K8S-0101-013](markdown/controls/SAF-K8S-0101-013.md) | API server certificate rotation and validation | Foundational | baseline |
@@ -477,14 +477,14 @@ This knowledge area focuses on: RBAC least-privilege design, RBAC permission aud
 
 ### Description
 
-This knowledge area focuses on: Inactive service account and stale credential remediation, Service account identifier exposure prevention, Workload identity attribute integrity, Cloud workload identity federation for AI services, and OIDC authentication integration. Additional controls in the table below extend this coverage.
+This knowledge area focuses on: Inactive service account and stale credential remediation, Service account authenticator and identifier exposure protection, Workload identity attribute integrity, Cloud workload identity federation for AI services, and OIDC authentication integration. Additional controls in the table below extend this coverage.
 
 ### Controls
 
 | Control ID | Title | Maturity | Class |
 | --- | --- | --- | --- |
 | [SAF-K8S-0402-002](markdown/controls/SAF-K8S-0402-002.md) | Inactive service account and stale credential remediation | Practitioner | baseline |
-| [SAF-K8S-0402-003](markdown/controls/SAF-K8S-0402-003.md) | Service account identifier exposure prevention | Practitioner | baseline |
+| [SAF-K8S-0402-003](markdown/controls/SAF-K8S-0402-003.md) | Service account authenticator and identifier exposure protection | Practitioner | baseline |
 | [SAF-K8S-0402-004](markdown/controls/SAF-K8S-0402-004.md) | Workload identity attribute integrity | Practitioner | baseline |
 | [SAF-K8S-0402-006](markdown/controls/SAF-K8S-0402-006.md) | Cloud workload identity federation for AI services | Practitioner | ai-specific |
 | [SAF-K8S-0402-007](markdown/controls/SAF-K8S-0402-007.md) | OIDC authentication integration | Practitioner | baseline |
@@ -982,13 +982,13 @@ This knowledge area focuses on: Pod Disruption Budgets for workload availability
 
 ### Description
 
-This knowledge area focuses on: VPC and security group integration with Kubernetes network policies, IMDSv2 enforcement on Kubernetes nodes, Restricted use policies for non-organizationally owned systems and external AI services, Cloud provider contingency plans for managed Kubernetes services, and Cloud-to-Kubernetes event correlation for incident investigation. Additional controls in the table below extend this coverage.
+This knowledge area focuses on: Cloud network, Kubernetes API endpoint and Pod traffic boundaries, IMDSv2 enforcement on Kubernetes nodes, Restricted use policies for non-organizationally owned systems and external AI services, Cloud provider contingency plans for managed Kubernetes services, and Cloud-to-Kubernetes event correlation for incident investigation. Additional controls in the table below extend this coverage.
 
 ### Controls
 
 | Control ID | Title | Maturity | Class |
 | --- | --- | --- | --- |
-| [SAF-K8S-0704-002](markdown/controls/SAF-K8S-0704-002.md) | VPC and security group integration with Kubernetes network policies | Practitioner | baseline |
+| [SAF-K8S-0704-002](markdown/controls/SAF-K8S-0704-002.md) | Cloud network, Kubernetes API endpoint and Pod traffic boundaries | Practitioner | baseline |
 | [SAF-K8S-0704-004](markdown/controls/SAF-K8S-0704-004.md) | IMDSv2 enforcement on Kubernetes nodes | Foundational | baseline |
 | [SAF-K8S-0704-005](markdown/controls/SAF-K8S-0704-005.md) | Restricted use policies for non-organizationally owned systems and external AI services | Practitioner | ai-specific |
 | [SAF-K8S-0704-006](markdown/controls/SAF-K8S-0704-006.md) | Cloud provider contingency plans for managed Kubernetes services | Practitioner | ai-specific |

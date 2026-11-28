@@ -2,8 +2,8 @@
 
 - Framework Code: NIST-AI-RMF
 - Version: 1.0
-- Total Reverse Mappings: 110
-- Distinct Requirements Mapped: 48
+- Total Reverse Mappings: 91
+- Distinct Requirements Mapped: 43
 
 ## Requirements
 
@@ -17,7 +17,6 @@
 - [GOVERN 2.1 - Roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization.](govern-2-1.md)
 - [GOVERN 2.2 - The organization's personnel and partners receive AI risk management training to enable them to perform their duties and responsibilities consistent with related policies, procedures, and agreements.](govern-2-2.md)
 - [GOVERN 3.2 - Policies and procedures are in place to define and differentiate roles and responsibilities for human-AI configurations and oversight of AI systems.](govern-3-2.md)
-- [GOVERN 4.1 - Organizational policies and practices are in place to foster a critical thinking and safety-first mindset in the design, development, deployment, and uses of AI systems to minimize potential negative impacts.](govern-4-1.md)
 - [GOVERN 4.2 - Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, or use, and communicate about the impacts more broadly.](govern-4-2.md)
 - [GOVERN 4.3 - Organizational practices are in place to enable AI testing, identification of incidents, and information sharing.](govern-4-3.md)
 - [GOVERN 6.1 - Policies and procedures are in place that address AI risks associated with third-party entities, including risks of infringement of a third-party's intellectual property or other rights.](govern-6-1.md)
@@ -29,16 +28,13 @@
 - [MANAGE 2.3 - Procedures are followed to respond to and recover from a previously unknown risk when it is identified.](manage-2-3.md)
 - [MANAGE 2.4 - Mechanisms are in place and applied, and responsibilities are assigned and understood, to supersede, disengage, or deactivate AI systems that demonstrate performance or outcomes inconsistent with intended use.](manage-2-4.md)
 - [MANAGE 3.1 - AI risks and benefits from third-party resources are regularly monitored, and risk controls are applied and documented.](manage-3-1.md)
-- [MANAGE 3.2 - Pre-trained models which are used for development are monitored as part of AI system regular monitoring and maintenance.](manage-3-2.md)
 - [MANAGE 4.1 - Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.](manage-4-1.md)
 - [MANAGE 4.2 - Measurable activities for continual improvements are integrated into AI system updates and include regular engagement with interested parties, including relevant AI actors.](manage-4-2.md)
 - [MANAGE 4.3 - Responses to the AI risks deemed high priority - as identified through the MAP function - are documented and monitored, and the risk management plan is updated as needed.](manage-4-3.md)
-- [MAP 1.1 - Intended purposes, potentially beneficial uses, context of use, and design goals of the AI system and its expected users are understood and documented. Assumptions and related limitations about these purposes, uses, context of use, and design goals are enumerated and documented.](map-1-1.md)
 - [MAP 1.5 - Organizational risk tolerances are determined and documented.](map-1-5.md)
 - [MAP 1.6 - System requirements (e.g., "the system shall respect the privacy of its users") are elicited from and understood by relevant AI actors. Design decisions take socio-technical implications into account to address AI risks.](map-1-6.md)
 - [MAP 2.1 - The specific tasks and methods used to implement the tasks that the AI system will support are defined (e.g., classifiers, generative models, recommenders).](map-2-1.md)
 - [MAP 2.2 - Information about the AI system's knowledge limits and how system output may be utilized and overseen by humans is documented. Documentation also includes a description of the capabilities the system can and cannot support, its intended scope of operation, and conditions under which it would not be advisable to deploy the system.](map-2-2.md)
-- [MAP 2.3 - Scientific integrity and TEVV considerations are identified and documented, including those related to experimental design, data collection and selection, and measurement.](map-2-3.md)
 - [MAP 3.1 - Potential benefits and costs, including potential harms to individuals, communities, organizations, and society, are understood and documented by the team or function performing the mapping.](map-3-1.md)
 - [MAP 3.2 - Potential harms to people, organizations, and ecosystems arising from the AI system's intended use - and if relevant, across the lifecycle - are understood, characterized, and documented.](map-3-2.md)
 - [MAP 3.5 - Likelihood and magnitude of each identified risk based on expected use, past uses of similar systems, public incident reports, feedback from those external to the team that developed or deployed the AI system, or other data are assessed and documented.](map-3-5.md)
@@ -50,7 +46,6 @@
 - [MEASURE 2.10 - Privacy risk of the AI system - as identified in the MAP function - is examined and documented.](measure-2-10.md)
 - [MEASURE 2.3 - AI system performance or assurance criteria are measured qualitatively or quantitatively and demonstrated for conditions similar to deployment setting(s). Measures are documented.](measure-2-3.md)
 - [MEASURE 2.4 - The functionality and behavior of the AI system and its components - as identified in the MAP function - are monitored when in production.](measure-2-4.md)
-- [MEASURE 2.5 - The AI system to be deployed is demonstrated to be valid and reliable. Limitations of the generalizability beyond the conditions under which the technology was developed are documented.](measure-2-5.md)
 - [MEASURE 2.7 - AI system security and resilience - as identified in the MAP function - are evaluated and documented.](measure-2-7.md)
 - [MEASURE 2.8 - Risks associated with transparency and accountability - as identified in the MAP function - are examined and documented.](measure-2-8.md)
 - [MEASURE 3.1 - Approaches, personnel, and documentation are in place to regularly identify and track existing, unanticipated, and emergent AI risks based on factors such as intended and actual performance in deployed contexts.](measure-3-1.md)

@@ -2,8 +2,8 @@
 
 - Framework Code: EU-AI-ACT
 - Version: 2024/1689
-- Total Reverse Mappings: 228
-- Distinct Requirements Mapped: 83
+- Total Reverse Mappings: 196
+- Distinct Requirements Mapped: 76
 
 ## Requirements
 
@@ -48,16 +48,10 @@
 - [Article-12.2.a - Record-keeping](article-12-2-a.md)
 - [Article-12.2.b - Record-keeping](article-12-2-b.md)
 - [Article-12.2.c - Record-keeping](article-12-2-c.md)
-- [Article-12.3 - Record-keeping](article-12-3.md)
-- [Article-12.3.a - Record-keeping](article-12-3-a.md)
-- [Article-12.3.b - Record-keeping](article-12-3-b.md)
-- [Article-12.3.c - Record-keeping](article-12-3-c.md)
-- [Article-12.3.d - Record-keeping](article-12-3-d.md)
 - [Article-13.1 - Transparency and provision of information to deployers](article-13-1.md)
 - [Article-13.3.b.ii - Transparency and provision of information to deployers](article-13-3-b-ii.md)
 - [Article-13.3.b.vi - Transparency and provision of information to deployers](article-13-3-b-vi.md)
 - [Article-13.3.e - Transparency and provision of information to deployers](article-13-3-e.md)
-- [Article-14.3.a - Human oversight](article-14-3-a.md)
 - [Article-14.4.a - Human oversight](article-14-4-a.md)
 - [Article-14.4.e - Human oversight](article-14-4-e.md)
 - [Article-15.1 - Accuracy, robustness and cybersecurity](article-15-1.md)
@@ -65,7 +59,6 @@
 - [Article-15.4 - Accuracy, robustness and cybersecurity](article-15-4.md)
 - [Article-15.5 - Accuracy, robustness and cybersecurity](article-15-5.md)
 - [Article-18.1 - Documentation keeping](article-18-1.md)
-- [Article-18.1.d - Documentation keeping](article-18-1-d.md)
 - [Article-20.2 - Corrective actions and duty of information](article-20-2.md)
 - [Article-4a.1.b - Technical limitations on re-use and security/privacy safeguards](article-4a-1-b.md)
 - [Article-4a.1.c - Safeguards for special categories of personal data processed for bias detection and correction](article-4a-1-c.md)

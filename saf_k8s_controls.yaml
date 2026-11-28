@@ -43,13 +43,13 @@
   domain_name: Control Plane and Cluster Hardening
   knowledge_area: '1.1'
   control_seq: '007'
-  control_title: API server request rate limiting and API Priority and Fairness
-  control_statement: Production Kubernetes clusters must configure API Priority and Fairness (APF) to classify and throttle API requests, ensuring that control-plane management traffic (leader election, node heartbeats, critical controllers) is prioritized over bulk workload operations. Clusters must define flow schemas and limited priority levels that constrain bulk traffic and use an appropriate flow distinguisher for the intended user or namespace isolation. Verify critical flows and assess fairness using observed workload conditions. Review and set --max-requests-inflight and --max-mutating-requests-inflight for each API server. Under APF their sum is the total concurrency budget apportioned among priority levels. Without APF they provide separate limits for non-mutating and mutating requests.
-  objective: Protect API server availability and responsiveness under load by ensuring fair resource allocation across request categories and preventing denial-of-service from runaway controllers or high-volume workloads.
+  control_title: API server request concurrency and API Priority and Fairness
+  control_statement: Configure API Priority and Fairness to classify Kubernetes API requests, allocate concurrency by priority, and handle requests over the applicable concurrency limit by queueing or rejecting them. Verify critical management flows, select appropriate flow distinguishers and inspect representative demand. With APF enabled, verify the sum of both API server in-flight concurrency settings. Where APF is disabled, verify the separate mutating and non-mutating concurrency limits.
+  objective: Preserve API responsiveness for critical management traffic by allocating concurrency and observing queueing and rejection for governed request classes.
   rationale: AI/ML workloads frequently generate high API server load through large-scale job submissions, frequent status updates from distributed training coordinators, and batch pod creation. Without rate limiting and prioritization, these bursts can starve critical control-plane operations (leader election, node heartbeat processing), leading to cascading failures. API Priority and Fairness classifies requests into priority levels and applies fair queuing or rejection within the configured concurrency budget. Review priority shares, borrowing and queue behavior, including independently verified production capacity.
   scope: Applies to all production Kubernetes clusters, especially those running large-scale AI/ML workloads. Covers APF FlowSchema and PriorityLevelConfiguration resources, as well as legacy rate limit flags. For managed Kubernetes services, verify provider APF defaults and configure customer-accessible flow schemas.
   primary_enforcement_point: API Server Configuration
-  implementation_surface: Built-in FlowSchema and PriorityLevelConfiguration resources in the flowcontrol.apiserver.k8s.io API group, API server flags (--max-requests-inflight, --max-mutating-requests-inflight, --enable-priority-and-fairness), monitoring dashboards for APF queue depth and rejection rates.
+  implementation_surface: Verify flowcontrol.apiserver.k8s.io/v1 FlowSchemas and PriorityLevelConfigurations, nominal shares and borrowing/lending bounds, queue or reject behavior, and per-API-server effective flags. Observe classification, queue depth, wait and rejection by applicable priority. Identify exempt or long-running requests and managed-provider settings separately.
   owner_primary: Platform Engineering
   owner_supporting: Security Engineering; AI/ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -2689,13 +2689,13 @@
   domain_name: Identity, Access, and Secrets Management
   knowledge_area: '4.2'
   control_seq: '003'
-  control_title: Service account identifier exposure prevention
-  control_statement: Service account names, tokens, and associated identifiers must not be exposed in public repositories, container images, application logs, error messages, or externally accessible API responses.
-  objective: Prevent disclosure of service account identifiers that would allow attackers to target specific accounts for credential theft or to craft targeted attacks against known workload identities.
-  rationale: Exposed service account names reveal the identity structure of a cluster, enabling attackers to identify high-value targets such as accounts with broad permissions or accounts bound to cloud IAM roles. Leaked tokens provide direct API access. Even without tokens, knowing account names aids reconnaissance for RBAC bypass, impersonation attacks, and social engineering of operators who manage those accounts.
-  scope: Applies to all service accounts in all clusters. Covers source code repositories, CI/CD pipeline logs, container image layers, application stdout/stderr logs, API error responses, and documentation artifacts. Scanning must include both real-time log filtering and retrospective repository scanning.
-  primary_enforcement_point: Secret scanning tools in CI/CD pipelines and source repositories, log filtering rules that redact service account tokens and identifiers, and container image scanning for embedded credentials.
-  implementation_surface: Secret scanning tools in CI/CD pipelines (GitHub push protection, GitLeaks, TruffleHog) with Kubernetes JWT token patterns, container image layer scanning for embedded service account credentials, log aggregation filtering rules redacting Authorization Bearer headers and service account tokens, and API error response sanitization configurations.
+  control_title: Service account authenticator and identifier exposure protection
+  control_statement: Prevent disclosure of service account bearer tokens and other service account authenticators through public repositories, container images, application logs, errors, or externally accessible API responses. Minimize public disclosure of service account names and other identifiers when they reveal sensitive account or workload structure. Retain authorized operational and audit identity fields where required.
+  objective: Protect service account authenticators from disclosure and minimize exposure of sensitive account identifiers where policy requires.
+  rationale: A valid bearer token can authenticate its holder to the configured relying party. Exposed identifiers can disclose workload relationships or account structure. Apply secret protection to authenticator values and keep account identifiers available to authorized operational and audit systems.
+  scope: Applies to service account credentials and sensitive identifiers in governed repositories and history, CI artifacts and logs, container image layers, application and retained logs, external API responses and documentation.
+  primary_enforcement_point: Credential scanning and controlled redaction at repository, build, application response, and log boundaries.
+  implementation_surface: Use approved scanners for service account authenticator forms and independently verify current and historical repository, CI, image and log coverage. Minimize credential values before retention and public responses. Apply a distinct policy for sensitive identifiers, preserve required audit fields and exercise inert canary comparisons on all governed paths.
   owner_primary: Security Engineering
   owner_supporting: Application Development; Platform Engineering
   baseline_or_ai_specific: baseline
@@ -4752,10 +4752,10 @@
   control_title: Integrity metadata co-retention with software artifacts
   control_statement: Organizations must retain integrity verification data such as signatures, attestations, SBOMs, and related OCI referrers for at least as long as the artifact they describe, using lifecycle policies that prevent orphaning or premature deletion of integrity metadata.
   objective: Ensure provenance and integrity evidence remains available alongside retained artifacts for audit, vulnerability investigation, and trust verification.
-  rationale: Retaining an artifact without its associated signature, attestation, or SBOM destroys the evidence needed to validate provenance and investigate vulnerabilities, while retaining metadata without the subject artifact creates incomplete and misleading records.
+  rationale: Keeping integrity records linked to their exact subject preserves evidence for provenance checks and vulnerability investigation. When an artifact or referrer disappears unexpectedly, verify whether the connected records are still usable and restore missing records according to approved procedures. Track any independent retention requirements for archived evidence.
   scope: All registries and artifact stores that hold integrity verification metadata for container images, Helm charts, ML model artifacts, or other OCI artifacts.
   primary_enforcement_point: Lifecycle management for signatures, attestations, SBOMs, and related integrity metadata linked to stored artifacts.
-  implementation_surface: OCI referrer retention policy, signature and attestation retention rules, SBOM storage lifecycle controls, and metadata cleanup logic that tracks the lifecycle of the subject artifact.
+  implementation_surface: Apply retention rules to exact OCI subjects, referrers, signatures, attestations and stored SBOMs. Verify that protected records remain readable while the subject is retained and that eligible retirement preserves unrelated cohorts. Account for independent evidence retention schedules, applicable holds, recovery, and authoritative access requirements.
   owner_primary: Platform Engineering
   owner_supporting: DevSecOps / Release Engineering; ML Platform Engineering
   baseline_or_ai_specific: baseline
@@ -6226,12 +6226,12 @@
   knowledge_area: '7.1'
   control_seq: '007'
   control_title: High-performance AI storage backend hardening
-  control_statement: Organizations using high-performance storage backends for AI workloads (Lustre, GPFS/Spectrum Scale, parallel NFS, object storage) must document and mitigate the elevated privilege requirements of these backends, restrict host-level mounts and privileged containers to dedicated storage nodes, and enforce compensating controls for expanded attack surface.
-  objective: Ensure that high-performance storage backends required by AI workloads do not introduce unmitigated privilege escalation paths despite their inherent need for elevated host access.
-  rationale: High-performance AI storage backends such as Lustre and GPFS often require host-level mounts and privileged containers, which expand the attack surface beyond standard CSI drivers. Without dedicated node isolation, AppArmor/SELinux confinement, and documented risk assessments, these backends create persistent privilege escalation vectors on GPU nodes.
-  scope: Applies to Kubernetes clusters using high-performance storage backends for AI workloads including Lustre, GPFS/Spectrum Scale, parallel NFS, and object storage gateways. Covers storage node dedication, privilege confinement, and risk assessment.
-  primary_enforcement_point: Node taints dedicating storage nodes, admission control restricting privileged storage pods, and documented risk registers for elevated privilege requirements.
-  implementation_surface: High-performance storage backend configurations (Lustre, GPFS/Spectrum Scale, parallel NFS), node taints dedicating storage nodes, AppArmor/SELinux profiles for privileged storage pods, runtime security monitoring for storage backend behavior, and risk register documentation for elevated privilege requirements with compensating controls.
+  control_statement: Inventory the privileges required by each storage integration. Enforce restricted Pod security for ordinary consumer workloads. Where a node-side driver requires host access or privileged operations, confine the component to designated nodes, restrict who can create or modify it, and apply the supported host controls and approved compensating measures.
+  objective: Limit the impact of storage components that require host or elevated Pod access while preserving ordinary workload access to approved storage.
+  rationale: Some Linux CSI node plugins need host-level access for mounting or device operations. The required privileges vary by driver and platform. A workload that consumes a mounted PVC uses its own security context. Restricting privileged driver placement, configuration and workload creation authority reduces unnecessary exposure.
+  scope: Applies to actual block, file, parallel filesystem, NFS and object storage integrations used by AI workloads. Scope privileged deployment, host access rules and designated nodes to the components with documented requirements. Include workload identities, namespaces, provider and host security features, placement rules and approved exceptions.
+  primary_enforcement_point: Restricted Pod Security policy for ordinary workloads, scoped admission and authorization for driver exceptions, and verified node placement and applicable host controls for privileged storage components.
+  implementation_surface: Inventory supported driver and storage configurations, exact node mounts, devices and privileges, and authorized installer and operator identities. Verify tenant Pod security, designated labels and taints, exception admission, actual node placement and supported AppArmor, SELinux or equivalent controls. Maintain the storage driver risk assessment and compensating measures.
   owner_primary: Storage Engineering
   owner_supporting: Platform Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -6706,12 +6706,12 @@
   knowledge_area: '7.3'
   control_seq: '005'
   control_title: AI workload resource exhaustion guardrails
-  control_statement: Organizations must implement resource exhaustion guardrails for AI workloads including bounded queue management with backpressure handling, job-level memory ceilings, training data size limits, and per-job time caps to prevent resource exhaustion from cascading into service failures.
-  objective: Ensure that AI infrastructure degrades gracefully under resource pressure through enforced resource boundaries at the job, queue, and namespace level.
-  rationale: 'AI workloads are uniquely susceptible to resource exhaustion: a single training job can consume all available memory, an unbounded job queue can overwhelm the scheduler, and a training data pipeline with no size limits can fill all available storage. Bounded queues and backpressure handling prevent queue-based denial of service.'
-  scope: Applies to all Kubernetes clusters hosting AI workloads. Covers job queue management (Kueue, Volcano), per-job resource limits, training data size limits, and time caps.
-  primary_enforcement_point: Job queue configuration with bounded queue depths and backpressure policies, and per-job resource limit enforcement.
-  implementation_surface: Kubernetes Job spec.activeDeadlineSeconds for training job time caps, LimitRange memory ceilings, admission policies validating PVC size against namespace allowances, and Kueue/Volcano bounded queue depth configuration with backpressure handling (retry-after signaling).
+  control_statement: Enforce workload-specific resource and active-runtime bounds, controlled job admission and queue backpressure, and approved training data ingress limits. Where needed, limit aggregate declared requests by namespace. Verify each boundary and the defined recovery objective in the applicable system.
+  objective: Bound declared resource requests and active job execution, regulate queued work and ingest, and recover within the approved service objectives.
+  rationale: Unbounded queued jobs, resource requests, oversized inputs and jobs without deadlines can consume shared capacity. Kubernetes can limit declared resources and requested storage. The queue and data-ingest components govern their own admission, backpressure and byte limits. Verify each component's behavior and the combined service recovery.
+  scope: Applies to Kubernetes clusters hosting AI workloads. Cover per-job resource and active-lifetime limits, applicable namespace quotas, actual job or application queue admission and backpressure, and approved byte or object limits at training data ingest. Include documented service and recovery objectives.
+  primary_enforcement_point: Kubernetes admission and Job controller, the adopted workload admission or application queue controller, and the actual training data ingest component.
+  implementation_surface: Use Job activeDeadlineSeconds for active execution bounds, LimitRange for per-container defaults and ceilings, and ResourceQuota for aggregate declared-resource or requested-storage limits. Apply byte and object limits at the actual ingest path before persistence or queue admission. Verify scheduler Workload status where applicable, actual queue backpressure, allowed and rejected inputs, and measured recovery.
   owner_primary: Platform Engineering
   owner_supporting: SRE; AI/ML Engineering
   baseline_or_ai_specific: ai-specific
@@ -6786,12 +6786,12 @@
   knowledge_area: '7.3'
   control_seq: '010'
   control_title: Host-level resource isolation for AI workload nodes
-  control_statement: Organizations must enforce host-level resource isolation (cgroup v2, CPU pinning, NUMA awareness) on nodes hosting AI workloads to prevent noisy-neighbor effects in mixed clusters.
-  objective: Prevent resource contention at the kernel level on nodes hosting AI workloads by enforcing cgroup, CPU, and memory topology controls.
-  rationale: Kubernetes scheduling controls (node affinity, taints) determine which nodes pods run on, but do not prevent resource contention between pods co-located on the same node. Without host-level cgroup v2 enforcement, CPU pinning, and NUMA-aware memory allocation, AI training workloads can cause cache thrashing, memory bandwidth saturation, and CPU contention that degrades co-located inference services. These kernel-level controls operate at a different enforcement layer than Kubernetes scheduling.
+  control_statement: Configure cgroup v2 CPU and memory controls for governed AI workloads. Assign exclusive CPUs or use NUMA-aware allocation where documented workload performance or isolation requirements call for those policies, and verify their effective enforcement.
+  objective: Apply and observe the intended kernel resource limits and CPU or memory placement for governed AI workloads on the node classes where they run.
+  rationale: Node affinity and taints govern placement between nodes. Runtime cgroup controls govern CPU and memory use on each node. When a workload qualifies, kubelet policies can assign exclusive CPUs and coordinate applicable resource-topology hints. Measure shared-cache, memory-bandwidth or interconnect behavior separately where it is material to the workload.
   scope: Applies to all Kubernetes nodes hosting AI workloads, particularly nodes running both training and inference workloads. Cgroup v2 must be enabled and configured for resource isolation. CPU pinning and NUMA awareness must be configured for workloads with performance-sensitive requirements. Dedicated single-purpose clusters may have simplified configurations with documented justification.
   primary_enforcement_point: Node-level cgroup v2, CPU Manager, Memory Manager, and NUMA policy configuration on Kubernetes nodes hosting AI workloads.
-  implementation_surface: Cgroup v2 configuration for per-container resource accounting, kubelet CPU Manager static policy for CPU pinning, kubelet Memory Manager for NUMA-aware memory allocation, Topology Manager policies (single-numa-node, best-effort), and InfiniBand interconnect configuration for multi-node distributed training.
+  implementation_surface: Verify the active cgroup v2 CPU and memory controllers and effective workload limits. Use the kubelet CPU Manager static policy for eligible exclusive CPU assignment. Where applicable, verify Memory Manager reservations and Topology Manager resource hints. Observe actual accelerator and interconnect behavior when required by the documented workload objectives.
   owner_primary: Platform Engineering
   owner_supporting: ML Engineering; SRE
   baseline_or_ai_specific: ai-specific
@@ -6826,12 +6826,12 @@
   knowledge_area: '7.3'
   control_seq: '013'
   control_title: Topology-aware scheduling for GPU locality with blast-radius containment
-  control_statement: Organizations must implement topology-aware scheduling that places distributed training jobs on GPUs connected via high-speed interconnects (NVLink, NVSwitch) to maximize communication bandwidth, while spreading workloads across failure domains to limit blast radius.
-  objective: Optimize distributed AI training performance by scheduling GPU workloads with NVLink/NVSwitch locality awareness, while balancing placement to prevent single-point failure from taking down entire training jobs.
-  rationale: Without topology-aware scheduling, distributed training jobs may be placed on GPUs without high-speed interconnects (NVLink/NVSwitch), severely degrading performance and wasting expensive GPU time. However, concentrating all GPU workloads on a single node or failure domain creates a blast-radius risk.
-  scope: Applies to Kubernetes clusters running distributed multi-GPU training jobs. Topology Manager policies must be configured on GPU nodes. Node labels must indicate GPU interconnect topology (NVLink, NVSwitch connectivity).
-  primary_enforcement_point: Topology Manager policy configuration on GPU nodes and topology spread constraints in pod specs for distributed training and inference workloads.
-  implementation_surface: Kubernetes Topology Manager policies (single-numa-node, best-effort), node labels indicating GPU topology (NVLink, NVSwitch connectivity), topology spread constraints for inference replica distribution across failure domains, and scheduler plugin configuration for GPU topology awareness.
+  control_statement: Where distributed AI workloads depend on accelerator topology, use verified hardware topology data and a compatible scheduler to place the required roles within the intended locality. Where the availability design requires domain separation, distribute applicable replicas or roles across verified failure domains and test loss of a representative domain.
+  objective: Coordinate supported accelerator placement and workload availability requirements through independently verified node-local alignment, fabric locality and failure-domain distribution.
+  rationale: Kubelet Topology Manager coordinates resource hints inside a single node. Inter-node accelerator fabric placement requires authoritative hardware topology and a compatible workload scheduler. Topology spread can limit replica concentration across defined failure domains. Measure the resulting communication and recovery behavior against workload requirements.
+  scope: Applies to Kubernetes workloads whose accelerator locality or distributed availability requirements justify governed placement. Covers applicable node-local resource hint providers, authoritative accelerator and fabric topology, the workload scheduler, and the actual failure domains for training roles or serving replicas.
+  primary_enforcement_point: Kubelet Topology Manager and applicable resource hint providers for node-local alignment, the compatible workload scheduler and verified topology source for fabric placement, and Pod topology spread or affinity for failure-domain distribution.
+  implementation_surface: Verify effective kubelet policy and supported CPU, memory and device hints where required. Derive fabric and clique labels from authoritative current discovery, configure the selected scheduler or integration, and check the actual assigned hardware for all distributed roles. Configure and verify the intended topology key, selector, maximum skew and unsatisfiable behavior. Validate a bounded communication workload and recovery after an approved fault where either outcome is claimed.
   owner_primary: Platform Engineering
   owner_supporting: ML Engineering, SRE
   baseline_or_ai_specific: ai-specific
@@ -7025,7 +7025,7 @@
   domain_name: Storage, Multi-tenancy, and Resource Governance
   knowledge_area: '7.4'
   control_seq: '002'
-  control_title: VPC and security group integration with Kubernetes network policies
+  control_title: Cloud network, Kubernetes API endpoint and Pod traffic boundaries
   control_statement: Define intended cloud node and subnet flows, Kubernetes API endpoint reachability, and Pod ingress and egress separately. Assign each flow to its actual enforcement point and verify representative allowed and denied behavior after deployment and relevant changes.
   objective: Verify effective boundaries across cloud networking, control-plane reachability and workload connectivity with traceable evidence for each layer.
   rationale: Cloud firewalls and endpoint modes control provider-defined paths. Kubernetes NetworkPolicy depends on the installed enforcement implementation and the selected Pod traffic directions. Authentication and authorization remain separate decisions on a reachable API endpoint.
@@ -8126,12 +8126,12 @@
   knowledge_area: '9.2'
   control_seq: '002'
   control_title: Model loading integrity verification
-  control_statement: Inference servers must verify model integrity at startup using cryptographic signatures or digest checks and must prevent runtime model replacement on loaded serving paths through read-only volume mounts and file integrity monitoring.
-  objective: Ensure that only verified, unmodified models are loaded for inference and that model artifacts cannot be tampered with after loading.
-  rationale: If model integrity is not verified at load time, an attacker who gains write access to model storage can replace a model with a backdoored version that the inference server will serve without detection. Without runtime protection, models can be replaced after initial verification.
+  control_statement: Verify model artifacts against an independently approved immutable digest or trusted signature before serving. Restrict serving-process writes where the workload permits and monitor the effective serving and cache paths against the governed baseline. Define the response to a detected mismatch.
+  objective: Load only model artifacts that match trusted expected identity, protect serving paths from unintended changes, and detect and respond to runtime discrepancies.
+  rationale: Startup verification compares the fetched bytes with a trusted reference. The effective read-only mount limits writes from the serving workload. Storage, cache and other authorized or administrative paths require their own write controls and runtime observation.
   scope: Applies to all model loading configurations on Kubernetes inference platforms. Covers model artifact verification at pod startup, model cache integrity, read-only volume mounts, and file integrity monitoring for model directories. Excludes endpoint access controls and model registry controls covered by KA 9.5.
-  primary_enforcement_point: Inference server startup configuration and init container model verification scripts.
-  implementation_surface: Init container model verification scripts using cosign or notation signature verification, OCI registry digest pinning for model pulls, read-only volume mount specifications, readOnlyRootFilesystem on inference containers, and file integrity monitoring for model directories.
+  primary_enforcement_point: Model initialization or startup verification, protected serving and cache mounts, and the deployed file integrity monitor and incident response path.
+  implementation_surface: Pin or verify the actual served artifact against an independently governed digest or trusted signature. Verify before startup and again after approved reload or cache change as applicable. Restrict serving mounts and other writer roles, monitor governed files, and handle discrepancies using the adopted response policy.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; API Platform Engineering
   baseline_or_ai_specific: ai-specific
@@ -8146,12 +8146,12 @@
   knowledge_area: '9.2'
   control_seq: '003'
   control_title: Inference request validation and input sanitization
-  control_statement: Inference endpoints must validate and sanitize all incoming requests through adversarial input detection, payload size limits, request format enforcement, and injection attack prevention to protect inference servers from malicious inputs.
-  objective: Protect inference servers from malicious inputs that exploit model behavior or crash the server through adversarial examples, oversized payloads, malformed requests, or injection attacks.
-  rationale: Inference APIs accept untrusted input that can contain adversarial examples, oversized payloads, malformed requests, or injection attacks designed to manipulate model behavior or crash the server. Without input validation, these attacks succeed silently. Input validation at the API gateway and inference preprocessing layer provides defense in depth.
-  scope: Applies to all inference request processing paths on Kubernetes, including HTTP/gRPC inference APIs, batch prediction endpoints, and streaming inference channels. Covers input preprocessing pipelines. Excludes model-internal robustness (adversarial training) which is addressed in KA 9.3. Response filtering is covered by SAF-K8S-0902-009.
-  primary_enforcement_point: Inference API gateway request validation policies and inference server input preprocessing configuration.
-  implementation_surface: API gateway and ingress controller request validation policies (payload size limits, schema enforcement), inference server input preprocessing configuration, adversarial input detection middleware, and prompt injection detection for LLM endpoints.
+  control_statement: Enforce the agreed request schema, content type and input-size limits on each supported inference route before dispatch. Define model-specific preprocessing, sanitization and input safety decisions separately where the application risk assessment requires them. Verify which deployed layer makes each decision.
+  objective: Limit invalid or excessive inference input and establish the expected request validation behavior before model execution on each governed route.
+  rationale: A gateway or serving process can enforce a specified wire format and size boundary. Model-specific preprocessing and semantic safety require their own validation, and different routes can have different limits and enforcement components.
+  scope: Applies to adopted inference request paths, including HTTP, gRPC, batch and streaming where deployed. Verify the actual gateway and inference boundaries and separately validate the model-specific input handling. Model robustness and response filtering are covered separately.
+  primary_enforcement_point: Effective request validation at the gateway and inference endpoint for each supported protocol, with separate application preprocessing and input safety where required.
+  implementation_surface: Specify and test actual schemas, request formats, limits, authorized routes, bounded streaming or batch handling, and observable refusal before model dispatch. Verify independent application preprocessing and any semantic input detection through their applicable validation process.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; Application Security
   baseline_or_ai_specific: ai-specific
@@ -8666,12 +8666,12 @@
   knowledge_area: '9.5'
   control_seq: '001'
   control_title: AI system lifecycle classification
-  control_statement: Organizations must classify each AI system as either train-verify-lock (model fixed at deployment) or continuous learning (model updates post-deployment) and document the classification in the AI system registry using standardized labels before production deployment on Kubernetes.
+  control_statement: Classify each governed AI system as train-verify-lock or continuous learning and record the approved classification and exact profile in the system registry before production deployment. Reconcile the complete applicable system inventory to protected admission scope and verify that release paths require the approved registry assignment.
   objective: Ensure each AI system has a documented lifecycle classification that drives appropriate security control selection, with classification labels applied before production deployment to enable risk-calibrated enforcement.
   rationale: Train-verify-lock systems and continuous learning systems have fundamentally different risk profiles. Accurate classification is the prerequisite for applying the correct security controls. Without documented classification, there is no basis for choosing between integrity-focused controls for static models versus update governance controls for continuously learning models.
   scope: Applies to all AI systems deployed on Kubernetes before production deployment. Covers the classification decision and registry documentation. Excludes pre-deployment model development activities and the enforcement of the control profile itself (see SAF-K8S-0905-015).
   primary_enforcement_point: Model deployment admission control that validates system classification label and corresponding control profile assignment before allowing production deployment.
-  implementation_surface: AI system registry with classification labels (train-verify-lock, continuous-learning), Kubernetes pod labels (ai.kais.io/update-model), model deployment admission control validating classification labels, file integrity monitoring for train-verify-lock models, model update authorization workflows for continuous-learning systems, drift monitoring dashboards, and periodic classification review processes.
+  implementation_surface: Maintain an authorized versioned registry, independent system identity, classification and profile assignment. Protect the namespace, resource or release scope that selects governed deployments. Verify that effective admission requires registered assignments and refuses missing or mismatched declarations for every enrolled path. Reconcile new inventory and approved exceptions, and verify actual profile enforcement under SAF-K8S-0905-015.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; ML Engineering; Governance
   baseline_or_ai_specific: ai-specific
@@ -8707,11 +8707,11 @@
   control_seq: '006'
   control_title: Model artifact lifecycle management
   control_statement: Organizations must implement model deprecation, archival, and secure deletion procedures for retired model versions and must propagate data correction and deletion notices to all derived model artifacts using ML-BOM lineage tracking.
-  objective: Manage the full lifecycle of model artifacts including secure retirement, deletion, and regulatory data deletion propagation to derived models.
-  rationale: Without lifecycle management, retired models accumulate in registries creating storage costs and security exposure of obsolete model weights. Without propagation of data deletion notices, models trained on data subject to deletion requests (e.g., GDPR right to erasure) remain in production, creating regulatory violations.
+  objective: Manage model version retirement, archival and verified disposition. Trace data correction and deletion notices to affected releases and document approved action.
+  rationale: Retired artifacts can remain reachable through registries, replicas and retained copies. Lineage identifies potentially affected versions for review. Evaluate any applicable data protection obligations for the actual data and model before deciding and verifying the resulting action.
   scope: Applies to all model artifacts across their lifecycle on Kubernetes, from initial registration through deprecation and deletion. Covers model version archival, secure deletion, and data correction propagation. Excludes environment separation covered by SAF-K8S-0905-012.
   primary_enforcement_point: Model registry lifecycle policies and data deletion propagation workflows.
-  implementation_surface: Model registry lifecycle policies (active, deprecated, archived, deleted states), secure deletion procedures (cryptographic erasure of model weights), cold storage archival with maintained integrity verification, and data correction and deletion propagation workflows linking models to training datasets via ML-BOM lineage.
+  implementation_surface: Record owned model-version identities, governed deprecation and archival states, verified archive integrity and authorized disposition with evidence for actual copies, retention and recovery. Trace correction and deletion notices through reconciled ML-BOM lineage, assign review and follow through to the approved action. Independently verify any applicable erasure mechanism and result.
   owner_primary: ML Platform Engineering
   owner_supporting: Data Engineering; Compliance
   baseline_or_ai_specific: ai-specific
@@ -8726,12 +8726,12 @@
   knowledge_area: '9.5'
   control_seq: 009
   control_title: Model provenance verification at deployment
-  control_statement: Model origin and integrity must be verified at deploy time using Kubernetes admission controllers or deployment pipeline hooks that validate cryptographic signatures, verify in-toto attestation chain completeness, and confirm OCI digest integrity before allowing model deployment to production inference endpoints.
-  objective: Ensure that only signed and verified models from known provenance reach production by enforcing verification at the deployment boundary.
+  control_statement: Before allowing an inference deployment, verify the provenance and integrity of the exact model artifact it references. Validate trusted signatures and required attestation stages, compare the actual deployment reference with the verified immutable digest, and block absent, invalid or mismatched evidence.
+  objective: Admit only model deployments whose exact artifact reference is bound to verified origin and integrity evidence.
   rationale: Build-time signing (SAF-K8S-0905-046) and training pipeline attestation generation (SAF-K8S-0905-047) create the cryptographic evidence, but without deploy-time enforcement an unsigned or tampered model can still be deployed by bypassing the signing pipeline. Admission controller verification provides an independent enforcement point that catches supply chain bypasses.
   scope: Applies to all model deployments to production inference endpoints on Kubernetes. Covers admission controller signature verification, attestation chain validation, and OCI digest confirmation. Excludes build-time signing (SAF-K8S-0905-046) and training pipeline attestation generation (SAF-K8S-0905-047).
   primary_enforcement_point: Kubernetes admission controllers (Kyverno, Gatekeeper) or deployment pipeline verification hooks.
-  implementation_surface: Admission controllers (Kyverno, Gatekeeper) verifying model signatures and attestation chain completeness at deploy time, deployment pipeline verification hooks, OCI digest validation against registry metadata, and verification failure alerting and blocking.
+  implementation_surface: Use an approved admission controller or deployment verification path for actual sources and artifact forms. Verify registry or storage digests, bind the verified digest to the admitted model reference, confirm required signatures and attestation stages, and collect refusal and deployment evidence.
   owner_primary: Security Engineering
   owner_supporting: ML Platform Engineering; DevOps Engineering
   baseline_or_ai_specific: ai-specific
@@ -8766,12 +8766,12 @@
   knowledge_area: '9.5'
   control_seq: '015'
   control_title: AI system control profile enforcement
-  control_statement: 'Organizations must apply the control profile corresponding to each AI system lifecycle classification: train-verify-lock systems require file integrity monitoring and deployment-time signature verification, and continuous learning systems require update authorization workflows and drift monitoring, all enforced through Kubernetes admission control and runtime policy.'
+  control_statement: Apply the approved lifecycle profile to each governed AI workload. Verify the exact deployment signature and integrity-monitoring configuration for a train-verify-lock profile. Require authorized update workflows and observed drift monitoring for continuous-learning profiles. Verify the applicable admission, update and runtime paths.
   objective: Ensure security controls are calibrated to each AI system lifecycle classification, with static systems receiving integrity-focused controls and continuously learning systems receiving update authorization and drift monitoring requirements on Kubernetes.
   rationale: 'Applying the wrong control profile leaves critical risks unaddressed: train-verify-lock systems without integrity verification lack tamper detection, while continuous learning systems without update authorization lack governance over model evolution. Classification from SAF-K8S-0905-001 is prerequisite to this enforcement step.'
   scope: Applies to all AI systems after lifecycle classification (SAF-K8S-0905-001). Covers the runtime enforcement of the control profile appropriate to each classification. Excludes the classification decision itself.
-  primary_enforcement_point: Kubernetes admission control validating that each AI workload pod carries the required controls matching its lifecycle classification label.
-  implementation_surface: File integrity monitoring for train-verify-lock models, model update authorization workflows for continuous-learning systems, drift monitoring dashboards, deployment admission webhooks enforcing classification-matched control profiles, and periodic control profile review processes.
+  primary_enforcement_point: Governed workload admission and deployment verification, applicable update authorization, and independent runtime integrity and drift monitoring.
+  implementation_surface: Verify trusted classification and profile admission, exact signed artifact identity at deployment, actual runtime monitor coverage and response, and authenticated continuous-learning update authority. Bind the authorized update to the actual artifact and audit record.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; ML Engineering; Governance
   baseline_or_ai_specific: ai-specific
@@ -8886,12 +8886,12 @@
   knowledge_area: '9.5'
   control_seq: '034'
   control_title: Canary and A/B candidate version isolation and traffic-splitting integrity
-  control_statement: Canary and A/B deployment infrastructure must isolate candidate and stable model versions and preserve traffic-splitting integrity so a compromised or faulty candidate cannot interfere with the stable production version or silently capture unintended production traffic.
+  control_statement: Separate candidate and stable serving versions at the applicable traffic and workload boundaries. Restrict who can change the approved traffic split, verify the effective routing and independent candidate-to-stable isolation, and confirm stable availability during candidate withdrawal.
   objective: Ensure multi-version serving infrastructure keeps candidate and stable versions isolated and enforces approved traffic distribution during staged rollout.
-  rationale: Without version isolation, a compromised candidate model can affect the stable model through shared resources or runtime interference. Without traffic-splitting integrity, a rollout controller or routing layer can silently direct more traffic to a candidate than intended, expanding the blast radius of a bad release.
+  rationale: Access controls on routing configuration limit unauthorized changes. Effective network policy can protect approved version-specific paths. Shared resources and device topology require independent controls where they affect the approved rollout design.
   scope: Applies to all multi-version model serving on Kubernetes, including canary deployments, A/B testing, and blue-green deployments. Covers resource and runtime isolation between versions and integrity of traffic-splitting configuration. Excludes rollback triggers and recovery automation, which are addressed separately.
   primary_enforcement_point: Canary or A/B rollout controller configuration and service-mesh or ingress routing policy.
-  implementation_surface: Canary and A/B rollout controllers, Istio VirtualService or Envoy route configuration for traffic splitting, resource isolation between candidate and stable model versions, and isolation settings such as separate GPU devices or MIG partitions where needed.
+  implementation_surface: Verify actual route and rollout-controller configuration, latest applied traffic weights or cohort rules, authority for changes and active version-specific policy. Observe permitted and denied traffic from the documented paths. Verify resource, placement and accelerator isolation where required.
   owner_primary: ML Platform Engineering
   owner_supporting: DevOps Engineering; Security Engineering
   baseline_or_ai_specific: ai-specific
@@ -9186,12 +9186,12 @@
   knowledge_area: '9.5'
   control_seq: 049
   control_title: OCI model registry tag immutability and overwrite prevention
-  control_statement: OCI registries that store or distribute models must enforce tag immutability and block tag overwrite or tag reuse so that approved model version tags cannot be retargeted after review.
+  control_statement: OCI registries that store or distribute approved models must prevent protected version tags from being overwritten or reused. Verify the effective protection for each governed identity and operation, including elevated roles where the selected registry permits exceptions.
   objective: Ensure that OCI registries storing approved models prevent post-review tag mutation or overwrite that could redirect downstream consumers to a different artifact.
-  rationale: Even if consumers are expected to use digests, registries that allow tag overwrite or reuse create an avoidable path for confusion, operational drift, and artifact substitution. Registry-side tag immutability prevents approved model tags from being silently retargeted after release.
+  rationale: Mutable release tags can redirect a consumer to a different artifact. Registry products can apply tag protection through different settings and authorization rules. An effective global or privileged update grant can defeat repository-scoped protection where the product permits it. Digest-pinned consumers protect content identity independently.
   scope: Applies to OCI registries and model registries backed by OCI artifacts that store approved models. Covers immutable-tag registry settings, blocked overwrite attempts, and audit visibility into tag mutation enforcement.
   primary_enforcement_point: OCI registry configuration and audit controls for model artifact tags.
-  implementation_surface: OCI registries such as Harbor, Amazon ECR, Google Artifact Registry, or Azure Container Registry configured for immutable tags, registry policies that block tag overwrite or reuse, and audit records showing tag immutability enforcement for model artifacts.
+  implementation_surface: Use the selected registry’s supported controls for protected repositories and tag patterns. Observe the initial publish, overwrite and deletion refusal, unchanged digest, an approved distinct tag and attributable logs. Review elevated principals, overrides, retention and garbage collection, and verify equivalent behavior for the deployed version.
   owner_primary: ML Platform Engineering
   owner_supporting: Security Engineering; DevOps Engineering
   baseline_or_ai_specific: ai-specific
@@ -11168,10 +11168,10 @@
   control_title: AI-specific incident response playbooks for Kubernetes
   control_statement: Organizations must develop and maintain AI-specific incident response playbooks for Kubernetes environments covering compromised training jobs, model poisoning detection, GPU cryptomining, and inference endpoint abuse.
   objective: Ensure that AI workload security incidents have purpose-built response playbooks with specialized detection and containment procedures tailored to AI-specific incident types.
-  rationale: 'AI workload incident types differ from standard Kubernetes security events: compromised training jobs require pipeline suspension, model poisoning requires hash verification and rollback, GPU cryptomining requires driver-level detection, and inference endpoint abuse requires rate limiting and model version quarantine. Without purpose-built AI incident playbooks, responders apply generic procedures that fail to address these specialized detection and containment requirements.'
+  rationale: AI workload incidents call for different evidence, authorized containment, and recovery criteria. For suspected training compromise, determine whether to pause the affected work and preserve its inputs and logs. Evaluate suspected model poisoning against approved model behavior and training or artifact provenance. A matching digest establishes consistency with the selected reference bytes. For unexpected GPU use, corroborate device telemetry with workload attribution and approved utilization. For inference endpoint abuse, select the response for the affected route, workload, or account and document when to escalate, contain, or recover.
   scope: Applies to all Kubernetes clusters hosting AI workloads in production. AI-specific playbooks must address the four named incident types at minimum. Playbooks must be tested through tabletop or live exercises at least annually.
   primary_enforcement_point: IR playbook repository, SOC runbook management system, and exercise/drill scheduling process.
-  implementation_surface: AI-specific IR playbook documentation (compromised training job, model poisoning detection, GPU cryptomining, inference endpoint abuse), GPU telemetry anomaly triggers from DCGM exporter, model accuracy drift alert triggers.
+  implementation_surface: Maintain approved playbooks for all four incident types. Identify the authorized responder, the deployed and corroborating signals, the conditions for containment or rollback, and the evidence to persist. Relevant signals can include Kubernetes and pipeline audit events, workload-attributed GPU metrics where available, validated model evaluation or drift indicators, and inference gateway telemetry. Exercise the actual trigger and decision process using approved scenarios.
   owner_primary: Security Operations
   owner_supporting: AI/ML Engineering; Platform Engineering; Legal
   baseline_or_ai_specific: ai-specific

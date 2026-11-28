@@ -5,36 +5,9 @@
 
 ## Mapping Notes
 
-AI system classification assigns control profiles based on risk tier, implicitly defining human oversight requirements. Model promotion gates enforce approval workflows requiring human review before deployment.
+A separate evaluator Job and reviewer ServiceAccount with distinct read/write permissions illustrate separation of the technical paths. Human oversight and assigned responsibilities require independent evidence of the organization's actual roles and procedures.
 
 ## SAF-K8S Controls
-
-### [SAF-K8S-0905-001 - AI system lifecycle classification](../../controls/SAF-K8S-0905-001.md)
-
-- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
-- Knowledge Area: 9.5
-- Relation Type: partial
-- Strength: moderate
-- Applicability: required
-- Strength Reason Code: partial-control-coverage
-
-### [SAF-K8S-0905-005 - Automated model promotion gates](../../controls/SAF-K8S-0905-005.md)
-
-- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
-- Knowledge Area: 9.5
-- Relation Type: partial
-- Strength: moderate
-- Applicability: required
-- Strength Reason Code: partial-control-coverage
-
-### [SAF-K8S-0905-015 - AI system control profile enforcement](../../controls/SAF-K8S-0905-015.md)
-
-- Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
-- Knowledge Area: 9.5
-- Relation Type: supports
-- Strength: moderate
-- Applicability: required
-- Strength Reason Code: n/a
 
 ### [SAF-K8S-0905-045 - Sandboxed external model behavioral vetting and disposition review](../../controls/SAF-K8S-0905-045.md)
 
@@ -42,8 +15,8 @@ AI system classification assigns control profiles based on risk tier, implicitly
 - Knowledge Area: 9.5
 - Relation Type: supports
 - Strength: moderate
-- Applicability: required
-- Strength Reason Code: n/a
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0905-050 - Authenticated reviewer identity validation for model promotion approvals](../../controls/SAF-K8S-0905-050.md)
 
@@ -59,6 +32,6 @@ AI system classification assigns control profiles based on risk tier, implicitly
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.5
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: weak
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage

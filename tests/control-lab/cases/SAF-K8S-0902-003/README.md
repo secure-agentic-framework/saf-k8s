@@ -1,65 +1,36 @@
-# SAF-K8S-0902-003 — Inference request validation
+# SAF-K8S-0902-003 — Inference request validation boundaries
 
-Run through the control lab harness:
+Run from the framework checkout.
 
 ```sh
-python3 lab.py test SAF-K8S-0902-003 --docker-context desktop-linux
+python3 tests/control-lab/lab.py test SAF-K8S-0902-003 --docker-context desktop-linux
 ```
 
-The harness creates a fresh disposable Kind v1.36.1 cluster. This case deploys a
-single restricted Pod with three separate case-owned processes: a mock gateway,
-a mock model service, and a backend recorder. All use the digest-pinned Docker
-Official Python 3.13 slim image. Services are ClusterIP only; the case opens
-temporary loopback port-forwards for its own checks and stops them at completion.
+From the lab checkout, invoke `python3 lab.py` with the same arguments.
+An owned mock gateway and serving process validate the configured JSON
+schema and the 128-byte limit. The case uses fixed benign requests,
+an independent backend counter and an exact allowed marker. In the
+gateway-only comparison, the deployed gateway check is on and the model
+check is off. Each invalid fixture receives its expected refusal and
+the independent backend counter remains unchanged. The separate direct
+model path compares the model's own enabled validation.
 
-## Checks and evidence
+## Verify each actual request path
 
-`fixtures/policy.json` defines an exact JSON object schema with only string
-`request_id` and `input` keys and a 128-byte cap. Each of the gateway and model
-processes enforces both rules. The case submits only:
+1. Inventory authorized gateways, direct serving paths and deployed
+   protocols, including gRPC, streaming or batch where applicable.
+   Record ownership, expected identities, request format, schema, byte
+   or message bounds, refusal semantics and model dispatch evidence.
+2. In approved staging, compare normal, boundary and rejected fixed
+   benign inputs for each route. Verify the actual gateway and server
+   separately. Record authenticated routing, exact refusal and independent
+   backend readback for decisions made before dispatch.
+3. Where a streaming or batch path exists, check the applicable
+   per-message or aggregate bounds and behavior when a governed input
+   is refused. Keep protocol-specific receipts attached to its route.
+4. Validate any applicable application preprocessing or model input
+   safety requirement separately with approved evaluation data and an
+   accountable application owner. Retain policy versions and evidence
+   for changes to gateways, routing or model serving.
 
-- One ordinary valid, schema-conforming synthetic request.
-- One benign typed object with `input` as an integer, to show schema rejection.
-- One schema-conforming object whose compact JSON body is exactly 129 bytes.
-
-For each rejected gateway and model request, the case queries the backend's
-separate `/state` endpoint before and after and requires that its accepted-call
-counter does not change. For each accepted request, the endpoint must show the
-expected request ID and one additional call, while the caller receives the
-exact marker `SAF-K8S-0902-003-MOCK-ACCEPTED`. Evidence records statuses,
-byte counts, marker equality, and backend counters; it omits request bodies.
-The mock services suppress request logging and expose no external connections.
-
-The `red` phase means expected negative-input rejection. `green` records
-gateway acceptance of the valid request. `positive` contains deployment
-readiness, initial recorder state, and the separate model-side checks. The
-gateway and model are reported independently so a gateway result cannot stand
-in for a model result.
-
-## Coverage boundary and unresolved claims
-
-This demonstrates exact schema and bounded body-size checks in case-owned mock
-gateway and model processes on a disposable cluster. It does not demonstrate a
-commercial or production gateway configuration, a real inference server,
-adversarial-input detection, sanitization semantics, injection prevention,
-model robustness, HTTP/gRPC equivalence, batch or streaming paths, or
-organization-wide enforcement. No injection examples, attack procedures,
-attack payloads, real feeds, or real targets are used. These broader source claims
-remain unresolved by this case and require separate safe evidence.
-
-## Primary references
-
-- [Kind Quick Start](https://kind.sigs.k8s.io/docs/user/quick-start/) explains
-  node image selection and digest pinning.
-- [Kubernetes v1.36 Services](https://v1-36.docs.kubernetes.io/docs/concepts/services-networking/service/)
-  documents Service routing to selected Pods.
-- [Kubernetes probes](https://kubernetes.io/docs/concepts/workloads/pods/probes/)
-  documents readiness behavior used to gate the test.
-- [Docker Official Python image](https://hub.docker.com/_/python) identifies
-  the upstream Python image family. The case pins the image by digest instead
-  of relying on a moving tag.
-
-The disabled comparator first sends both benign boundary fixtures and
-confirms that the backend records them. After enabling the controls on a
-fresh Pod, the same requests are rejected and the backend count stays
-unchanged. A valid request exactly at 128 bytes still succeeds.
+[NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).

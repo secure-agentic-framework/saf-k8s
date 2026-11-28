@@ -11,15 +11,6 @@ Managing internal agent-to-system connections
 
 ## SAF-K8S Controls
 
-### [SAF-K8S-0501-001 - Default deny ingress and egress network policies](../../controls/SAF-K8S-0501-001.md)
-
-- Domain: D05 - Network Security and Communication
-- Knowledge Area: 5.1
-- Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
 ### [SAF-K8S-0501-002 - Namespace network isolation patterns](../../controls/SAF-K8S-0501-002.md)
 
 - Domain: D05 - Network Security and Communication
@@ -34,9 +25,9 @@ Managing internal agent-to-system connections
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-004 - CNI-specific network policy extensions](../../controls/SAF-K8S-0501-004.md)
 
@@ -52,18 +43,9 @@ Managing internal agent-to-system connections
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
-
-### [SAF-K8S-0501-007 - East-west AI workload traffic monitoring](../../controls/SAF-K8S-0501-007.md)
-
-- Domain: D05 - Network Security and Communication
-- Knowledge Area: 5.1
-- Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-008 - AI workload type network microsegmentation](../../controls/SAF-K8S-0501-008.md)
 

@@ -5,9 +5,7 @@
 
 ## Mapping Notes
 
-Core to agent data flow control between trust boundaries
-
-5.1 - Implement network policies (default deny, namespace isolation, egress controls for information flow enforcement)
+The case verifies selected network communication flows: both listeners are reachable with no policy, staged ingress and egress restrictions deny the unapproved path, and explicit rules preserve one path. It does not examine payload-level information labels or all organization-defined flows.
 
 ## SAF-K8S Controls
 
@@ -16,9 +14,9 @@ Core to agent data flow control between trust boundaries
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-002 - Namespace network isolation patterns](../../controls/SAF-K8S-0501-002.md)
 
@@ -34,9 +32,9 @@ Core to agent data flow control between trust boundaries
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
+- Strength: moderate
 - Applicability: required
-- Strength Reason Code: n/a
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-004 - CNI-specific network policy extensions](../../controls/SAF-K8S-0501-004.md)
 
@@ -52,18 +50,18 @@ Core to agent data flow control between trust boundaries
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0501-007 - East-west AI workload traffic monitoring](../../controls/SAF-K8S-0501-007.md)
 
 - Domain: D05 - Network Security and Communication
 - Knowledge Area: 5.1
 - Relation Type: supports
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: framework-language-interpretation
 
 ### [SAF-K8S-0501-008 - AI workload type network microsegmentation](../../controls/SAF-K8S-0501-008.md)
 
@@ -78,10 +76,10 @@ Core to agent data flow control between trust boundaries
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.5
-- Relation Type: direct
-- Strength: strong
-- Applicability: required
-- Strength Reason Code: n/a
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
 
 ### [SAF-K8S-0910-022 - Cross-cluster communication authorization policy enforcement](../../controls/SAF-K8S-0910-022.md)
 
@@ -96,6 +94,15 @@ Core to agent data flow control between trust boundaries
 
 - Domain: D09 - AI Workload Security: Training, Serving, and Pipelines
 - Knowledge Area: 9.1
+- Relation Type: supports
+- Strength: moderate
+- Applicability: conditional
+- Strength Reason Code: partial-control-coverage
+
+### [SAF-K8S-0501-009 - Model download path isolation from training data paths](../../controls/SAF-K8S-0501-009.md)
+
+- Domain: D05 - Network Security and Communication
+- Knowledge Area: 5.1
 - Relation Type: supports
 - Strength: moderate
 - Applicability: conditional
