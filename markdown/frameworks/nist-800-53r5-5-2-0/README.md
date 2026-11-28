@@ -2,8 +2,8 @@
 
 - Framework Code: NIST-800-53R5
 - Version: 5.2.0
-- Total Reverse Mappings: 4391
-- Distinct Requirements Mapped: 790
+- Total Reverse Mappings: 3953
+- Distinct Requirements Mapped: 775
 
 ## Requirements
 
@@ -40,7 +40,6 @@
 - [AC-2(3) - Disable Accounts](ac-2-3.md)
 - [AC-2(4) - Automated Audit Actions](ac-2-4.md)
 - [AC-2(5) - Inactivity Logout](ac-2-5.md)
-- [AC-2(6) - Dynamic Privilege Management](ac-2-6.md)
 - [AC-2(7) - Privileged User Accounts](ac-2-7.md)
 - [AC-2(8) - Dynamic Account Management](ac-2-8.md)
 - [AC-2(9) - Restrictions on Use of Shared and Group Accounts](ac-2-9.md)
@@ -113,7 +112,6 @@
 - [AC-6(8) - Privilege Levels for Code Execution](ac-6-8.md)
 - [AC-6(9) - Log Use of Privileged Functions](ac-6-9.md)
 - [AC-7 - Unsuccessful Logon Attempts](ac-7.md)
-- [AC-7(4) - Use of Alternate Authentication Factor](ac-7-4.md)
 - [AC-8 - System Use Notification](ac-8.md)
 - [AC-9(3) - Notification of Account Changes](ac-9-3.md)
 - [AT-1 - Policy and Procedures](at-1.md)
@@ -296,7 +294,6 @@
 - [CP-9(7) - Dual Authorization for Deletion or Destruction](cp-9-7.md)
 - [CP-9(8) - Cryptographic Protection](cp-9-8.md)
 - [IA-1 - Policy and Procedures](ia-1.md)
-- [IA-10 - Adaptive Authentication](ia-10.md)
 - [IA-11 - Re-authentication](ia-11.md)
 - [IA-13 - Identity Providers and Authorization Servers](ia-13.md)
 - [IA-13(1) - Protection of Cryptographic Keys](ia-13-1.md)
@@ -305,7 +302,6 @@
 - [IA-2 - Identification and Authentication (Organizational Users)](ia-2.md)
 - [IA-2(1) - Multi-factor Authentication to Privileged Accounts](ia-2-1.md)
 - [IA-2(10) - Single Sign-on](ia-2-10.md)
-- [IA-2(13) - Out-of-band Authentication](ia-2-13.md)
 - [IA-2(2) - Multi-factor Authentication to Non-privileged Accounts](ia-2-2.md)
 - [IA-2(5) - Individual Authentication with Group Authentication](ia-2-5.md)
 - [IA-2(8) - Access to Accounts -- Replay Resistant](ia-2-8.md)
@@ -315,13 +311,11 @@
 - [IA-3(4) - Device Attestation](ia-3-4.md)
 - [IA-4 - Identifier Management](ia-4.md)
 - [IA-4(1) - Prohibit Account Identifiers as Public Identifiers](ia-4-1.md)
-- [IA-4(4) - Identify User Status](ia-4-4.md)
 - [IA-4(5) - Dynamic Management](ia-4-5.md)
 - [IA-4(6) - Cross-organization Management](ia-4-6.md)
 - [IA-4(8) - Pairwise Pseudonymous Identifiers](ia-4-8.md)
 - [IA-4(9) - Attribute Maintenance and Protection](ia-4-9.md)
 - [IA-5 - Authenticator Management](ia-5.md)
-- [IA-5(1) - Password-based Authentication](ia-5-1.md)
 - [IA-5(10) - Dynamic Credential Binding](ia-5-10.md)
 - [IA-5(13) - Expiration of Cached Authenticators](ia-5-13.md)
 - [IA-5(14) - Managing Content of PKI Trust Stores](ia-5-14.md)
@@ -331,7 +325,6 @@
 - [IA-5(7) - No Embedded Unencrypted Static Authenticators](ia-5-7.md)
 - [IA-5(8) - Multiple System Accounts](ia-5-8.md)
 - [IA-5(9) - Federated Credential Management](ia-5-9.md)
-- [IA-6 - Authentication Feedback](ia-6.md)
 - [IA-7 - Cryptographic Module Authentication](ia-7.md)
 - [IA-8 - Identification and Authentication (Non-organizational Users)](ia-8.md)
 - [IA-8(2) - Acceptance of External Authenticators](ia-8-2.md)
@@ -419,7 +412,6 @@
 - [PM-7(1) - Offloading](pm-7-1.md)
 - [PM-9 - Risk Management Strategy](pm-9.md)
 - [PS-4 - Personnel Termination](ps-4.md)
-- [PS-4(2) - Automated Actions](ps-4-2.md)
 - [PS-5 - Personnel Transfer](ps-5.md)
 - [PS-6 - Access Agreements](ps-6.md)
 - [PS-7 - External Personnel Security](ps-7.md)
@@ -445,7 +437,6 @@
 - [RA-3(1) - Supply Chain Risk Assessment](ra-3-1.md)
 - [RA-3(2) - Use of All-source Intelligence](ra-3-2.md)
 - [RA-3(3) - Dynamic Threat Awareness](ra-3-3.md)
-- [RA-3(4) - Predictive Cyber Analytics](ra-3-4.md)
 - [RA-5 - Vulnerability Monitoring and Scanning](ra-5.md)
 - [RA-5(10) - Correlate Scanning Information](ra-5-10.md)
 - [RA-5(11) - Public Disclosure Program](ra-5-11.md)
@@ -562,7 +553,6 @@
 - [SC-11 - Trusted Path](sc-11.md)
 - [SC-11(1) - Irrefutable Communications Path](sc-11-1.md)
 - [SC-12 - Cryptographic Key Establishment and Management](sc-12.md)
-- [SC-12(1) - Availability](sc-12-1.md)
 - [SC-12(2) - Symmetric Keys](sc-12-2.md)
 - [SC-12(3) - Asymmetric Keys](sc-12-3.md)
 - [SC-13 - Cryptographic Protection](sc-13.md)
@@ -591,7 +581,6 @@
 - [SC-23(5) - Allowed Certificate Authorities](sc-23-5.md)
 - [SC-24 - Fail in Known State](sc-24.md)
 - [SC-25 - Thin Nodes](sc-25.md)
-- [SC-26 - Decoys](sc-26.md)
 - [SC-27 - Platform-independent Applications](sc-27.md)
 - [SC-28 - Protection of Information at Rest](sc-28.md)
 - [SC-28(1) - Cryptographic Protection](sc-28-1.md)
@@ -604,7 +593,6 @@
 - [SC-3(3) - Minimize Nonsecurity Functionality](sc-3-3.md)
 - [SC-3(4) - Module Coupling and Cohesiveness](sc-3-4.md)
 - [SC-3(5) - Layered Structures](sc-3-5.md)
-- [SC-30 - Concealment and Misdirection](sc-30.md)
 - [SC-30(2) - Randomness](sc-30-2.md)
 - [SC-30(3) - Change Processing and Storage Locations](sc-30-3.md)
 - [SC-30(4) - Misleading Information](sc-30-4.md)
@@ -617,7 +605,6 @@
 - [SC-34 - Non-modifiable Executable Programs](sc-34.md)
 - [SC-34(1) - No Writable Storage](sc-34-1.md)
 - [SC-34(2) - Integrity Protection on Read-only Media](sc-34-2.md)
-- [SC-35 - External Malicious Code Identification](sc-35.md)
 - [SC-36 - Distributed Processing and Storage](sc-36.md)
 - [SC-36(1) - Polling Techniques](sc-36-1.md)
 - [SC-36(2) - Synchronization](sc-36-2.md)
@@ -634,7 +621,6 @@
 - [SC-42(4) - Notice of Collection](sc-42-4.md)
 - [SC-42(5) - Collection Minimization](sc-42-5.md)
 - [SC-43 - Usage Restrictions](sc-43.md)
-- [SC-44 - Detonation Chambers](sc-44.md)
 - [SC-45 - System Time Synchronization](sc-45.md)
 - [SC-45(1) - Synchronization with Authoritative Time Source](sc-45-1.md)
 - [SC-45(2) - Secondary Authoritative Time Source](sc-45-2.md)
@@ -729,7 +715,6 @@
 - [SI-3 - Malicious Code Protection](si-3.md)
 - [SI-3(10) - Malicious Code Analysis](si-3-10.md)
 - [SI-3(4) - Updates Only by Privileged Users](si-3-4.md)
-- [SI-3(6) - Testing and Verification](si-3-6.md)
 - [SI-3(8) - Detect Unauthorized Commands](si-3-8.md)
 - [SI-4 - System Monitoring](si-4.md)
 - [SI-4(1) - System-wide Intrusion Detection System](si-4-1.md)
