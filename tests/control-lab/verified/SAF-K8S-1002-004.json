@@ -1,0 +1,307 @@
+{
+  "control_id": "SAF-K8S-1002-004",
+  "catalog_revision": "ae3bd4dc229a55a5bb84023613c1480920af4c85",
+  "catalog_sha256": "6031d6bce6e815656d2bdd19b4aded4a7daef10e76dfcd7bd8b7ceacceab129d",
+  "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+  "control_sha256": "c4e5c40da35a9bc80a1d5689dc30ebac3884eb9693ab14b696429308b3597b25",
+  "scope": "Synthetic telemetry served by an owned fixture workload in Kubernetes v1.36.1; real Prometheus v3.5.0 rule evaluation and Alertmanager v0.28.1 route to two case-only webhook receiver identities. No NVIDIA exporter, GPU, model, or real inference/training system is exercised. Each failure is injected independently.",
+  "cluster": "saf-lab-3f805207d960",
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "darwin/arm64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:51:34Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "linux/arm64"
+    }
+  },
+  "status": "passed",
+  "cleanup": "deleted",
+  "checks": [
+    {
+      "phase": "red",
+      "claim": "A scraped stale model yields no alert before rule installation",
+      "matched": true,
+      "observed": {
+        "stale_models": 1,
+        "firing": 0,
+        "delivered": 0
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "Both exact seeded cohorts are scraped with the rules enabled",
+      "matched": true,
+      "observed": {
+        "cohorts": [
+          "affected",
+          "healthy"
+        ]
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "divergence: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "divergence",
+        "alertname": "AITrainingDivergence",
+        "cohort": "affected",
+        "receiver_class": "security-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "divergence: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "divergence",
+        "receiver_identity": "security-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "divergence: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "divergence: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "staleness: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "staleness",
+        "alertname": "AIModelStale",
+        "cohort": "affected",
+        "receiver_class": "security-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "staleness: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "staleness",
+        "receiver_identity": "security-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "staleness: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "staleness: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "gpu_xid: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "gpu_xid",
+        "alertname": "AIGPULastXIDObserved",
+        "cohort": "affected",
+        "receiver_class": "security-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "gpu_xid: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "gpu_xid",
+        "receiver_identity": "security-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "gpu_xid: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The live last-code gauge can decrease while the state alert stays active",
+      "matched": true,
+      "observed": {
+        "first_code_seen": true,
+        "second_code_seen": true,
+        "same_alert": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "gpu_xid: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "accuracy: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "accuracy",
+        "alertname": "AIInferenceAccuracyDegraded",
+        "cohort": "affected",
+        "receiver_class": "security-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "accuracy: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "accuracy",
+        "receiver_identity": "security-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "accuracy: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "accuracy: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "latency: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "latency",
+        "alertname": "AIInferenceLatencyHigh",
+        "cohort": "affected",
+        "receiver_class": "ml-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "latency: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "latency",
+        "receiver_identity": "ml-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "latency: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "latency: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "training_hang: exact alert identity and affected cohort fire",
+      "matched": true,
+      "observed": {
+        "scenario": "training_hang",
+        "alertname": "AITrainingCheckpointStalled",
+        "cohort": "affected",
+        "receiver_class": "ml-operations",
+        "firing": true
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "training_hang: Alertmanager delivers to its owned receiver identity",
+      "matched": true,
+      "observed": {
+        "scenario": "training_hang",
+        "receiver_identity": "ml-operations",
+        "delivered": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "training_hang: healthy cohort remains non-firing",
+      "matched": true,
+      "observed": {
+        "healthy_cohort_clear": true
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "training_hang: rule clears and receiver observes resolution",
+      "matched": true,
+      "observed": {
+        "recovered": true,
+        "resolved": true
+      }
+    }
+  ]
+}

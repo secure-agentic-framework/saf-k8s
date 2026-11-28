@@ -1,0 +1,75 @@
+{
+  "control_id": "SAF-K8S-0905-025",
+  "catalog_revision": "d275b7eca463198524d4ef5b099d7dd1d1babb67",
+  "catalog_sha256": "f7feaa3ec934689365c021fd96c8741f716cc0bd9d55b9a382208b310d3344b5",
+  "node_image": "kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5",
+  "control_sha256": "1cacba9c6e0a6b7faba354f263e71920e4055453ab92d7270c5cf4d52054300c",
+  "scope": "Kubernetes v1.36.1 native ValidatingAdmissionPolicy on updates to one synthetic ConfigMap release record. Two independently authenticated, short-lived ServiceAccount tokens represent the case developer and an approved reviewer. The policy binds the approver field to request.userInfo.username, preserves the original proposer and fixed release ID, denies developer self-approval, and permits the distinct reviewer to persist the same approval decision. This does not exercise a model registry, production promotion controller, human identity provider, quorum, cross-tenant workflow, artifact verification, or model execution.",
+  "cluster": "saf-lab-ccc82602f6bc",
+  "kubernetes": {
+    "clientVersion": {
+      "major": "1",
+      "minor": "36",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:54:35Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "darwin/arm64"
+    },
+    "kustomizeVersion": "v5.8.1",
+    "serverVersion": {
+      "major": "1",
+      "minor": "36",
+      "emulationMajor": "1",
+      "emulationMinor": "36",
+      "minCompatibilityMajor": "1",
+      "minCompatibilityMinor": "35",
+      "gitVersion": "v1.36.1",
+      "gitCommit": "756939600b9a7180fc2df6550a4585b638875e67",
+      "gitTreeState": "clean",
+      "buildDate": "2026-05-12T09:51:34Z",
+      "goVersion": "go1.26.2",
+      "compiler": "gc",
+      "platform": "linux/arm64"
+    }
+  },
+  "status": "passed",
+  "cleanup": "deleted",
+  "checks": [
+    {
+      "phase": "red",
+      "claim": "The authenticated case developer can persist the exact self-approval before policy",
+      "matched": true,
+      "observed": {
+        "returncode": 0,
+        "persisted_self_approval": true,
+        "authenticated_username": "system:serviceaccount:saf-test:case-developer"
+      }
+    },
+    {
+      "phase": "green",
+      "claim": "The same authenticated developer update is denied by the targeted native policy",
+      "matched": true,
+      "observed": {
+        "targeted_policy_denial": true,
+        "record_unchanged": true,
+        "returncode": 1,
+        "authenticated_username": "system:serviceaccount:saf-test:case-developer"
+      }
+    },
+    {
+      "phase": "positive",
+      "claim": "The distinct authenticated reviewer persists the same fixed release approval",
+      "matched": true,
+      "observed": {
+        "returncode": 0,
+        "persisted_reviewer_approval": true,
+        "authenticated_username": "system:serviceaccount:saf-test:approved-reviewer",
+        "release_id": "fixture-model-release-v1",
+        "decision": "approved"
+      }
+    }
+  ]
+}

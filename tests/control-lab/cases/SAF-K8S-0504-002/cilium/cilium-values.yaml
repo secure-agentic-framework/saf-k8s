@@ -1,0 +1,35 @@
+# Pinned to the Cilium 1.20.5 Helm chart. Chart archive digest and component
+# default component image references come from the pinned chart archive.
+ipam:
+  mode: kubernetes
+kubeProxyReplacement: false
+cni:
+  exclusive: true
+  install: true
+enableIPv4Masquerade: true
+ipv6:
+  enabled: false
+l7Proxy: true
+routingMode: native
+ipv4NativeRoutingCIDR: 10.244.0.0/16
+autoDirectNodeRoutes: true
+debug:
+  enabled: true
+operator:
+  replicas: 1
+authentication:
+  enabled: true
+  mutual:
+    spire:
+      enabled: true
+      install:
+        enabled: true
+        server:
+          podSecurityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+          dataStorage:
+            enabled: false
+encryption:
+  enabled: true
+  type: wireguard
