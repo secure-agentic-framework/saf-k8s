@@ -108,6 +108,24 @@
       "sha256": "aafa570f4a87f5fdb9d353e4ee2ca123f3cdd771c35d787bb787480673e7fb4a",
       "title": "etcd compaction and periodic defragmentation"
     },
+    "SAF-K8S-0102-014": {
+      "catalog_status": "draft",
+      "domain": "D01",
+      "sha256": "111dbac1de0df05ecf94b68716dbaac9a9625ba60ed2d77073e77b00b77a340d",
+      "title": "etcd certificate rotation coverage and execution"
+    },
+    "SAF-K8S-0102-015": {
+      "catalog_status": "draft",
+      "domain": "D01",
+      "sha256": "3aa2f9e1c195b769440170105e8650336cc043a7def952125f414d13bf5cf5ae",
+      "title": "etcd certificate rotation testing and recovery validation"
+    },
+    "SAF-K8S-0102-018": {
+      "catalog_status": "draft",
+      "domain": "D01",
+      "sha256": "5029eeace7bca39a9b11e183eb475e167af0661caaa03a19fa0ca1a04c2b2085",
+      "title": "etcd client and peer certificate authentication"
+    },
     "SAF-K8S-0102-020": {
       "catalog_status": "draft",
       "domain": "D01",
@@ -180,6 +198,18 @@
       "sha256": "a2851e2294a3881aff1640958bbf0050d72d49f11d9a7e7a1f02bacffdfa2df4",
       "title": "Feature gate lifecycle transition tracking across Kubernetes upgrades"
     },
+    "SAF-K8S-0104-014": {
+      "catalog_status": "draft",
+      "domain": "D01",
+      "sha256": "7f8317448e63a2f00ca378b409d303ff75a700fe67923e43f44ecbe8305012cb",
+      "title": "Recurring CIS Kubernetes Benchmark scan execution"
+    },
+    "SAF-K8S-0104-015": {
+      "catalog_status": "draft",
+      "domain": "D01",
+      "sha256": "efef6f3e918bb652144698a2f8194536d8df3000080576d833daf119e9fcf685",
+      "title": "CIS Benchmark result retention and posture trend reporting"
+    },
     "SAF-K8S-0104-016": {
       "catalog_status": "draft",
       "domain": "D01",
@@ -240,6 +270,12 @@
       "sha256": "ed9a72dfd7fba791f1628bcaf9da4f51862c09cfca5b9bc65873942b8b7d9bdb",
       "title": "Node system and kube reserved resource allocations"
     },
+    "SAF-K8S-0201-007": {
+      "catalog_status": "draft",
+      "domain": "D02",
+      "sha256": "76ea93db85b08f5d8ed928c0cf898fb17b549691d1a09d19ecc251b12867738e",
+      "title": "Node eviction threshold tuning for workload pressure"
+    },
     "SAF-K8S-0201-008": {
       "catalog_status": "draft",
       "domain": "D02",
@@ -251,6 +287,12 @@
       "domain": "D02",
       "sha256": "775c222b9f0d7176731e4939c205846805c278649a8da37fec48c8aa6a9677b2",
       "title": "Kubelet webhook authentication and authorization enforcement"
+    },
+    "SAF-K8S-0201-012": {
+      "catalog_status": "draft",
+      "domain": "D02",
+      "sha256": "754b1ae3650a1343684f0a34f1d11215f8e984b625332e3f4e7947b1601a23b3",
+      "title": "Kubelet anonymous access and read-only port lockdown"
     },
     "SAF-K8S-0201-013": {
       "catalog_status": "draft",
@@ -306,6 +348,12 @@
       "sha256": "b2c26f8f26b0c8c56997c8b4190044e5e13ecc701c925780619b62369b6b9f90",
       "title": "Container runtime socket root-only protection"
     },
+    "SAF-K8S-0202-010": {
+      "catalog_status": "draft",
+      "domain": "D02",
+      "sha256": "757c2e14158c4d560260a27cded805dae6b9619279f147f4c0688a378582e416",
+      "title": "Node default seccomp profile enforcement"
+    },
     "SAF-K8S-0202-012": {
       "catalog_status": "draft",
       "domain": "D02",
@@ -317,6 +365,12 @@
       "domain": "D02",
       "sha256": "00f49c361501550fca3fe62fc14619550cf47ea4437c2b66407ba7fe99b3d182",
       "title": "Kernel parameter hardening via sysctl"
+    },
+    "SAF-K8S-0203-016": {
+      "catalog_status": "draft",
+      "domain": "D02",
+      "sha256": "80d9be0e7c4fdd3da8e46cdbb878f0528a955ce21e13a21185504dc3bff192e2",
+      "title": "Node time synchronization with authoritative time sources"
     },
     "SAF-K8S-0301-001": {
       "catalog_status": "draft",
@@ -395,6 +449,12 @@
       "domain": "D03",
       "sha256": "f6d876e81207fd8f72f7bba6ef88027feee033eec1d899f149c3b7c3312bae89",
       "title": "QoS class assignment for workload stability"
+    },
+    "SAF-K8S-0304-004": {
+      "catalog_status": "draft",
+      "domain": "D03",
+      "sha256": "dd831f9f78d6d6ab881f40e52e13238b5d70ba2ca7c8b81d861ea189e1bc28bc",
+      "title": "Ephemeral container security context enforcement"
     },
     "SAF-K8S-0304-006": {
       "catalog_status": "draft",
@@ -486,6 +546,12 @@
       "sha256": "f559012f897daaf820103fb3ab47e2f4c23fc941d3d46af2b24e88207c188bfe",
       "title": "Service account identifier exposure prevention"
     },
+    "SAF-K8S-0402-004": {
+      "catalog_status": "draft",
+      "domain": "D04",
+      "sha256": "2a42ea31a94fd07df74d336b9720384407bcdea42876e120000386d2c17139c9",
+      "title": "Workload identity attribute integrity"
+    },
     "SAF-K8S-0402-008": {
       "catalog_status": "draft",
       "domain": "D04",
@@ -497,6 +563,30 @@
       "domain": "D04",
       "sha256": "5ec9acef992fd2ea3489155097175422e95cd787c55fa53b2697d8b763b1cb59",
       "title": "Cross-cluster and cross-cloud cryptographic identity federation"
+    },
+    "SAF-K8S-0402-011": {
+      "catalog_status": "draft",
+      "domain": "D04",
+      "sha256": "4e6db540cc9ade6e126d5823b28805dc2b752a84f2d0184976c7831108583afe",
+      "title": "Cross-environment static credential prohibition"
+    },
+    "SAF-K8S-0402-012": {
+      "catalog_status": "draft",
+      "domain": "D04",
+      "sha256": "c03bd7eed91a1d5a784ec93d441ce01f7094fc42dea24bb0f64187b3940cdc68",
+      "title": "Ephemeral training job credential expiration"
+    },
+    "SAF-K8S-0402-013": {
+      "catalog_status": "draft",
+      "domain": "D04",
+      "sha256": "d7fb7bca316bb875bd7529baa262d72273ec4bbe75ab029062634aef2893baad",
+      "title": "Ephemeral training job credential rotation"
+    },
+    "SAF-K8S-0402-014": {
+      "catalog_status": "draft",
+      "domain": "D04",
+      "sha256": "38b41da71725518f0cc79de90e33079452e1ff68b1e159eb9ec0cb25086bf485",
+      "title": "Ephemeral training job credential revocation on completion"
     },
     "SAF-K8S-0402-015": {
       "catalog_status": "draft",
@@ -594,11 +684,83 @@
       "sha256": "a16de993105b055e6397f4036f9d74d16144c1d2a9b1c2f16861f168f3fcd8d1",
       "title": "Multi-cluster network segmentation for federated AI workloads"
     },
+    "SAF-K8S-0501-007": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "28346bb80960e21bd084354fb6fb8923d8e2720399bf0da891d860f5cab6118b",
+      "title": "East-west AI workload traffic monitoring"
+    },
+    "SAF-K8S-0501-008": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "131e22652ab4358f71b1159f11b0b87e572d813d82fab2facfb1bc2980d0af73",
+      "title": "AI workload type network microsegmentation"
+    },
+    "SAF-K8S-0501-009": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "dfdb0e72c806a5a10f2a9b3acb18fbfd44273722e838aecefe92eb28e9e69477",
+      "title": "Model download path isolation from training data paths"
+    },
+    "SAF-K8S-0502-001": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "c2ebb6c3053c0b59fcac5e6c47bef5af801c00da53afb30eaae8fe96cae8584e",
+      "title": "CNI plugin security selection criteria"
+    },
+    "SAF-K8S-0502-002": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "2eba99e3d5279e50e8e051655b51473586494eba85b86e010e9fff36d7cad817",
+      "title": "Pod-to-pod traffic encryption"
+    },
+    "SAF-K8S-0502-004": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "f06e22c5c452b35b47b329f77be73d5507a0bfdd04d960b30efaec6d29dc09af",
+      "title": "CNI plugin hardening and lifecycle management"
+    },
+    "SAF-K8S-0502-005": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "f2b05df0a860730a36e69b0b59316f93c4f996e6206e02418f1b666fa47a91bc",
+      "title": "AI workload data path encryption in transit"
+    },
+    "SAF-K8S-0502-008": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "0650397116219ba7ba4b7379a33770bd199c040c16c8fd6ecd553aacd7cec573",
+      "title": "Network policy design for AI-specific traffic patterns"
+    },
+    "SAF-K8S-0502-009": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "f85b269e4db761a9f1fef109aa59bef37489a131b3fcb623f6ef7ead75ee6c1c",
+      "title": "Kubernetes CNI IPAM capacity sizing"
+    },
     "SAF-K8S-0502-010": {
       "catalog_status": "draft",
       "domain": "D05",
       "sha256": "74fc2b652f55270a399f34a93767c4a4a34532cdb0009a31a2bc1022463f9ba9",
       "title": "Kubernetes CNI IP pool exhaustion monitoring and alerting"
+    },
+    "SAF-K8S-0503-004": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "911cad12b613f8d526585d644e076e69502b79a58c0eab57c68ec3d36aabc479",
+      "title": "Internal load balancer annotation enforcement"
+    },
+    "SAF-K8S-0503-005": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "b37638ff5168a2ea39c4c99f97721839300728a8ccd4bc0d8a64b6a393d71fb4",
+      "title": "DNS exfiltration detection"
+    },
+    "SAF-K8S-0503-006": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "6836897ca3074cb344516d90a369184f7fd4366c75e2d5f3488e77be6e33eb3f",
+      "title": "Cloud load balancer security group configuration"
     },
     "SAF-K8S-0503-007": {
       "catalog_status": "draft",
@@ -624,6 +786,18 @@
       "sha256": "f244d806ec0e16a6fc671a06a1191ccb35d19baacfdc108ad33c56b8c99595af",
       "title": "Client source IP preservation for external services"
     },
+    "SAF-K8S-0503-013": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "bcc2400d44997de9c917f24b668fa4bb5f80bcb0cc3803a2bac6fcfd23519898",
+      "title": "Ingress web application firewall integration and request filtering"
+    },
+    "SAF-K8S-0503-014": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "357d420006e30ba31c92dccaa1dd9d007e707de7ca3ea9cceccfbd143485d6a8",
+      "title": "Ingress rate limiting and abuse throttling"
+    },
     "SAF-K8S-0503-015": {
       "catalog_status": "draft",
       "domain": "D05",
@@ -636,17 +810,83 @@
       "sha256": "9dab11d4efd2ef04577368bfdb6e5610d74411f6d2223c8aa48b85309ba4905c",
       "title": "Namespace-scoped DNS service discovery restriction"
     },
+    "SAF-K8S-0504-001": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "741d6736c68e18e1ac7f84995b551cb983a879ab04bda31155afda202c564e5f",
+      "title": "Zero trust networking principles for Kubernetes"
+    },
     "SAF-K8S-0504-002": {
       "catalog_status": "draft",
       "domain": "D05",
       "sha256": "b3b589d90ccaa1051053396388688d80df81c18895935a9c76e3c474efa4a1f2",
       "title": "Service mesh mTLS and authorization policies"
     },
+    "SAF-K8S-0504-006": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "1a6c89de44b7567908f0713f4b34df73d07e797dc747cbac2e542c8b3469034b",
+      "title": "SPIFFE/SPIRE workload identity issuance and lifecycle management"
+    },
+    "SAF-K8S-0504-007": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "ce36d0f118ea863c966c70b6743a3ed2cabdac7c6f3a3991b36e32ce255cffdb",
+      "title": "SPIFFE trust domain scoping and cross-cluster federation governance"
+    },
+    "SAF-K8S-0504-008": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "263a7b3bfb9d15061f4250722efe0371cdd883d028b17b42a7e6672d94ecb9ca",
+      "title": "L7 service authorization policy enforcement"
+    },
+    "SAF-K8S-0504-009": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "3d7a363b5b33328ad8ab38325e45385eb85a81169fa58a3215346e5f256c1ac1",
+      "title": "API-aware request contract validation"
+    },
     "SAF-K8S-0505-002": {
       "catalog_status": "draft",
       "domain": "D05",
       "sha256": "e25106f85d3b9744d569df177ace1b4d98296a175b4072d5d801f1f8211e4593",
       "title": "LoadBalancer, NodePort, and ExternalIP restriction policies"
+    },
+    "SAF-K8S-0505-003": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "f80239ceb4452039a5d3b4e758dcf6d3625b3b0da1da45706c00e8a8b1a33e09",
+      "title": "Internal service endpoint protection"
+    },
+    "SAF-K8S-0505-004": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "4f7cfaa4752b1b836b02f2aa683ecccbdbe21aa4035e74eec0d5e4d3d4cdfd5d",
+      "title": "API server audit log analysis for network-based attack detection"
+    },
+    "SAF-K8S-0505-005": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "73e8439efa4fc914bde4348c6f4ebbfe6108405f2c624cf17e61dc32296cd950",
+      "title": "Identity-based internal service access control"
+    },
+    "SAF-K8S-0505-006": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "611f97e6f1b158e6533d8da724f5df53e10a855a3662d91af48dbcfc1d9eaa29",
+      "title": "API server private endpoint and authorized network enforcement"
+    },
+    "SAF-K8S-0505-007": {
+      "catalog_status": "draft",
+      "domain": "D05",
+      "sha256": "11f28e603ad1020e63026143ac579d63b0a743ef2b13e344f27b77e729262b9e",
+      "title": "Administrative API server access path via bastion or VPN"
+    },
+    "SAF-K8S-0601-010": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "015d710dce285ee49cef00f78e7730a14f737cc8d672f0bebbcda33c9c8bf01b",
+      "title": "Artifact retention period and lifecycle enforcement"
     },
     "SAF-K8S-0601-011": {
       "catalog_status": "draft",
@@ -672,6 +912,12 @@
       "sha256": "514d8d6226656695e57e314b954a968bf062575cf8d8786b01cea44cb4afe74b",
       "title": "Multi-stage build and stripped runtime image minimization"
     },
+    "SAF-K8S-0601-020": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "06bf68b2b65e2f842781a39b3a5a02fb9a0b241b4e874b5bc7a2a15ccbe78938",
+      "title": "Container registry authentication and role-based authorization"
+    },
     "SAF-K8S-0601-022": {
       "catalog_status": "draft",
       "domain": "D06",
@@ -690,6 +936,54 @@
       "sha256": "ff47361e188d8ba90439351dc0aea68fad4f40f6edeb660c5e8b8705a048317f",
       "title": "Kubelet authorization for cached private images"
     },
+    "SAF-K8S-0602-001": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "a04bb85dfdaee2b6a48f14ac0f1400666289fc5691df686a106f924062b4ba03",
+      "title": "Sigstore/cosign keyless signing and Rekor transparency logging"
+    },
+    "SAF-K8S-0602-004": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "706ea711b974f378d83bbdd24928dbbd72479adbe6813b3fc7ef04baa4e93883",
+      "title": "Notary v2 trust policy and signing identity governance"
+    },
+    "SAF-K8S-0602-005": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "26be60d06b9528e968fd23a334dd0a00f21b10d97bc3718d606fbcfb8bf5d326",
+      "title": "Notary v2 OCI signature artifact registry integration"
+    },
+    "SAF-K8S-0602-006": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "4d1a745f2a713a1395e25f8c127e552bdb89c2622402778ab87ff2f444771da6",
+      "title": "Fail-closed admission enforcement of image signature verification"
+    },
+    "SAF-K8S-0602-007": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "848a516166b5565b0a7262900f67df8efcfed5658289dde41f4063b3cd861bba",
+      "title": "Admission signature bypass and emergency break-glass governance"
+    },
+    "SAF-K8S-0603-004": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "6e218f968d5f5fd3fe2a9c5e01484eae9d9dcffac5c11fa46218ae5957a940fe",
+      "title": "Cryptographic agility and post-quantum readiness"
+    },
+    "SAF-K8S-0603-005": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "0bcbbc59b20cf12ee3179d2e5dbe35aab98f02c9b97b13b289c028e91591f37f",
+      "title": "FIPS 140 cryptographic module validation"
+    },
+    "SAF-K8S-0603-006": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "61a54c759f2ae0941e6bcde710843d9d5d624bc9b5c0f03fd412b984a20a7f6e",
+      "title": "TUF-based secure software update systems"
+    },
     "SAF-K8S-0603-007": {
       "catalog_status": "draft",
       "domain": "D06",
@@ -702,11 +996,101 @@
       "sha256": "1ac7627f33aee68061f768f048074a00037d45d0734a4322b77ff9017890e974",
       "title": "Build materials and artifact attestations"
     },
+    "SAF-K8S-0603-009": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "5931725b9b43cee483fcac24307d776f0ba0f9b73c3de43a559cd15dc6327ebe",
+      "title": "In-toto and SLSA provenance attestation generation"
+    },
     "SAF-K8S-0603-010": {
       "catalog_status": "draft",
       "domain": "D06",
       "sha256": "50a0c2486de2c2c57f546c078fed89cc2d4a8ef5b170dae89a62d05051799877",
       "title": "SBOM attestation binding to image digests"
+    },
+    "SAF-K8S-0603-011": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "7d5793d473ab851a486832bc898667ddf059c34fe110dc1be172fc4e525c591f",
+      "title": "Attestation policy definition, signing, and change governance"
+    },
+    "SAF-K8S-0603-013": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "cbdfd4b6b5cf7e64de52ff50df3a3699e22055f80ed33200a0af9784473186c9",
+      "title": "Lifecycle attestation chain verification across build, promote, and deploy"
+    },
+    "SAF-K8S-0603-014": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "e12b8bf2904186c63bd9d6a997a42b1c754e3fefcd52225332b84ba3a6a2bd36",
+      "title": "Fail-closed admission enforcement for attestation requirements"
+    },
+    "SAF-K8S-0604-001": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "72f4fbe4a05d6d17a1cece970943dd69645f542b78ee313556f56c6c063202de",
+      "title": "SBOM generation for container and AI artifacts"
+    },
+    "SAF-K8S-0604-002": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "e2fda10498fa2c6a7c742d86d7fecfea7529ad4e2c4a828f35b3c90c5dcfb2a2",
+      "title": "ML-BOM (ML Bill of Materials) generation"
+    },
+    "SAF-K8S-0604-003": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "fea99dea4335fa6e8df6b5afbb33ae73a648d4ecc378ebe70a5785427e7f7f4d",
+      "title": "SBOM storage and distribution as OCI artifacts"
+    },
+    "SAF-K8S-0604-004": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "32612009ac8492a95aeb1b81ac5357dc2dd62192c1e5a667ccf465b10f53eff1",
+      "title": "VEX (Vulnerability Exploitability eXchange) publication"
+    },
+    "SAF-K8S-0604-007": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "4c735628e3a57d228255f35f20a0c0d89442a893e30a4754df6e35e18a9cc7b0",
+      "title": "Third-party component security requirements documentation"
+    },
+    "SAF-K8S-0604-008": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "f3e8340df07ef7f266fa1058320eb5d37e50a46d970b1b93436cfa9e87639e97",
+      "title": "AI workload vulnerability exposure classification"
+    },
+    "SAF-K8S-0604-009": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "c42f1bfc38ab752b4e6c45f81832628b2329dbf8b6cc60beb7578c1ff6e9bd4c",
+      "title": "AI workload vulnerability prioritization and remediation SLAs"
+    },
+    "SAF-K8S-0604-010": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "1810fc93399d1d80b8936348f48548c735f848803c2535efcf34ab7344b0223b",
+      "title": "Automated AI workload rebuild and redeployment patch pipelines"
+    },
+    "SAF-K8S-0604-011": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "72b054fbbd7e0b2166576f95014ccb681b899ac897d9f560eb6940ce9af6365c",
+      "title": "SLSA provenance generation and target-level governance"
+    },
+    "SAF-K8S-0604-013": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "8f382b6937d101bc8cdd13218a6b4dadd20c24890b55edc311e2ca520af896bf",
+      "title": "Hermetic build execution and pinned dependency input control"
+    },
+    "SAF-K8S-0604-014": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "f01ec18e9e1d0cf8f052847f8e3194623199d9300e0475b2f88ed82e095e2f85",
+      "title": "Source-to-artifact integrity linkage for built images"
     },
     "SAF-K8S-0605-001": {
       "catalog_status": "draft",
@@ -749,6 +1133,60 @@
       "domain": "D06",
       "sha256": "1c5c3ed8623fb4fe89e05e2d878f1862dd915c0525abce67b71bd15b2f94182c",
       "title": "AI custom resource validation and policy constraint enforcement"
+    },
+    "SAF-K8S-0605-010": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "284caef9609e4d851a0fee0ea5ec8754c50f91f63b302010bb8f5aec11d62d63",
+      "title": "AI custom resource webhook abuse resistance and resource hardening"
+    },
+    "SAF-K8S-0606-002": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "18e71b28a969447b482e8099f547ca77a4de9b20bfffc6832afffe13b74c89c7",
+      "title": "CI/CD build environment hardening"
+    },
+    "SAF-K8S-0606-007": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "050633de1e56700ff57feadc9a46024367a9b868901b7a7ebae693398f40a8c9",
+      "title": "CI/CD build activity monitoring"
+    },
+    "SAF-K8S-0606-009": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "d2b8e1bbbe26fe390f75770fcd31beeebed0a67ea53a420736b4f0cee7b1de60",
+      "title": "SSDF v1.1 alignment for secure development practices"
+    },
+    "SAF-K8S-0606-011": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "6ef2d894dc87f9c81fa16681e31e716de21a2c2853409fe62e5f08250be1ba22",
+      "title": "CI build-time security gate enforcement"
+    },
+    "SAF-K8S-0606-017": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "ee27937390652cb9aafe9ceb3c3a36633caf4005fe120f56144fb3f69d9c723d",
+      "title": "CNCF lifecycle phase security coverage"
+    },
+    "SAF-K8S-0606-018": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "7f0504ea90320730c842e226800b0dbc78c08198d8b88d03389b8c975569e1b6",
+      "title": "Zero-trust CI/CD handoff verification and independent evidence generation"
+    },
+    "SAF-K8S-0606-019": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "66b4d75d6335dbc0d45d2e4ecbb2072643c03ac58c72614d0c50c765d50595c7",
+      "title": "Helm chart provenance and signature verification"
+    },
+    "SAF-K8S-0606-020": {
+      "catalog_status": "draft",
+      "domain": "D06",
+      "sha256": "c189cc738866de2ca46783c66c2b1e299d18007d90e398f6bb6b2b2579dd9e16",
+      "title": "Helm values override restriction and dependency integrity governance"
     },
     "SAF-K8S-0606-021": {
       "catalog_status": "draft",
@@ -899,6 +1337,12 @@
       "domain": "D07",
       "sha256": "688e3eff7e674662fb6e50487c571f5ce9c9888d3aa16ddb8669db1b861e231f",
       "title": "Admission control enforcement of workload classification label requirements"
+    },
+    "SAF-K8S-0702-010": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "80c8532a4fec27084e1feab6a00d97a5ce46c8de9b691551e3cdf251b6b7f3a5",
+      "title": "Virtual cluster deployment for high-isolation multi-tenant Kubernetes environments"
     },
     "SAF-K8S-0702-013": {
       "catalog_status": "draft",
@@ -1056,11 +1500,197 @@
       "sha256": "f21270a988ca6faa0e57d488a7d40c59c2f4b14090a4394472fdc51320795299",
       "title": "Chaos engineering validation for AI resource governance controls"
     },
+    "SAF-K8S-0703-016": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "efa10fdfc0f8105e85abf8dddaab415b36331392f244ce4571941f0907f3f076",
+      "title": "AI workload PriorityClass hierarchy and preemption protection"
+    },
+    "SAF-K8S-0703-017": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "e32d14e97817cb1d64a618bfb4819dd7fd8dcf775dbc4a591c093dd940906111",
+      "title": "PriorityClass assignment restriction and admission enforcement"
+    },
+    "SAF-K8S-0703-018": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "9dc3617e7de691571d6bf2f7c6f301df579d2cb833e225e3b7f63f6449d773c7",
+      "title": "GPU cost attribution metering and billing correlation"
+    },
+    "SAF-K8S-0703-019": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "ebca6bb979b780669c5d6555a204f8b3fbff34721fe05337136aa1f6a546663f",
+      "title": "GPU chargeback and showback reporting accountability"
+    },
+    "SAF-K8S-0703-021": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "ec85c2b0e74d0e00918b0099ee706be0c1c6b4c7a1bacb1b2b650f3b4b0532c1",
+      "title": "GPU admission enforcement against unauthorized access and quota bypass"
+    },
+    "SAF-K8S-0703-022": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "12d4290a1596a0c73edcc0f0b4957698524cdbab9a1d01a7b9cc29d9cb77867b",
+      "title": "GPU abuse pattern monitoring and detection for Kubernetes AI workloads"
+    },
+    "SAF-K8S-0703-023": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "f68f1b55bd14519f83a8b3ee2ae7d50f3809f5c02d81fe1ed91dd2fbc4675410",
+      "title": "Investigation and termination of confirmed unauthorized GPU workloads"
+    },
+    "SAF-K8S-0704-002": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "0b29d9c9512aaf973429772eadb902e31f21daff87a7e1632a0d96caaef40f34",
+      "title": "VPC and security group integration with Kubernetes network policies"
+    },
+    "SAF-K8S-0704-004": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "04af032f032b1732427fb233b86fc0dc0eb980a408e3265da44d1bad3e9bb5e8",
+      "title": "IMDSv2 enforcement on Kubernetes nodes"
+    },
+    "SAF-K8S-0704-005": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "3d3f5c3d965e5de9d49eb6b5ece1665420b5bc5c77ed88927bb167532e9756af",
+      "title": "Restricted use policies for non-organizationally owned systems and external AI services"
+    },
+    "SAF-K8S-0704-006": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "20255e4fa2d01a1cee6e01575a84d9eb4bbcae05a3b006a5958d39ef1bdf39f6",
+      "title": "Cloud provider contingency plans for managed Kubernetes services"
+    },
+    "SAF-K8S-0704-008": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "0fe42f53d968b5514c32c15fdb5adf9d827fc518a34ef2b4ae2d13397783d928",
+      "title": "Cloud-to-Kubernetes event correlation for incident investigation"
+    },
+    "SAF-K8S-0704-011": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "6cd4d533c23b04bfc2e25a090599adfb864afa0e715ef9daa4783b56508fb9fe",
+      "title": "Network-level blocking of cloud metadata endpoint access for pods"
+    },
+    "SAF-K8S-0704-013": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "52e2d9be157499d22b7a7c7cc3c9eed10c38cbeca9c80f2bd25ecc94c1474999",
+      "title": "Unified cloud and Kubernetes audit source onboarding"
+    },
+    "SAF-K8S-0704-014": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "1b23a47806526aa846d736794ce5215f2b46b3e45c93019b920891e39d9f879f",
+      "title": "Managed Kubernetes audit log retention enforcement"
+    },
+    "SAF-K8S-0704-015": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "ba458528bd1089151cb330c6f395958ade33e412cf1405dc878657ce96c57f91",
+      "title": "Effective external identity and Kubernetes API entitlement mapping"
+    },
+    "SAF-K8S-0704-016": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "052f2eb05e3adc3eefaab6ab2b895a254de3d534275b522f03fae0688ebbbc78",
+      "title": "Effective Kubernetes API entitlement review and drift remediation"
+    },
+    "SAF-K8S-0704-017": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "1d7a2d6d3ad121fb2ec90341854cc69234907a0a6090a7dec535891007a2e684",
+      "title": "Least-privilege cloud-to-cluster privileged access boundary enforcement"
+    },
+    "SAF-K8S-0704-018": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "934bfb79e587107d86d8df8c97d461467bd7374e401a271ae00c1f91f6714053",
+      "title": "Break-glass cloud identity governance for Kubernetes administration"
+    },
+    "SAF-K8S-0704-019": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "a8b9f8aa902a7c96eba35333f03b0a306c018619082118663cda2d44175b34c7",
+      "title": "Per-workload cloud identity binding for managed Kubernetes workloads"
+    },
+    "SAF-K8S-0704-020": {
+      "catalog_status": "draft",
+      "domain": "D07",
+      "sha256": "0f933168ba3e3dd9ebab5ca3a9d566f977b6db1d19fa838706572055d40d02f9",
+      "title": "Node-level cloud identity restriction for managed Kubernetes workloads"
+    },
     "SAF-K8S-0801-001": {
       "catalog_status": "draft",
       "domain": "D08",
       "sha256": "2a7a809c996cf911ed223c74d4a219605f537eb3990669b12d4e00fc467bbe76",
       "title": "GPU device plugin security configuration and hardening"
+    },
+    "SAF-K8S-0801-002": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "f109efc6c090ffff14741b8808048587674095fe696cb4e8433cfc421e4e09fa",
+      "title": "MIG partitioning for hardware-enforced GPU isolation"
+    },
+    "SAF-K8S-0801-004": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "efcdbb254914709049e8213c7921d586eb072874ce4d8033d1bef0df4f5b1a93",
+      "title": "vGPU virtualization security controls"
+    },
+    "SAF-K8S-0801-006": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "6d2f8c9fd07dd3ef280fc027f1df1f24b00bcbf0c01d191434417a6de312cc26",
+      "title": "GPU memory clearing between workload transitions"
+    },
+    "SAF-K8S-0801-009": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "65f395d30a7c9a6a36b2296a65f0982ab2da20c55b33e38aaef6b180df4eba6b",
+      "title": "Restrict access to published accelerator inventory and topology metadata"
+    },
+    "SAF-K8S-0801-010": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "8ef335324e14d8c1643429edbb6b77530f1d3610f4a6221a9286e0145ca1847b",
+      "title": "Admission validation of authorized GPU resource requests"
+    },
+    "SAF-K8S-0801-011": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "51fe873a090906e1ef19fc23ab0293d4e7c2290d2f8fcea41f6ca416ff840fee",
+      "title": "MPS and time-slicing residual-risk acceptance and compensating control approval"
+    },
+    "SAF-K8S-0801-012": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "46bffef107bfa8377b67aa7bc3dddf4254fa8dadf3ff8079cc75d45925b73279",
+      "title": "MPS and time-slicing workload eligibility and same-trust co-location enforcement"
+    },
+    "SAF-K8S-0801-013": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "8b224fd8d0fdf9d0571027405bab7cece5439848c99c1e9ab21e1b5e4f652927",
+      "title": "Evidence for cross-trust eligibility of shared accelerator allocations"
+    },
+    "SAF-K8S-0801-014": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "a0075972126688df6d8d8336c450c2b2d9071b8890e621877e034ba9392fa24d",
+      "title": "MPS and time-slicing side-channel risk assessment"
+    },
+    "SAF-K8S-0802-001": {
+      "catalog_status": "draft",
+      "domain": "D08",
+      "sha256": "0683ad6727c6e8a5c43ddded19047c3fb8d349b748640b3cbd5ee90e73d0a60e",
+      "title": "GPU driver lifecycle and vulnerability management"
     },
     "SAF-K8S-0901-002": {
       "catalog_status": "draft",
@@ -1175,6 +1805,12 @@
       "domain": "D09",
       "sha256": "728fe0efb76151ba5ee946b744e7cdb6c2eb6d9ba7042e81fb983d601bd98a36",
       "title": "Streaming token-level output leakage and policy-violation filtering"
+    },
+    "SAF-K8S-0903-001": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "76f2e18c7c8661276bf9d15ba8367d70b2fb29206011202fce6ba0c9f512b8d3",
+      "title": "Adversarial example defenses at the serving layer"
     },
     "SAF-K8S-0903-003": {
       "catalog_status": "draft",
@@ -1320,17 +1956,65 @@
       "sha256": "1cacba9c6e0a6b7faba354f263e71920e4055453ab92d7270c5cf4d52054300c",
       "title": "Separation of duties enforcement for model promotion approvals"
     },
+    "SAF-K8S-0905-028": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "95a828d37e78f02ba1ea5da944324c8165c4646a50749c9281c4471a711f9764",
+      "title": "ML framework and Python dependency vulnerability management"
+    },
+    "SAF-K8S-0905-032": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "e079804a923925143376bf4b20ff3500c1b673a174faa40cb59bad46a8df54d5",
+      "title": "Safe model format allowlist and unsafe deserialization blocking"
+    },
+    "SAF-K8S-0905-034": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "4e5beaf335e6abbd4c41550c1814c6e80de943fda6767c3ccf0aca7336d4dfc4",
+      "title": "Canary and A/B candidate version isolation and traffic-splitting integrity"
+    },
+    "SAF-K8S-0905-035": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "6dfa572280c25fa12f67873e47d99f71aaa47715efd865199660e1777ea8a9a4",
+      "title": "Automatic canary rollback on error-rate and latency degradation"
+    },
+    "SAF-K8S-0905-036": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "01bcdd0957e5868e1a21b936fc0c19b4e03b61a305343903877804ee71dfd7e5",
+      "title": "Automated AI workload circuit-breaker threshold enforcement"
+    },
+    "SAF-K8S-0905-037": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "bcee3b233b1e23feef9509d81a7bd1a34461a62e1657aef36c7c43246ef2b489",
+      "title": "Manual emergency halt governance and forensic evidence preservation"
+    },
     "SAF-K8S-0905-038": {
       "catalog_status": "draft",
       "domain": "D09",
       "sha256": "67d36273e210e0f5ec66efd45c75d6b95dbfd70f7a4aa7241c1ad80f43c60f20",
       "title": "Model registry RBAC and workload pull authorization scoping"
     },
+    "SAF-K8S-0905-039": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "d786230cd985fa5e8248489738317756017445bea3cadffa5cef906f4936a0f4",
+      "title": "Model registry access review and stale-permission remediation"
+    },
     "SAF-K8S-0905-040": {
       "catalog_status": "draft",
       "domain": "D09",
       "sha256": "34975efdc8472f9c74cbb1cbc89aebcb0657f44c1f559fb8687e01a568f3216b",
       "title": "Model registry audit event generation and centralized forwarding"
+    },
+    "SAF-K8S-0905-041": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "6770e418486a532ccff9a3942c34ee0b2db57981d3937e106cdd3dc407da8c0a",
+      "title": "Model registry sensitive-operation alerting and anomalous activity review"
     },
     "SAF-K8S-0905-042": {
       "catalog_status": "draft",
@@ -1413,8 +2097,20 @@
     "SAF-K8S-0905-057": {
       "catalog_status": "draft",
       "domain": "D09",
-      "sha256": "e89d38d2fcaf9349f20c74351508adf0bdd184a6d60dc4c99dde88145eb0967e",
+      "sha256": "bf05c02f5b6f019337884702e9f83784d23b69338e8fcbf3a7ee58599c1aa83e",
       "title": "External model trust-signal assessment and approval review"
+    },
+    "SAF-K8S-0905-058": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "e636fe6ee817b011211f2b01221ea5e0c959d5cb4359c53ed7a0c85219e58cab",
+      "title": "Internal re-signing of approved external models before deployment eligibility"
+    },
+    "SAF-K8S-0905-059": {
+      "catalog_status": "draft",
+      "domain": "D09",
+      "sha256": "ad8a8f0fc5c3588caf080dbdec127cc1578fe8295dd2e0dfb9fe437eb5d92058",
+      "title": "External-origin annotation and internal registry enrollment for approved external models"
     },
     "SAF-K8S-0907-007": {
       "catalog_status": "draft",
@@ -1731,7 +2427,7 @@
     "SAF-K8S-1005-023": {
       "catalog_status": "draft",
       "domain": "D10",
-      "sha256": "6254479bf2ebf42c3413d693b0645185b64967e270ad4dc80d637fc87485e214",
+      "sha256": "ab73f89a33f6de9c286fb799e818d56e45bdc4d8c82ba4a0ccf1f8cd93889ac5",
       "title": "GPU-aware node draining and accelerator workload containment"
     },
     "SAF-K8S-1005-024": {
@@ -1898,7 +2594,7 @@
     }
   },
   "path": "saf_k8s_controls.yaml",
-  "revision": "bd3d46d108b38e3738fb1fd9243c278b4deb58b4",
-  "sha256": "9246a83494e93abb79f73876a57c184c94b68d2ab9366f66d0ea3595a5589eeb",
+  "revision": "4b3b24c93847989663ed19f87c88c48ceed07ab8",
+  "sha256": "28c645ea691a0b28d041a4a4fb409978ddf3e7bc3fd83afc15fa7f67910498fc",
   "source": "https://github.com/secure-agentic-framework/saf-k8s"
 }

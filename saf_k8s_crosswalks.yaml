@@ -15390,150 +15390,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-002
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-004
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-006
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-007
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0501-009
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0904-001
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: AC-4(7)
-  framework_requirement_title: One-way Flow Mechanisms
-  framework_mapping_notes: 'Unidirectional data flows for agent isolation
-
-
-    5.1 - Implement network policies (egress controls, one-way restrictions); 9.4 - Pipeline step isolation to prevent data leakage between stages'
-  control_id: SAF-K8S-0904-003
-  relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: AC-4(8)
   framework_requirement_title: Security and Privacy Policy Filters
   framework_mapping_notes: 'Content filters on agent I/O (guardrails)
@@ -23888,16 +23744,13 @@
   framework_version: 5.2.0
   framework_requirement_id: CM-10(1)
   framework_requirement_title: Open-source Software
-  framework_mapping_notes: 'Managing open-source in agent systems
-
-
-    9.5 - ML dependency vulnerability management (PyTorch, TensorFlow, JAX open-source dependency governance)'
+  framework_mapping_notes: ML dependency assessment informs CM-10(1) where its findings govern adoption or exception decisions under organization-defined restrictions on open-source use.
   control_id: SAF-K8S-0905-028
   relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The organization uses these assessment findings to implement its defined restrictions on open-source software use.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -24480,16 +24333,15 @@
   framework_version: 5.2.0
   framework_requirement_id: CM-14
   framework_requirement_title: Signed Components
-  framework_mapping_notes: 'Cryptographic signing of agent components/models
-
-
-    6.2 - Image signing (Sigstore/cosign signed components); 9.4 - Model signing and provenance verification'
+  framework_mapping_notes: For covered model components, internal signing supports deployment
+    verification under trusted signing material. CM-14 requires a recognized and organization-approved
+    signing certificate. Approved external certificates can also satisfy that requirement.
   control_id: SAF-K8S-0905-058
-  relation_type: direct
-  strength_level: strong
+  relation_type: supports
+  strength_level: moderate
   applicability: required
   applicability_condition: null
-  strength_reason_code: null
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -28166,22 +28018,6 @@
     9.1 - Training fault tolerance (checkpoint recovery, rollback strategies for training state)'
   control_id: SAF-K8S-0901-008
   relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: CP-10(2)
-  framework_requirement_title: Transaction Recovery
-  framework_mapping_notes: 'Recovering agent transactions (rollback)
-
-
-    9.1 - Training fault tolerance (checkpoint recovery, rollback strategies for training state)'
-  control_id: SAF-K8S-0905-035
-  relation_type: direct
   strength_level: strong
   applicability: required
   applicability_condition: null
@@ -51104,16 +50940,14 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-16(3)
   framework_requirement_title: Cryptographic Binding
-  framework_mapping_notes: 'Cryptographic binding of security attributes to agent messages ensures authenticity
-
-
-    6.2 - Sigstore (cryptographic binding of signatures to artifacts); 9.5 - Model signing cryptographic binding'
+  framework_mapping_notes: Model signing can support cryptographic binding when the verified
+    signature covers the required security or privacy attributes and the transmitted model.
   control_id: SAF-K8S-0905-058
   relation_type: supports
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: Where model transfers carry security or privacy attributes with an explicitly verified binding.
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -51472,16 +51306,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-18(3)
   framework_requirement_title: Prevent Downloading and Execution
-  framework_mapping_notes: 'Preventing unauthorized downloads of agent extensions blocks malicious tool installation
-
-
-    5.1 - Egress controls (preventing unauthorized downloads); 6.5 - Admission control (blocking unauthorized execution)'
+  framework_mapping_notes: 'Destination egress restrictions can narrow sources from which workloads acquire model artifacts or dependencies. Evaluate mobile-code classification and prevention of unacceptable downloads and execution separately.'
   control_id: SAF-K8S-0501-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: 'Applies where the assessment selects SC-18(3) and its defined unacceptable mobile-code sources are addressed by the deployed egress controls.'
+  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -51696,16 +51527,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-18(4)
   framework_requirement_title: Prevent Automatic Execution
-  framework_mapping_notes: 'Preventing automatic execution of agent extensions without validation blocks code injection
-
-
-    3.2 - Security contexts (no-new-privileges flag); 6.5 - Admission policies preventing automatic execution'
+  framework_mapping_notes: Model-format admission can support SC-18(4) where model artifacts carry mobile code and the allowlist prevents its automatic execution. Apply the organization-defined checks before any separately approved mobile-code execution.
   control_id: SAF-K8S-0905-032
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: The organization identifies executable content carried by model artifacts as mobile code for the loading components in scope.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -51956,103 +51784,7 @@
 
 
     5.3 - Harden DNS (CoreDNS configuration, authoritative DNS security for cluster services)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20
-  framework_requirement_title: Secure Name/Address Resolution Service (Authoritative Source)
-  framework_mapping_notes: 'Secure DNS for agent service discovery prevents redirection to malicious endpoints
-
-
-    5.3 - Harden DNS (CoreDNS configuration, authoritative DNS security for cluster services)'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20
-  framework_requirement_title: Secure Name/Address Resolution Service (Authoritative Source)
-  framework_mapping_notes: 'Secure DNS for agent service discovery prevents redirection to malicious endpoints
-
-
-    5.3 - Harden DNS (CoreDNS configuration, authoritative DNS security for cluster services)'
-  control_id: SAF-K8S-0503-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20
-  framework_requirement_title: Secure Name/Address Resolution Service (Authoritative Source)
-  framework_mapping_notes: 'Secure DNS for agent service discovery prevents redirection to malicious endpoints
-
-
-    5.3 - Harden DNS (CoreDNS configuration, authoritative DNS security for cluster services)'
   control_id: SAF-K8S-0503-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20(2)
-  framework_requirement_title: Data Origin and Integrity
-  framework_mapping_notes: 'DNS data origin authentication prevents agent service discovery poisoning
-
-
-    5.3 - DNS security (data origin and integrity verification for DNS responses)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20(2)
-  framework_requirement_title: Data Origin and Integrity
-  framework_mapping_notes: 'DNS data origin authentication prevents agent service discovery poisoning
-
-
-    5.3 - DNS security (data origin and integrity verification for DNS responses)'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-20(2)
-  framework_requirement_title: Data Origin and Integrity
-  framework_mapping_notes: 'DNS data origin authentication prevents agent service discovery poisoning
-
-
-    5.3 - DNS security (data origin and integrity verification for DNS responses)'
-  control_id: SAF-K8S-0503-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -52084,103 +51816,7 @@
 
 
     5.3 - DNS security (CoreDNS caching resolver security, DNS policy enforcement)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-21
-  framework_requirement_title: Secure Name/Address Resolution Service (Recursive or Caching Resolver)
-  framework_mapping_notes: 'Secure DNS resolution for agents prevents cache poisoning attacks
-
-
-    5.3 - DNS security (CoreDNS caching resolver security, DNS policy enforcement)'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-21
-  framework_requirement_title: Secure Name/Address Resolution Service (Recursive or Caching Resolver)
-  framework_mapping_notes: 'Secure DNS resolution for agents prevents cache poisoning attacks
-
-
-    5.3 - DNS security (CoreDNS caching resolver security, DNS policy enforcement)'
-  control_id: SAF-K8S-0503-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-21
-  framework_requirement_title: Secure Name/Address Resolution Service (Recursive or Caching Resolver)
-  framework_mapping_notes: 'Secure DNS resolution for agents prevents cache poisoning attacks
-
-
-    5.3 - DNS security (CoreDNS caching resolver security, DNS policy enforcement)'
   control_id: SAF-K8S-0503-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-22
-  framework_requirement_title: Architecture and Provisioning for Name/Address Resolution Service
-  framework_mapping_notes: 'DNS architecture for agent infrastructure must be fault-tolerant and secure
-
-
-    5.3 - Harden DNS (CoreDNS architecture and provisioning for cluster name/address resolution)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-22
-  framework_requirement_title: Architecture and Provisioning for Name/Address Resolution Service
-  framework_mapping_notes: 'DNS architecture for agent infrastructure must be fault-tolerant and secure
-
-
-    5.3 - Harden DNS (CoreDNS architecture and provisioning for cluster name/address resolution)'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-22
-  framework_requirement_title: Architecture and Provisioning for Name/Address Resolution Service
-  framework_mapping_notes: 'DNS architecture for agent infrastructure must be fault-tolerant and secure
-
-
-    5.3 - Harden DNS (CoreDNS architecture and provisioning for cluster name/address resolution)'
-  control_id: SAF-K8S-0503-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -52672,125 +52308,62 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-24
   framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
+  framework_mapping_notes: Gatekeeper can support the admission-layer portion of SC-24 when an organization designates rejecting matching writes during a Gatekeeper invocation failure as the known state and verifies preservation of its defined system-state information for that failure.
   control_id: SAF-K8S-0605-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The matching Gatekeeper webhook uses failurePolicy Fail and the organization defines the covered failure, required state and state information to preserve.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SC-24
   framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
+  framework_mapping_notes: Kyverno can support the admission-layer portion of SC-24 when an organization designates rejecting matching writes after an applicable Kyverno admission webhook invocation failure as the known state and verifies preservation of the defined system-state information for that failure.
   control_id: SAF-K8S-0605-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The relevant Kyverno webhook uses failurePolicy Fail for covered requests and the organization defines the failure, required state and state information to preserve.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SC-24
   framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
-  control_id: SAF-K8S-0605-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-24
-  framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
-  control_id: SAF-K8S-0605-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-24
-  framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
-  control_id: SAF-K8S-0903-001
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: exact-text-match
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-24
-  framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
+  framework_mapping_notes: Inference overload handling can support SC-24 when the organization designates the covered inference-component failures and the configured rejection or degraded mode as the known state and verifies preservation of defined system-state information.
   control_id: SAF-K8S-0903-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The organization defines the covered overload failures, the expected rejection or degraded mode and the state information to preserve during those failures.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SC-24
   framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
+  framework_mapping_notes: Context and generation limits can support SC-24 where declared resource-exhaustion failures enter an organization-defined bounded state and the required system-state information is preserved during those failures.
   control_id: SAF-K8S-0903-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: weak
+  applicability: conditional
+  applicability_condition: The organization designates covered inference failures and a bounded response state implemented by the token or cache controls and verifies preservation of the selected state information.
+  strength_reason_code: implementation-specific
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
   framework_requirement_id: SC-24
   framework_requirement_title: Fail in Known State
-  framework_mapping_notes: 'Agents must fail to a known secure state preserving audit data and revoking permissions
-
-
-    9.3 - Circuit breakers, graceful degradation (fail in known state); 6.5 - Webhook Fail mode'
+  framework_mapping_notes: An automated halt supports SC-24 when the organization designates the halt as the known state for the relevant failure and defines which system state information to preserve.
   control_id: SAF-K8S-0905-036
-  relation_type: direct
-  strength_level: strong
+  relation_type: supports
+  strength_level: moderate
   applicability: required
   applicability_condition: null
   strength_reason_code: null
@@ -54629,38 +54202,6 @@
 
     5.5 - Private cluster configuration (concealing API server); 8.1 - GPU topology metadata concealment'
   control_id: SAF-K8S-0505-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-30(5)
-  framework_requirement_title: Concealment of System Components
-  framework_mapping_notes: 'Concealing agent system components from adversary discovery prevents targeted attacks
-
-
-    5.5 - Private cluster configuration (concealing API server); 8.1 - GPU topology metadata concealment'
-  control_id: SAF-K8S-0505-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-30(5)
-  framework_requirement_title: Concealment of System Components
-  framework_mapping_notes: 'Concealing agent system components from adversary discovery prevents targeted attacks
-
-
-    5.5 - Private cluster configuration (concealing API server); 8.1 - GPU topology metadata concealment'
-  control_id: SAF-K8S-0505-004
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -59230,54 +58771,6 @@
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
   framework_version: 5.2.0
-  framework_requirement_id: SC-7(10)
-  framework_requirement_title: Prevent Exfiltration
-  framework_mapping_notes: 'Preventing data exfiltration through agent communications channels is critical
-
-
-    5.1 - East-west traffic monitoring for anomalous patterns; 5.3 - DNS exfiltration prevention'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(10)
-  framework_requirement_title: Prevent Exfiltration
-  framework_mapping_notes: 'Preventing data exfiltration through agent communications channels is critical
-
-
-    5.1 - East-west traffic monitoring for anomalous patterns; 5.3 - DNS exfiltration prevention'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(10)
-  framework_requirement_title: Prevent Exfiltration
-  framework_mapping_notes: 'Preventing data exfiltration through agent communications channels is critical
-
-
-    5.1 - East-west traffic monitoring for anomalous patterns; 5.3 - DNS exfiltration prevention'
-  control_id: SAF-K8S-0503-006
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
   framework_requirement_id: SC-7(11)
   framework_requirement_title: Restrict Incoming Communications Traffic
   framework_mapping_notes: 'Restricting inbound traffic to agent systems limits exposure to external attacks
@@ -59621,38 +59114,6 @@
 
     5.5 - Protect API server (restricting networked privileged access to control plane endpoints)'
   control_id: SAF-K8S-0505-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(15)
-  framework_requirement_title: Networked Privileged Accesses
-  framework_mapping_notes: 'Privileged access to agent management interfaces must traverse managed boundary points
-
-
-    5.5 - Protect API server (restricting networked privileged access to control plane endpoints)'
-  control_id: SAF-K8S-0505-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(15)
-  framework_requirement_title: Networked Privileged Accesses
-  framework_mapping_notes: 'Privileged access to agent management interfaces must traverse managed boundary points
-
-
-    5.5 - Protect API server (restricting networked privileged access to control plane endpoints)'
-  control_id: SAF-K8S-0505-004
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -60468,38 +59929,6 @@
 
 
     5.5 - Protect service exposure (controlling connections to public networks for AI services)'
-  control_id: SAF-K8S-0505-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(28)
-  framework_requirement_title: Connections to Public Networks
-  framework_mapping_notes: 'Agent connections to public networks must be controlled and monitored
-
-
-    5.5 - Protect service exposure (controlling connections to public networks for AI services)'
-  control_id: SAF-K8S-0505-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(28)
-  framework_requirement_title: Connections to Public Networks
-  framework_mapping_notes: 'Agent connections to public networks must be controlled and monitored
-
-
-    5.5 - Protect service exposure (controlling connections to public networks for AI services)'
   control_id: SAF-K8S-0505-005
   relation_type: direct
   strength_level: strong
@@ -60693,38 +60122,6 @@
 
     5.3 - Harden ingress (managed access points); 5.5 - Protect API server and service exposure (LoadBalancer, NodePort, ExternalIP restriction)'
   control_id: SAF-K8S-0505-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(3)
-  framework_requirement_title: Access Points
-  framework_mapping_notes: 'Limiting network access points to agent systems reduces attack surface
-
-
-    5.3 - Harden ingress (managed access points); 5.5 - Protect API server and service exposure (LoadBalancer, NodePort, ExternalIP restriction)'
-  control_id: SAF-K8S-0505-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SC-7(3)
-  framework_requirement_title: Access Points
-  framework_mapping_notes: 'Limiting network access points to agent systems reduces attack surface
-
-
-    5.3 - Harden ingress (managed access points); 5.5 - Protect API server and service exposure (LoadBalancer, NodePort, ExternalIP restriction)'
-  control_id: SAF-K8S-0505-004
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -61088,16 +60485,13 @@
   framework_version: 5.2.0
   framework_requirement_id: SC-7(9)
   framework_requirement_title: Restrict Threatening Outgoing Communications Traffic
-  framework_mapping_notes: 'Restricting outbound agent traffic prevents data exfiltration and command-and-control
-
-
-    5.1 - Egress controls (restricting threatening outbound traffic, DNS-based egress policies)'
+  framework_mapping_notes: 'Workload egress segmentation supports destination restriction at the boundary. Evaluate threat detection, denial of threatening traffic to external systems, and identity audit evidence separately.'
   control_id: SAF-K8S-0501-009
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
+  relation_type: supports
+  strength_level: moderate
+  applicability: conditional
+  applicability_condition: 'Applies where the assessment selects SC-7(9) and the deployed egress controls support the managed boundary in scope.'
+  strength_reason_code: framework-language-interpretation
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-800-53R5
   framework_name: NIST SP 800-53 Revision 5
@@ -62789,54 +62183,6 @@
 
     9.2 - Input validation (request format enforcement, payload size controls); 9.6 - Secure data pipeline ingestion'
   control_id: SAF-K8S-0906-002
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-10(6)
-  framework_requirement_title: Injection Prevention
-  framework_mapping_notes: 'Injection prevention is paramount for agent systems facing prompt injection and command injection
-
-
-    9.2 - Input validation (injection attack prevention for inference); 5.3 - WAF integration (request filtering)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-10(6)
-  framework_requirement_title: Injection Prevention
-  framework_mapping_notes: 'Injection prevention is paramount for agent systems facing prompt injection and command injection
-
-
-    9.2 - Input validation (injection attack prevention for inference); 5.3 - WAF integration (request filtering)'
-  control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-10(6)
-  framework_requirement_title: Injection Prevention
-  framework_mapping_notes: 'Injection prevention is paramount for agent systems facing prompt injection and command injection
-
-
-    9.2 - Input validation (injection attack prevention for inference); 5.3 - WAF integration (request filtering)'
-  control_id: SAF-K8S-0503-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -69252,39 +68598,7 @@
 
 
     5.3 - DNS exfiltration prevention; 9.8 - Model extraction prevention (detecting covert exfiltration)'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(18)
-  framework_requirement_title: Analyze Traffic and Covert Exfiltration
-  framework_mapping_notes: 'Detecting covert data exfiltration through agent traffic analysis prevents data loss
-
-
-    5.3 - DNS exfiltration prevention; 9.8 - Model extraction prevention (detecting covert exfiltration)'
   control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(18)
-  framework_requirement_title: Analyze Traffic and Covert Exfiltration
-  framework_mapping_notes: 'Detecting covert data exfiltration through agent traffic analysis prevents data loss
-
-
-    5.3 - DNS exfiltration prevention; 9.8 - Model extraction prevention (detecting covert exfiltration)'
-  control_id: SAF-K8S-0503-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -69924,38 +69238,6 @@
 
 
     5.1 - Default deny network policies (detecting unauthorized services); 5.5 - Service exposure protection'
-  control_id: SAF-K8S-0505-003
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(22)
-  framework_requirement_title: Unauthorized Network Services
-  framework_mapping_notes: 'Detecting unauthorized network services from agent systems identifies compromise
-
-
-    5.1 - Default deny network policies (detecting unauthorized services); 5.5 - Service exposure protection'
-  control_id: SAF-K8S-0505-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(22)
-  framework_requirement_title: Unauthorized Network Services
-  framework_mapping_notes: 'Detecting unauthorized network services from agent systems identifies compromise
-
-
-    5.1 - Default deny network policies (detecting unauthorized services); 5.5 - Service exposure protection'
   control_id: SAF-K8S-0505-005
   relation_type: direct
   strength_level: strong
@@ -70564,39 +69846,7 @@
 
 
     5.1 - Network policies (monitoring inbound/outbound traffic); 5.3 - Ingress/egress hardening'
-  control_id: SAF-K8S-0503-004
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(4)
-  framework_requirement_title: Inbound and Outbound Communications Traffic
-  framework_mapping_notes: 'Monitoring inbound and outbound agent communications detects data exfiltration and C2 traffic
-
-
-    5.1 - Network policies (monitoring inbound/outbound traffic); 5.3 - Ingress/egress hardening'
   control_id: SAF-K8S-0503-005
-  relation_type: direct
-  strength_level: strong
-  applicability: required
-  applicability_condition: null
-  strength_reason_code: null
-- mapping_set_name: SAF-K8S to NIST SP 800-53r5
-  framework_code: NIST-800-53R5
-  framework_name: NIST SP 800-53 Revision 5
-  framework_version: 5.2.0
-  framework_requirement_id: SI-4(4)
-  framework_requirement_title: Inbound and Outbound Communications Traffic
-  framework_mapping_notes: 'Monitoring inbound and outbound agent communications detects data exfiltration and C2 traffic
-
-
-    5.1 - Network policies (monitoring inbound/outbound traffic); 5.3 - Ingress/egress hardening'
-  control_id: SAF-K8S-0503-006
   relation_type: direct
   strength_level: strong
   applicability: required
@@ -76845,13 +76095,15 @@
   framework_version: '1.1'
   framework_requirement_id: PS.2.1
   framework_requirement_title: Make software integrity verification information available to software acquirers.
-  framework_mapping_notes: SAF-K8S requires image signing (cosign/Sigstore, Notary v2), SLSA provenance, and transparency logging to provide integrity verification for container images, ML models, and deployment artifacts.
+  framework_mapping_notes: Making model signatures and their verification information available
+    can support software integrity checks by acquirers. PS.2.1 covers the information made available
+    to acquirers and leaves the choice of signing workflow to the organization.
   control_id: SAF-K8S-0905-058
-  relation_type: direct
-  strength_level: strong
+  relation_type: supports
+  strength_level: moderate
   applicability: required
   applicability_condition: null
-  strength_reason_code: null
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SP 800-53r5
   framework_code: NIST-SSDF
   framework_name: 'NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1'
@@ -77537,13 +76789,13 @@
   framework_version: '1.1'
   framework_requirement_id: RV.1.1
   framework_requirement_title: Gather information from software acquirers, users, and public sources on potential vulnerabilities in the software and third-party components, and investigate all credible reports.
-  framework_mapping_notes: SAF-K8S requires continuous vulnerability monitoring for container images, ML dependencies, GPU drivers, and Kubernetes components. VEX publication and threat intelligence integration formalize vulnerability information gathering.
+  framework_mapping_notes: Software composition analysis of ML dependencies supports RV.1.1 by matching component inventory to credible vulnerability information and routing findings for investigation. Maintain the broader intake for reports from acquirers, users, and public sources.
   control_id: SAF-K8S-0905-028
-  relation_type: direct
-  strength_level: strong
+  relation_type: supports
+  strength_level: moderate
   applicability: required
   applicability_condition: null
-  strength_reason_code: null
+  strength_reason_code: partial-control-coverage
 - mapping_set_name: SAF-K8S to NIST SSDF 1.1
   framework_code: NIST-SSDF
   framework_name: 'NIST SP 800-218: Secure Software Development Framework (SSDF) Version 1.1'
